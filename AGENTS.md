@@ -78,12 +78,25 @@ Hourly study: `data/external/pjm/AEP_hourly.csv` (or the Kaggle input) → `scri
 6. **Sources.** A fact from an outside document (paper, standard, utility report) gets a reference in
    README "References" with a link. Don't quote long passages.
 7. **Page layout.** The unified 3-tab hub (`Tier 2 · Feeder FLISR`, `Tier 1 · Edge HIF Sensor (ESP32)`,
-   `Interactive Monitor`) shares `system-ui`, `#f9f9f7` warm-paper CSS, EN/VI (`shf-lang`), and theme
-   (`shf-theme`). `python -m shf.dashboard` builds both `docs/index.html` and `docs/hif-sensor/index.html`.
+   `Interactive Monitor`) shares the warm-paper palette, EN/VI (`shf-lang`), and theme (`shf-theme`).
+   `/summary/` and `/hif-sensor/` use the research-page look (Source Serif 4 headings, Source Sans 3 text,
+   one blue accent, figures with captions, charts before tables, no coloured card stripes, no all-caps
+   eyebrow labels, no strips of stat tiles); the Tier-2 report keeps `system-ui` until it is restyled.
+   Check page copy with `.claude/skills/design-taste-frontend/scripts/copy-lint.mjs` (0 FAIL).
+   `python -m shf.dashboard` builds both `docs/index.html` and `docs/hif-sensor/index.html`.
    The Tier-2 report keeps this order: header and guide → headline tiles → Run checks → sections (3D model,
    fault location, errors, restoration, zones, Q&A, glossary, data). The orange **Monitor** button in the
    top bar and the Monitor card under the tour (what it is, 3 steps, a note that it is a demo) are the main
    call to action; Explain mode is always on.
+8. **Pages read the result files; nothing is copied or re-run.** Each result is produced once, by one
+   script with one run record, and every page (`/`, `/study/`, `/summary/`, `/hif-sensor/`, `/monitor/`)
+   shows it by reading that file through the generated data files: `docs/data/` and `docs/index.html`
+   (`python -m shf.dashboard`), `docs/study/data.js` (`scripts/build_study_site.py`),
+   `docs/hif-sensor/data/` (`hif_sensor/scripts/build_dashboard.py`), `docs/monitor/data.json`
+   (`scripts/export_control_room.py`). Hand-written pages bind every number with `data-v` to those files
+   and type none in the HTML. When a page needs a value the data file lacks, add it to the build script
+   that reads `results/`; never re-run a study for a page, never paste a copy of a number, never compute
+   the same quantity a second way in page code.
 
 ## Commands
 
