@@ -124,7 +124,7 @@ python harness/check.py --tests   # recomputes every prose number from results/,
 - **What is strictly kept out of Git** (enforced by [`.gitignore`](.gitignore), local `.git/info/exclude`, and the automated secret scanner in [`harness/check.py`](harness/check.py)):
   - All credentials, API keys, and tokens (`.env`, `.env.*`, `.kaggle/`, `kaggle.json`; the study calls **0** outside APIs today — see [`config/apis.md`](config/apis.md)).
   - Internal local workspace files and private notes (`ops/`, `CLAUDE.local.md`, `HANDOFF.md`, `inputs/private/`, `docs/RESUME_BULLETS.md`).
-  - Regenerable large datasets, trained pickle/checkpoint weights, and raw third-party downloads (`data/generated/`, `models/`, `data/external/`, `dist/`).
+  - Regenerable large datasets, trained pickle/checkpoint weights, and raw third-party downloads (`archive/`, `data/external/`, `dist/`).
 - **Static GitHub Pages guarantee:** [`docs/index.html`](docs/index.html) and [`docs/monitor/`](docs/monitor/README.md) are 100% static client-side HTML/CSS/JS — **no backend server, no analytics or user tracking, no embedded API keys or credentials**.
 
 </details>
@@ -371,7 +371,7 @@ self-healing-feeder/
 ├── data/
 │   ├── feeder/            # IEEE 123-bus OpenDSS model (input)
 │   └── generated/         # simulated fault dataset, created by run.py (not in git)
-├── models/                # trained classifier, created by run.py (not in git)
+├── archive/               # run archive, not in git: generated/ datasets, models/ trained models, kaggle/ pulled outputs (scripts/archive.py)
 ├── results/               # metrics.json, tables, figures/, error_analysis/
 ├── notebooks/             # Kaggle notebooks: full study, hourly restoration study
 ├── scada/                 # optional MQTT + TimescaleDB setup
@@ -409,7 +409,7 @@ self-healing-feeder/
 ```bash
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt     # Windows; use .venv/bin/python on Linux/macOS
-.venv\Scripts\python run.py                                 # full study, writes data/generated, models, results (~6-8 min)
+.venv\Scripts\python run.py                                 # full study, writes archive/generated, archive/models, results (~6-8 min)
 .venv\Scripts\python scripts/error_analysis.py              # error breakdown, writes results/error_analysis (~1 min)
 .venv\Scripts\python -m shf.dashboard                       # rebuild docs/index.html from results/ (~1 s)
 .venv\Scripts\python -m shf.report                          # redraw only the feeder map + its 3D geometry (~10 s)

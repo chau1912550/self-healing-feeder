@@ -67,7 +67,7 @@ python harness/check.py --tests   # tính lại mọi con số từ results/, ki
 ### Chính sách bảo mật & vệ sinh kho Git
 
 - **Chỉ công khai trên Git:** mã nguồn mở, kế hoạch tiền đăng ký (`research/*/PLAN.md`), kết quả mô phỏng đã băm SHA-256 (`results/`, `docs/data/`), bản vẽ CAD/3D/LTspice và trang web tĩnh `docs/`.
-- **Giữ tuyệt đối ngoài Git** (bảo vệ bởi [`.gitignore`](../../.gitignore), `.git/info/exclude` cục bộ và bộ quét bí mật trong [`harness/check.py`](../../harness/check.py)): mọi khóa API / token / tệp đăng nhập (`.env`, `.env.*`, `.kaggle/`, `kaggle.json`; dự án hiện dùng **0** API bên ngoài — xem [`config/apis.md`](../../config/apis.md)), tệp vận hành nội bộ (`ops/`, `CLAUDE.local.md`, `HANDOFF.md`, `inputs/private/`), tập dữ liệu tái tạo được (`data/generated/`), trọng số mô hình pickle/checkpoint (`models/`) và dữ liệu thô bên thứ ba (`data/external/`).
+- **Giữ tuyệt đối ngoài Git** (bảo vệ bởi [`.gitignore`](../../.gitignore), `.git/info/exclude` cục bộ và bộ quét bí mật trong [`harness/check.py`](../../harness/check.py)): mọi khóa API / token / tệp đăng nhập (`.env`, `.env.*`, `.kaggle/`, `kaggle.json`; dự án hiện dùng **0** API bên ngoài — xem [`config/apis.md`](../../config/apis.md)), tệp vận hành nội bộ (`ops/`, `CLAUDE.local.md`, `HANDOFF.md`, `inputs/private/`), tập dữ liệu tái tạo được và trọng số mô hình pickle/checkpoint (`archive/`) và dữ liệu thô bên thứ ba (`data/external/`).
 - **Trang GitHub Pages thuần tĩnh:** `docs/index.html` và `docs/monitor/` chạy hoàn toàn trên trình duyệt — **không có backend, không thu thập dữ liệu/tracking, không nhúng API key**.
 
 ---
@@ -135,7 +135,7 @@ toán khó.
 
 - **"Sao em bỏ qua trở kháng đường dây khi tính 6 A?"** Để có giới hạn trên đơn giản. Trở kháng dây và hồ quang
   chập chờn chỉ làm dòng nhỏ hơn nữa, nên kết luận "không vượt ngưỡng" vẫn đúng. Trong dữ liệu mô phỏng mới, trung vị của 3·|ΔI0| tại
-  thiết bị cấp vùng sự cố với sự cố 400 Ω chỉ còn khoảng 4.23 A (tính từ `data/generated/dataset.csv.gz`, do hồ quang nâng trung vị `r_eff` lên `841.6 Ω`), lẫn trong trôi tải và
+  thiết bị cấp vùng sự cố với sự cố 400 Ω chỉ còn khoảng 4.23 A (tính từ `archive/generated/dataset.csv.gz`, do hồ quang nâng trung vị `r_eff` lên `841.6 Ω`), lẫn trong trôi tải và
   nhiễu đo.
 - **"Ngưỡng 2 lần tải đỉnh lấy ở đâu ra?"** Là quy tắc kinh nghiệm phổ biến, ghi là `ASSUMPTION` trong
   `config.py`. Điện lực thật chỉnh ngưỡng theo phối hợp bảo vệ, có thể thấp hơn. Ngưỡng thấp hơn sẽ bắt được
@@ -170,7 +170,7 @@ mục 7 cho thấy đúng như vậy.
 ### Ví dụ: một sự cố thật trong dữ liệu
 
 Sự cố 1 pha chạm đất 100 Ω tại nút 60 (vùng Sw2), kịch bản 0, pha a, hệ số tải 0.887 (`r_eff = 115.4 Ω`, `arc_kappa = 0.653`, `arc_duty = 1.000`; đọc từ
-`data/generated/dataset.csv.gz`; bản công bố là `docs/data/fault_dataset.csv.gz`):
+`archive/generated/dataset.csv.gz`; bản công bố là `docs/data/fault_dataset.csv.gz`):
 
 | Thiết bị | Ia (A) | dIa (A) | I0 (A) | dI0 (A) |
 |---|---|---|---|---|

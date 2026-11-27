@@ -1,6 +1,6 @@
 """Error analysis for the ML fault-zone classifier: where it fails and why.
 
-    python scripts/error_analysis.py      # needs data/generated/dataset.csv.gz (run `python run.py` first)
+    python scripts/error_analysis.py      # needs archive/generated/dataset.csv.gz (run `python run.py` first)
 
 Replays the same grouped cross-validation as run.py (same folds, seed and
 sensor dropout, so the out-of-fold accuracy matches results/metrics.json) and

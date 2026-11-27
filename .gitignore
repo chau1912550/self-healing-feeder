@@ -4,7 +4,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Large or regenerable outputs (run.py recreates them)
+# Run archive: intermediate datasets, trained models and pulled Kaggle outputs (scripts/archive.py)
+archive/
+# Large or regenerable outputs (old location, now archive/generated/)
 data/generated/
 # Third-party data downloaded by hand (e.g. PJM hourly load from Kaggle)
 data/external/

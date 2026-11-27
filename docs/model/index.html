@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Self-Healing Feeder: How the model works</title>
+<meta name="description" content="Interactive walk-through of the fault-location model in the Self-Healing Feeder simulation study: follow one simulated fault from the switch readings to the model's answer and the restoration plan, then see how the model was tested. English and Vietnamese.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap">
+<style>
+/* Interactive model page. Hand-written; every number is read from ../monitor/data.json and ../study/data.js
+   (both generated from results/ by scripts/export_control_room.py and scripts/build_study_site.py). */
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7; --surface: #ffffff; --fg: #1c1c1a; --fg2: #45443f; --muted: #5f5d57;
+  --rule: #dedbd2; --rule2: #ebe8e0; --soft: #f2f0ea; --track: #e9e6de; --base: #a3a097;
+  --accent: #1f4e9c; --accent-soft: rgba(31, 78, 156, 0.10);
+  --ok: #2c7a4b; --ok-soft: rgba(44, 122, 75, 0.12);
+  --warn: #9a620e; --warn-soft: rgba(154, 98, 14, 0.13);
+  --bad: #b3342b; --bad-soft: rgba(179, 52, 43, 0.10);
+  --wire: #c9c5ba; --map-bg: #ffffff;
+  --serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --sans: "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #141412; --surface: #1c1c1a; --fg: #ecebe6; --fg2: #c9c7bf; --muted: #b3b1a8;
+    --rule: #34332f; --rule2: #2a2926; --soft: #22221f; --track: #2d2c29; --base: #7f7d76;
+    --accent: #8fb3ee; --accent-soft: rgba(143, 179, 238, 0.14);
+    --ok: #5cc28a; --ok-soft: rgba(92, 194, 138, 0.14);
+    --warn: #e0a64a; --warn-soft: rgba(224, 166, 74, 0.15);
+    --bad: #f07a6e; --bad-soft: rgba(240, 122, 110, 0.14);
+    --wire: #4a4943; --map-bg: #1a1a18;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141412; --surface: #1c1c1a; --fg: #ecebe6; --fg2: #c9c7bf; --muted: #b3b1a8;
+  --rule: #34332f; --rule2: #2a2926; --soft: #22221f; --track: #2d2c29; --base: #7f7d76;
+  --accent: #8fb3ee; --accent-soft: rgba(143, 179, 238, 0.14);
+  --ok: #5cc28a; --ok-soft: rgba(92, 194, 138, 0.14);
+  --warn: #e0a64a; --warn-soft: rgba(224, 166, 74, 0.15);
+  --bad: #f07a6e; --bad-soft: rgba(240, 122, 110, 0.14);
+  --wire: #4a4943; --map-bg: #1a1a18;
+}
+html[lang="vi"] [data-l="en"], html:not([lang="vi"]) [data-l="vi"] { display: none !important; }
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 64px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); text-rendering: optimizeLegibility; }
+a { color: var(--accent); text-underline-offset: 2px; }
+code { font: 0.86em var(--mono); background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+b, strong { font-weight: 650; }
+[data-v] { font-variant-numeric: tabular-nums; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; z-index: 50; background: var(--surface); padding: 6px 10px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule2); }
+.bar-in { max-width: 1180px; margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.brand { font-weight: 700; color: var(--fg); text-decoration: none; font-size: 15px; white-space: nowrap; }
+.bar-nav { display: flex; gap: 16px; font-size: 14.5px; flex-wrap: wrap; }
+.bar-nav a { color: var(--fg2); text-decoration: none; }
+.bar-nav a:hover { color: var(--accent); text-decoration: underline; }
+.bar-nav a[aria-current] { color: var(--fg); font-weight: 650; }
+.bar-ctrl { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 13px var(--sans); border: 0; background: transparent; color: var(--fg2); padding: 6px 11px; cursor: pointer; min-height: 32px; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.tbtn { font: 600 13px var(--sans); border: 1px solid var(--rule); background: transparent; color: var(--fg2);
+  padding: 6px 11px; border-radius: 6px; cursor: pointer; white-space: nowrap; min-height: 32px; }
+.tbtn:hover { border-color: var(--fg2); color: var(--fg); }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; }
+.col { max-width: 760px; }
+.hero { padding-block: 52px 18px; }
+h1 { font: 700 clamp(32px, 5vw, 50px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 0 0 14px; max-width: 20ch; }
+.lede { font: 400 clamp(18px, 2.2vw, 21px)/1.5 var(--serif); color: var(--fg2); margin: 0; max-width: 62ch; }
+.meta { margin: 14px 0 0; color: var(--muted); font-size: 14.5px; }
+.sec { padding-block: 44px 8px; border-top: 1px solid var(--rule); margin-top: 36px; }
+.sec > h2 { font: 700 clamp(24px, 3vw, 30px)/1.2 var(--serif); margin: 0 0 10px; letter-spacing: -0.01em; }
+.sec > p, .sec .col > p { color: var(--fg2); margin: 0 0 12px; max-width: 72ch; }
+h3 { font: 650 19px/1.3 var(--serif); margin: 0 0 8px; }
+
+/* pipeline overview */
+.pipe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 22px 0 6px; counter-reset: st; }
+.pipe button { all: unset; cursor: pointer; padding: 12px 14px 14px; border-top: 3px solid var(--rule); display: flex; flex-direction: column; gap: 3px; }
+.pipe button:hover { border-top-color: var(--fg2); }
+.pipe button[aria-current="step"] { border-top-color: var(--accent); }
+.pipe .n { font: 600 13px var(--sans); color: var(--muted); }
+.pipe .t { font: 650 17px/1.25 var(--serif); color: var(--fg); }
+.pipe .d { font-size: 14px; color: var(--fg2); line-height: 1.45; }
+.pipe button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* explorer */
+.picker { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 18px 0 14px; }
+.picker label { font-weight: 600; font-size: 14.5px; }
+select { font: 15px var(--sans); color: var(--fg); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 10px; min-height: 38px; max-width: 100%; }
+.chipbtn { font: 600 14px var(--sans); border: 1px solid var(--rule); background: var(--surface); color: var(--fg2); padding: 7px 12px; border-radius: 6px; cursor: pointer; min-height: 38px; }
+.chipbtn:hover { border-color: var(--fg2); color: var(--fg); }
+.chipbtn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.explorer { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.mapbox { position: sticky; top: 64px; background: var(--map-bg); border: 1px solid var(--rule); border-radius: 10px; padding: 8px; }
+.mapbox svg { display: block; width: 100%; height: auto; }
+.maplegend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); padding: 6px 6px 2px; }
+.maplegend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.panel { min-height: 420px; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.steps button { font: 600 14px var(--sans); border: 1px solid var(--rule); background: var(--surface); color: var(--fg2);
+  padding: 7px 12px; border-radius: 6px; cursor: pointer; min-height: 38px; }
+.steps button[aria-current="step"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.stepnav { display: flex; justify-content: space-between; margin-top: 16px; gap: 8px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 10px 0 12px; font-size: 15px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-weight: 600; }
+.note { font-size: 14px; color: var(--muted); line-height: 1.5; }
+.verdict { display: inline-block; font-weight: 650; padding: 2px 9px; border-radius: 5px; font-size: 14.5px; }
+.verdict.ok { color: var(--ok); background: var(--ok-soft); }
+.verdict.bad { color: var(--bad); background: var(--bad-soft); }
+
+/* bars */
+.bars { display: grid; gap: 6px; margin: 8px 0 10px; }
+.brow { display: grid; grid-template-columns: minmax(78px, 0.9fr) minmax(0, 2.2fr) 76px; align-items: center; gap: 10px; font-size: 14px; }
+.brow.click { cursor: pointer; border-radius: 6px; padding: 2px 4px; margin: 0 -4px; }
+.brow.click:hover, .brow.sel { background: var(--soft); }
+.blab { color: var(--fg2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btrack { position: relative; height: 12px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.bfill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; transition: width .35s ease; }
+.bfill.base { background: var(--base); }
+.bfill.ok { background: var(--ok); }
+.bfill.bad { background: var(--bad); }
+.bfill.warn { background: var(--warn); }
+.bval { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.qbtns { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.qbtns .chipbtn { min-height: 34px; padding: 5px 10px; font-size: 13.5px; }
+table.mini { border-collapse: collapse; font-size: 14px; margin: 6px 0 4px; width: 100%; }
+table.mini th, table.mini td { padding: 4px 8px; border-bottom: 1px solid var(--rule2); text-align: right; font-variant-numeric: tabular-nums; }
+table.mini th:first-child, table.mini td:first-child { text-align: left; }
+table.mini th { color: var(--muted); font-weight: 600; }
+ol.orders { margin: 8px 0 0; padding-left: 20px; font-size: 14.5px; }
+ol.orders li { margin: 3px 0; }
+
+/* diagram: trees */
+.trees { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; color: var(--fg2); font-size: 14px; }
+.trees svg { width: 34px; height: 34px; color: var(--fg2); }
+.trees .plus { font: 600 18px var(--sans); color: var(--muted); }
+
+/* lab sections */
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; align-items: start; margin-top: 18px; }
+.ctrl { margin: 12px 0; }
+.ctrl label { display: block; font-weight: 600; font-size: 14.5px; margin-bottom: 6px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 32px; }
+.ticks { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.big { font: 700 34px/1.1 var(--sans); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.devgrid { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.foldmap svg { display: block; width: 100%; height: auto; background: var(--map-bg); border: 1px solid var(--rule); border-radius: 10px; }
+
+footer { margin-top: 56px; border-top: 1px solid var(--rule); padding-block: 22px 40px; color: var(--muted); font-size: 14px; }
+footer p { margin: 4px 0; max-width: 80ch; }
+
+/* map */
+.edge { stroke-linecap: round; transition: opacity .25s, stroke .25s; }
+.bus { transition: r .25s, opacity .25s; }
+.dev rect { stroke: var(--fg); stroke-width: 10; fill: var(--surface); transition: fill .25s, stroke .25s; }
+.dev text, .zl { font: 600 120px var(--sans); fill: var(--fg2); }
+.dev.flag rect { fill: var(--warn); stroke: var(--warn); }
+.dev.pred rect { fill: var(--accent); stroke: var(--accent); }
+.mag { fill: var(--accent); fill-opacity: .28; stroke: var(--accent); stroke-width: 12; transition: r .35s; }
+.magtxt { font: 600 105px var(--sans); fill: var(--fg); paint-order: stroke; stroke: var(--map-bg); stroke-width: 26px; }
+.bolt circle { fill: var(--bad); }
+.bolt .ring { fill: none; stroke: var(--bad); stroke-width: 22; }
+.tie { stroke-dasharray: 60 50; stroke-width: 16; stroke: var(--muted); fill: none; }
+.tie.on { stroke: var(--ok); stroke-dasharray: none; stroke-width: 26; }
+
+@media (max-width: 900px) {
+  .explorer, .lab { grid-template-columns: 1fr; }
+  .mapbox { position: static; }
+  .pipe { grid-template-columns: 1fr 1fr; }
+  .panel { min-height: 0; }
+}
+@media (max-width: 560px) {
+  .pipe { grid-template-columns: 1fr; }
+  .bar-nav { display: none; }
+  .brow { grid-template-columns: minmax(64px, 0.8fr) minmax(0, 1.6fr) 64px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* project bar on a phone: links on their own line, scrolling sideways (same on every page) */
+@media (max-width: 760px) {
+  .bar-in { flex-wrap: wrap; row-gap: 4px; }
+  .bar-nav { display: flex !important; order: 3; flex-basis: 100%; overflow-x: auto; gap: 14px; white-space: nowrap;
+    padding-bottom: 2px; scrollbar-width: none; }
+  .bar-nav a { padding-block: 6px; }
+}
+</style>
+<script>
+  (function () {
+    var r = document.documentElement, q = new URLSearchParams(location.search);
+    var g = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    var t = q.get("theme") || g("shf-theme");
+    if (t === "light" || t === "dark") r.dataset.theme = t;
+    var l = q.get("lang") || g("shf-lang") || ((navigator.language || "").toLowerCase().indexOf("vi") === 0 ? "vi" : "en");
+    r.lang = l === "vi" ? "vi" : "en";
+  })();
+</script>
+<script src="../study/data.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="vi">Bỏ qua thanh trên</span></a>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="../index.html">Self-Healing Feeder</a>
+    <nav class="bar-nav" aria-label="Project pages">
+      <a href="../index.html"><span data-l="en">Report</span><span data-l="vi">Báo cáo</span></a>
+      <a href="./" aria-current="page"><span data-l="en">Model</span><span data-l="vi">Mô hình</span></a>
+      <a href="../study/"><span data-l="en">Paper</span><span data-l="vi">Bài báo</span></a>
+      <a href="../summary/"><span data-l="en">Summary</span><span data-l="vi">Tóm tắt</span></a>
+      <a href="../hif-sensor/"><span data-l="en">HIF sensor</span><span data-l="vi">Cảm biến HIF</span></a>
+      <a href="../monitor/"><span data-l="en">Monitor</span><span data-l="vi">Giám sát</span></a>
+    </nav>
+    <div class="bar-ctrl">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-set-lang="en">EN</button>
+        <button type="button" data-set-lang="vi">VI</button>
+      </div>
+      <button type="button" class="tbtn" id="theme-btn" title="Theme">Auto</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+
+  <section class="hero" aria-labelledby="title">
+    <h1 id="title"><span data-l="en">How the fault-location model works</span><span data-l="vi">Mô hình định vị sự cố hoạt động thế nào</span></h1>
+    <p class="lede" data-l="en">When a fault hits a distribution feeder, <span data-v="s:derived/n_devices|n"></span> reclosers and switches record currents and voltages. The model reads those readings and names which of <span data-v="s:derived/n_zones|n"></span> switching zones holds the fault, so the right switches can open and the rest of the feeder gets power back. Pick a simulated fault below and follow it step by step.</p>
+    <p class="lede" data-l="vi">Khi có sự cố trên tuyến phân phối, <span data-v="s:derived/n_devices|n"></span> recloser và dao cắt ghi lại dòng điện và điện áp. Mô hình đọc các số đo đó và chỉ ra sự cố nằm ở vùng nào trong <span data-v="s:derived/n_zones|n"></span> vùng đóng cắt, để mở đúng dao và cấp điện lại cho phần còn lại. Chọn một sự cố mô phỏng bên dưới và đi theo từng bước.</p>
+    <p class="meta"><span data-l="en">IEEE 123-bus test feeder in OpenDSS.</span><span data-l="vi">Lưới thử nghiệm IEEE 123 nút trong OpenDSS.</span></p>
+    <div class="pipe" id="pipe" role="list" aria-label="Five steps">
+      <button type="button" data-step="0" role="listitem"><span class="n">1</span><span class="t"><span data-l="en">A fault happens</span><span data-l="vi">Có sự cố</span></span><span class="d"><span data-l="en">Somewhere on one of the buses.</span><span data-l="vi">Ở một bus nào đó trên lưới.</span></span></button>
+      <button type="button" data-step="1" role="listitem"><span class="n">2</span><span class="t"><span data-l="en">Switches record it</span><span data-l="vi">Các dao ghi lại</span></span><span class="d"><span data-l="en">Currents and voltages before and during the fault.</span><span data-l="vi">Dòng và áp trước và trong lúc sự cố.</span></span></button>
+      <button type="button" data-step="2" role="listitem"><span class="n">3</span><span class="t"><span data-l="en">The old rule (FPI)</span><span data-l="vi">Luật cũ (FPI)</span></span><span class="d"><span data-l="en">Fixed current thresholds at each switch.</span><span data-l="vi">Ngưỡng dòng cố định ở từng dao.</span></span></button>
+      <button type="button" data-step="3" role="listitem"><span class="n">4</span><span class="t"><span data-l="en">The model decides</span><span data-l="vi">Mô hình quyết định</span></span><span class="d"><span data-l="en">Trees turn the readings into a probability per zone.</span><span data-l="vi">Các cây biến số đo thành xác suất cho từng vùng.</span></span></button>
+      <button type="button" data-step="4" role="listitem"><span class="n">5</span><span class="t"><span data-l="en">Isolate and restore</span><span data-l="vi">Cô lập và cấp điện lại</span></span><span class="d"><span data-l="en">Open around the zone, close a tie if the power flow passes.</span><span data-l="vi">Mở quanh vùng sự cố, đóng dao liên lạc nếu trào lưu đạt.</span></span></button>
+    </div>
+  </section>
+
+  <!-- Follow one fault -->
+  <section class="sec" id="follow" aria-labelledby="h-follow">
+    <h2 id="h-follow"><span data-l="en">Follow one fault</span><span data-l="vi">Đi theo một sự cố</span></h2>
+    <p data-l="en">These are <span data-v="m:incidents.length|n"></span> faults from the simulated sweep, replayed with the model's real answers. The map colours each zone; squares are the switches that record.</p>
+    <p data-l="vi">Đây là <span data-v="m:incidents.length|n"></span> sự cố lấy từ đợt quét mô phỏng, phát lại cùng câu trả lời thật của mô hình. Bản đồ tô màu từng vùng; ô vuông là các dao có ghi số đo.</p>
+    <div class="picker">
+      <label for="inc-sel"><span data-l="en">Fault</span><span data-l="vi">Sự cố</span></label>
+      <select id="inc-sel"></select>
+      <button type="button" class="chipbtn" id="pick-rand"><span data-l="en">Random fault</span><span data-l="vi">Sự cố ngẫu nhiên</span></button>
+      <button type="button" class="chipbtn" id="pick-miss"><span data-l="en">One the model got wrong</span><span data-l="vi">Một sự cố mô hình đoán sai</span></button>
+      <button type="button" class="chipbtn" id="pick-hif"><span data-l="en">A weak, high-resistance fault</span><span data-l="vi">Một sự cố yếu, điện trở cao</span></button>
+    </div>
+    <div class="explorer">
+      <div class="mapbox">
+        <svg id="map" role="img" aria-label="IEEE 123-bus feeder map"></svg>
+        <div class="maplegend" id="map-legend"></div>
+      </div>
+      <div class="panel" aria-live="polite">
+        <div class="steps" id="steps" role="tablist"></div>
+        <div id="panel"></div>
+        <div class="stepnav">
+          <button type="button" class="chipbtn" id="prev"><span data-l="en">← Back</span><span data-l="vi">← Lùi</span></button>
+          <button type="button" class="chipbtn" id="next"><span data-l="en">Next step →</span><span data-l="vi">Bước tiếp →</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testing -->
+  <section class="sec" id="testing" aria-labelledby="h-test">
+    <h2 id="h-test"><span data-l="en">How it is tested: buses it has never seen</span><span data-l="vi">Cách kiểm tra: trên bus chưa từng thấy</span></h2>
+    <div class="lab">
+      <div>
+        <p data-l="en">If a fault at bus 40 were in training and another fault at bus 40 in the test, the model could pass by remembering the bus. So the <span data-v="s:derived/n_fault_buses|n"></span> fault buses are split into <span data-v="s:model/n_folds|n"></span> groups. Each round trains on four groups and tests on the fifth, so every test fault sits on a bus the model has never seen. Pick a round to see which buses are held out.</p>
+        <p data-l="vi">Nếu một sự cố ở bus 40 nằm trong tập học và một sự cố khác ở bus 40 nằm trong tập kiểm tra, mô hình có thể chỉ nhớ bus đó. Vì vậy <span data-v="s:derived/n_fault_buses|n"></span> bus sự cố được chia thành <span data-v="s:model/n_folds|n"></span> nhóm. Mỗi vòng học trên bốn nhóm và kiểm tra trên nhóm thứ năm, nên mọi sự cố kiểm tra đều nằm trên bus mô hình chưa từng thấy. Chọn một vòng để xem bus nào được để riêng.</p>
+        <div class="qbtns" id="fold-btns" role="group" aria-label="Test round"></div>
+        <p class="note" id="fold-note"></p>
+        <h3 style="margin-top:18px"><span data-l="en">Result over all rounds</span><span data-l="vi">Kết quả qua mọi vòng</span></h3>
+        <div class="bars">
+          <div class="brow"><span class="blab"><span data-l="en">Model</span><span data-l="vi">Mô hình</span></span><span class="btrack"><span class="bfill" data-bar="s:metrics/fault_location/ml_full/accuracy"></span></span><span class="bval" data-v="s:metrics/fault_location/ml_full/accuracy|pct"></span></div>
+          <div class="brow"><span class="blab"><span data-l="en">Magnitudes only</span><span data-l="vi">Chỉ biên độ</span></span><span class="btrack"><span class="bfill base" data-bar="s:metrics/fault_location/ml_magnitude_only/accuracy"></span></span><span class="bval" data-v="s:metrics/fault_location/ml_magnitude_only/accuracy|pct"></span></div>
+          <div class="brow"><span class="blab">FPI</span><span class="btrack"><span class="bfill base" data-bar="s:metrics/fault_location/fpi_baseline/accuracy"></span></span><span class="bval" data-v="s:metrics/fault_location/fpi_baseline/accuracy|pct"></span></div>
+        </div>
+        <p class="note"><span data-l="en">Share of the <span data-v="s:metrics/dataset/rows|n"></span> simulated faults placed in the right zone. "Magnitudes only" is the same model without the before/after change inputs.</span><span data-l="vi">Tỉ lệ trong <span data-v="s:metrics/dataset/rows|n"></span> sự cố mô phỏng được xếp đúng vùng. "Chỉ biên độ" là cùng mô hình nhưng bỏ các đầu vào thay đổi trước/sau.</span></p>
+      </div>
+      <div class="foldmap"><svg id="foldmap" role="img" aria-label="Fault buses held out in the chosen round"></svg>
+        <div class="maplegend"><span><i style="background:var(--accent)"></i><span data-l="en">test buses in this round</span><span data-l="vi">bus kiểm tra ở vòng này</span></span><span><i style="background:var(--base)"></i><span data-l="en">training buses</span><span data-l="vi">bus dùng để học</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resistance -->
+  <section class="sec" id="resistance" aria-labelledby="h-res">
+    <h2 id="h-res"><span data-l="en">Why weak faults are hard</span><span data-l="vi">Vì sao sự cố yếu khó đoán</span></h2>
+    <div class="lab">
+      <div>
+        <p data-l="en">A line touching a tree or dry ground goes to earth through resistance. The higher the resistance, the smaller the fault current, until it looks like ordinary load at the switches. Drag the slider to change the fault resistance of single-line-to-ground faults.</p>
+        <p data-l="vi">Khi dây chạm cây hoặc đất khô, dòng xuống đất phải qua một điện trở. Điện trở càng lớn thì dòng sự cố càng nhỏ, tới mức ở các dao nó trông như dòng tải bình thường. Kéo thanh trượt để đổi điện trở của sự cố chạm đất một pha.</p>
+        <div class="ctrl">
+          <label for="r-slider"><span data-l="en">Fault resistance</span><span data-l="vi">Điện trở sự cố</span>: <b id="r-val"></b> Ω</label>
+          <input type="range" id="r-slider" min="0" max="0" step="1" value="0">
+          <div class="ticks" id="r-ticks"></div>
+        </div>
+      </div>
+      <div>
+        <h3><span data-l="en">Share placed in the right zone</span><span data-l="vi">Tỉ lệ xếp đúng vùng</span></h3>
+        <div class="bars" id="r-bars"></div>
+        <p class="note"><span data-l="en">Single-line-to-ground faults only, unseen buses, from <code>results/metrics.json</code>.</span><span data-l="vi">Chỉ sự cố chạm đất một pha, bus chưa thấy, từ <code>results/metrics.json</code>.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Confidence -->
+  <section class="sec" id="confidence" aria-labelledby="h-conf">
+    <h2 id="h-conf"><span data-l="en">When to trust the answer</span><span data-l="vi">Khi nào tin câu trả lời</span></h2>
+    <div class="lab">
+      <div>
+        <p data-l="en">The model gives a probability with every answer. The median probability is <b data-v="s:errors/ml_median_confidence/correct|pct"></b> when it is right and <b data-v="s:errors/ml_median_confidence/wrong|pct"></b> when it is wrong. An operator can act on confident answers and send the rest to a person. Move the threshold to see the trade-off.</p>
+        <p data-l="vi">Mỗi câu trả lời có kèm một xác suất. Xác suất trung vị là <b data-v="s:errors/ml_median_confidence/correct|pct"></b> khi đoán đúng và <b data-v="s:errors/ml_median_confidence/wrong|pct"></b> khi đoán sai. Điều độ viên có thể làm theo câu trả lời chắc chắn và chuyển phần còn lại cho người kiểm tra. Kéo ngưỡng để xem được và mất.</p>
+        <div class="ctrl">
+          <label for="c-slider"><span data-l="en">Act only when the probability is at least</span><span data-l="vi">Chỉ làm theo khi xác suất ít nhất</span> <b id="c-val"></b></label>
+          <input type="range" id="c-slider" min="0" max="0" step="1" value="0">
+          <div class="ticks" id="c-ticks"></div>
+        </div>
+      </div>
+      <div>
+        <div class="bars" id="c-bars"></div>
+        <p class="note" id="c-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sensor offline -->
+  <section class="sec" id="offline" aria-labelledby="h-off">
+    <h2 id="h-off"><span data-l="en">If one switch stops reporting</span><span data-l="vi">Nếu một dao mất tín hiệu</span></h2>
+    <div class="lab">
+      <div>
+        <p data-l="en">In the field a sensor can drop out. During training, readings of a random switch were blanked in <span data-v="s:model/dropout_rate|pct0"></span> of the faults so the model learns to cope. Pick a switch to take it offline for every test fault.</p>
+        <p data-l="vi">Ngoài thực tế, một cảm biến có thể mất tín hiệu. Khi học, số đo của một dao ngẫu nhiên bị xóa ở <span data-v="s:model/dropout_rate|pct0"></span> số sự cố để mô hình quen xử lý. Chọn một dao để tắt nó trong mọi sự cố kiểm tra.</p>
+        <div class="devgrid" id="dev-btns" role="group" aria-label="Switch offline"></div>
+      </div>
+      <div>
+        <div class="bars" id="off-bars"></div>
+        <p class="note" id="off-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="limits" aria-labelledby="h-lim">
+    <h2 id="h-lim"><span data-l="en">What this page shows, and what it leaves open</span><span data-l="vi">Trang này cho thấy gì, và điều gì còn bỏ ngỏ</span></h2>
+    <div class="col">
+      <p data-l="en">Everything above runs on a simulated IEEE 123-bus feeder with load drift, CT/PT error and measurement noise added. Unseen buses on a simulated feeder are still a simulated feeder: showing that the model works on a real one needs field records with confirmed fault locations, which this project does not have. The <a href="../study/">paper</a> explains the method and every limit, and the <a href="../index.html">report</a> lists every result file.</p>
+      <p data-l="vi">Mọi thứ ở trên chạy trên lưới IEEE 123 nút mô phỏng, có thêm trôi tải, sai số CT/PT và nhiễu đo. Bus chưa thấy trên lưới mô phỏng vẫn là lưới mô phỏng: muốn chứng minh mô hình chạy được trên lưới thật cần bản ghi sự cố thực tế có vị trí đã xác nhận, và dự án chưa có dữ liệu đó. <a href="../study/">Bài báo</a> giải thích phương pháp và mọi giới hạn, còn <a href="../index.html">báo cáo</a> liệt kê mọi file kết quả.</p>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><span data-l="en">A simulation study by an electrical engineering student (Chau Nguyen). Data: <code>docs/monitor/data.json</code> (scripts/export_control_room.py) and <code>docs/study/data.js</code> (scripts/build_study_site.py), both built from <code>results/</code>.</span><span data-l="vi">Nghiên cứu mô phỏng của một sinh viên kỹ thuật điện (Chau Nguyen). Dữ liệu: <code>docs/monitor/data.json</code> (scripts/export_control_room.py) và <code>docs/study/data.js</code> (scripts/build_study_site.py), cả hai dựng từ <code>results/</code>.</span></p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  const root = document.documentElement;
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const params = new URLSearchParams(location.search);
+  const vi = () => root.lang === "vi";
+  const tr = (en, v) => vi() ? v : en;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const B = (en, v) => `<span data-l="en">${en}</span><span data-l="vi">${v}</span>`;
+  const F = {
+    n: x => Math.round(x).toLocaleString("en-US"),
+    pct: x => (100 * x).toFixed(1) + "%",
+    pct0: x => Math.round(100 * x) + "%",
+    d1: x => Number(x).toFixed(1), d2: x => Number(x).toFixed(2), d3: x => Number(x).toFixed(3),
+    s: x => String(x),
+  };
+  const fmtR = r => (r < 1 ? String(r) : F.n(r));
+  let S = null, D = null;
+
+  /* language and theme */
+  const rerender = [];
+  const setLang = (l, save) => {
+    root.lang = l === "vi" ? "vi" : "en";
+    document.title = vi() ? "Self-Healing Feeder: Mô hình hoạt động thế nào" : "Self-Healing Feeder: How the model works";
+    document.querySelectorAll("[data-set-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setLang === root.lang)));
+    if (save) { store.set("shf-lang", root.lang); try { const u = new URL(location.href); u.searchParams.set("lang", root.lang); history.replaceState(null, "", u); } catch (e) {} }
+    rerender.forEach(f => f());
+  };
+  document.querySelectorAll("[data-set-lang]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.setLang, true)));
+  let theme = ["auto", "light", "dark"].includes(params.get("theme")) ? params.get("theme") : (store.get("shf-theme") || "auto");
+  const tbtn = document.getElementById("theme-btn");
+  const applyTheme = () => {
+    if (theme === "auto") root.removeAttribute("data-theme"); else root.dataset.theme = theme;
+    tbtn.textContent = (vi() ? { auto: "Tự động", light: "Sáng", dark: "Tối" } : { auto: "Auto", light: "Light", dark: "Dark" })[theme];
+  };
+  tbtn.addEventListener("click", () => { theme = { auto: "light", light: "dark", dark: "auto" }[theme]; store.set("shf-theme", theme); applyTheme(); });
+  rerender.push(applyTheme);
+
+  /* value binding: "s:" reads ../study/data.js, "m:" reads ../monitor/data.json */
+  const get = path => {
+    const src = path.slice(0, 2) === "m:" ? D : S;
+    let o = src; const rest = path.slice(2);
+    for (const p of rest.split(/[/.]/)) { if (o == null) return undefined; o = o[p]; }
+    return o;
+  };
+  const bind = () => {
+    document.querySelectorAll("[data-v]").forEach(el => {
+      const [path, fmt] = el.dataset.v.split("|");
+      const v = get(path);
+      if (v === undefined || v === null) { el.textContent = "?"; console.warn("missing value:", path); return; }
+      el.textContent = (F[fmt] || F.s)(v);
+    });
+    document.querySelectorAll("[data-bar]").forEach(el => {
+      const v = get(el.dataset.bar);
+      el.style.width = typeof v === "number" ? (100 * Math.max(0, Math.min(1, v))).toFixed(1) + "%" : "0";
+    });
+  };
+  const barRow = (label, v, cls = "", txt) =>
+    `<div class="brow"><span class="blab">${label}</span><span class="btrack"><span class="bfill ${cls}" style="width:${(100 * Math.max(0, Math.min(1, v))).toFixed(1)}%"></span></span><span class="bval">${txt == null ? F.pct(v) : txt}</span></div>`;
+
+  /* ---------------- map ---------------- */
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const YF = 4300;
+  let G, P, PB, ZCOL = {}, ZONES = [], ZI = {}, PARENT = {};
+  const setupGeo = () => {
+    G = D.geo;
+    P = b => { const c = G.buses[b]; return c ? [c[0], YF - c[1]] : null; };
+    const SRC = [G.source[1] - 40, YF - G.source[2]];
+    PB = b => (b === "150" || b === "150r") ? SRC : (P(b) || P(String(b).replace(/[rs]$/, "")) || SRC);
+    G.zones.forEach(z => { ZCOL[z.name] = z.color; ZONES.push(z.name); });
+    D.zones.forEach(z => { ZI[z.zone] = z; PARENT[z.zone] = z.parent_zone || null; });
+  };
+  const VIEW = "-160 170 6420 4140";
+  function drawBase(svg) {
+    svg.setAttribute("viewBox", VIEW);
+    svg.innerHTML = "";
+    const m = { svg, edges: [], devs: {}, ties: {} };
+    m.gE = el("g", {}, svg); m.gT = el("g", {}, svg); m.gO = el("g", {}, svg); m.gD = el("g", {}, svg); m.gTop = el("g", {}, svg);
+    G.edges.forEach(([u, v, z, ph]) => {
+      const a = PB(u), b = PB(v);
+      const ln = el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "edge", stroke: z ? ZCOL[z] : "var(--wire)", "stroke-width": ph === 3 ? 30 : ph === 2 ? 20 : 12 }, m.gE);
+      ln._z = z; m.edges.push(ln);
+    });
+    G.ties.forEach(([name, b1, b2]) => {
+      const a = P(b1); const b = b2 ? P(b2) : [5960, YF - 2100];
+      if (!a) return;
+      m.ties[name] = el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "tie" }, m.gT);
+    });
+    return m;
+  }
+  function drawDevices(m) {
+    G.devices.forEach(([name, kind, x, y]) => {
+      const X = x, Y = YF - y, g = el("g", { class: "dev" }, m.gD);
+      el("rect", { x: X - 55, y: Y - 55, width: 110, height: 110, rx: 14 }, g);
+      el("text", { x: X + 85, y: Y - 55 }, g).textContent = name;
+      m.devs[name] = { g, X, Y };
+    });
+  }
+
+  /* ---------------- explorer ---------------- */
+  let M = null, cur = 0, step = 0, qty = "imax", selDev = null;
+  const STEP_NAMES = [["Fault", "Sự cố"], ["Readings", "Số đo"], ["FPI", "FPI"], ["Model", "Mô hình"], ["Restore", "Khôi phục"]];
+  const inc = () => D.incidents[cur];
+  const typeName = t => ({ SLG: ["single line to ground", "chạm đất một pha"], LL: ["line to line", "hai pha chạm nhau"], LLG: ["two lines to ground", "hai pha chạm đất"], "3PH": ["three-phase", "ba pha"] }[t] || [t, t]);
+  const zoneSpan = z => `<b style="color:${ZCOL[z] || "inherit"}">${esc(z)}</b>`;
+  const ancestors = z => { const out = []; let p = PARENT[z]; while (p) { out.push(p); p = PARENT[p]; } return out; };
+
+  function paintMap() {
+    const it = inc();
+    const pred = it.ml_top[0].zone;
+    M.gO.innerHTML = ""; M.gTop.innerHTML = "";
+    Object.values(M.devs).forEach(d => d.g.setAttribute("class", "dev"));
+    Object.values(M.ties).forEach(t => t.setAttribute("class", "tie"));
+    let focus = null, state = null;
+    if (step === 0) focus = new Set([it.zone]);
+    if (step === 2) { focus = new Set([it.fpi]); it.fpi_flagged.forEach(d => M.devs[d] && M.devs[d].g.setAttribute("class", "dev flag")); }
+    if (step === 3) { focus = new Set([pred]); M.devs[pred] && M.devs[pred].g.setAttribute("class", "dev pred"); }
+    if (step === 4) {
+      const r = D.restoration.find(x => x.fault_zone === pred);
+      if (r) {
+        const back = new Set(String(r.restored_by_tie || "").split(/\s+/).filter(Boolean));
+        const dark = new Set(String(r.unserved_healthy || "").split(/\s+/).filter(Boolean));
+        state = z => z === pred ? "fault" : back.has(z) ? "back" : dark.has(z) ? "dark" : "up";
+        String(r.ties_closed || "").split(/\s+/).filter(Boolean).forEach(t => M.ties[t] && M.ties[t].setAttribute("class", "tie on"));
+      }
+    }
+    M.edges.forEach(ln => {
+      const z = ln._z;
+      if (state) {
+        const s = z ? state(z) : "up";
+        ln.setAttribute("stroke", s === "fault" ? "var(--bad)" : s === "dark" ? "var(--wire)" : s === "back" ? "var(--ok)" : (z ? ZCOL[z] : "var(--wire)"));
+        ln.style.opacity = s === "dark" ? 0.55 : 1;
+      } else {
+        ln.setAttribute("stroke", z ? ZCOL[z] : "var(--wire)");
+        ln.style.opacity = focus && !focus.has(z) ? 0.22 : 1;
+      }
+    });
+    if (step === 1) {
+      const vals = G.devices.map(([d]) => [d, qval(it.meas[d])]);
+      const mx = Math.max(...vals.map(v => Math.abs(v[1])), 1e-9);
+      vals.forEach(([d, v]) => {
+        const dv = M.devs[d]; if (!dv) return;
+        const r = 60 + 360 * Math.sqrt(Math.abs(v) / mx);
+        el("circle", { cx: dv.X, cy: dv.Y, r, class: "mag" }, M.gO);
+        el("text", { x: dv.X, y: dv.Y + r + 110, class: "magtxt", "text-anchor": "middle" }, M.gTop).textContent = qfmt(v);
+      });
+    }
+    const p = PB(it.bus);
+    if (p) {
+      const g = el("g", { class: "bolt" }, M.gTop);
+      el("circle", { cx: p[0], cy: p[1], r: 70 }, g);
+      el("circle", { cx: p[0], cy: p[1], r: 150, class: "ring" }, g);
+    }
+  }
+
+  const QTY = {
+    imax: [["Largest phase current", "Dòng pha lớn nhất"], m => Math.max(m.Ia, m.Ib, m.Ic), v => F.n(v) + " A"],
+    dimax: [["Change in phase current", "Độ thay đổi dòng pha"], m => Math.max(Math.abs(m.dIa), Math.abs(m.dIb), Math.abs(m.dIc)), v => F.n(v) + " A"],
+    i0: [["Residual current I0", "Dòng thứ tự không I0"], m => m.I0, v => F.d1(v) + " A"],
+    vmin: [["Lowest phase voltage", "Điện áp pha thấp nhất"], m => Math.min(m.Va, m.Vb, m.Vc), v => F.d3(v) + " pu"],
+  };
+  const qval = m => QTY[qty][1](m);
+  const qfmt = v => QTY[qty][2](v);
+
+  function renderSteps() {
+    document.getElementById("steps").innerHTML = STEP_NAMES.map((n, i) =>
+      `<button type="button" role="tab" data-s="${i}" ${i === step ? 'aria-current="step" aria-selected="true"' : 'aria-selected="false"'}>${i + 1}. ${B(n[0], n[1])}</button>`).join("");
+    document.querySelectorAll("#steps button").forEach(b => b.addEventListener("click", () => go(+b.dataset.s)));
+    document.querySelectorAll("#pipe button").forEach(b => b.toggleAttribute("aria-current", +b.dataset.step === step) || (+b.dataset.step === step && b.setAttribute("aria-current", "step")));
+    document.getElementById("prev").disabled = step === 0;
+    document.getElementById("next").disabled = step === 4;
+  }
+
+  function panelHtml() {
+    const it = inc(), pred = it.ml_top[0].zone, okML = pred === it.zone, okF = it.fpi === it.zone;
+    const tn = typeName(it.ftype);
+    if (step === 0) return `
+      <h3>${B("A fault happens", "Có sự cố")}</h3>
+      <dl class="kv">
+        <dt>${B("Bus", "Bus")}</dt><dd>${esc(it.bus)}</dd>
+        <dt>${B("Zone (the answer)", "Vùng (đáp án)")}</dt><dd>${zoneSpan(it.zone)}</dd>
+        <dt>${B("Type", "Loại")}</dt><dd>${esc(it.ftype)} · ${B(tn[0], tn[1])}</dd>
+        <dt>${B("Fault resistance", "Điện trở sự cố")}</dt><dd>${fmtR(it.r_ohm)} Ω</dd>
+        <dt>${B("Feeder load", "Tải của lưới")}</dt><dd>${F.d2(it.load_mult)} × ${B("peak", "cao điểm")}</dd>
+      </dl>
+      <p>${B("The red mark is where the fault is. The model is never told the bus or the zone: it has to work them out from what the switches record in the next step.",
+             "Dấu đỏ là chỗ có sự cố. Mô hình không được biết bus hay vùng: nó phải tự suy ra từ số đo của các dao ở bước tiếp theo.")}</p>
+      <p class="note">${B(`Zone ${esc(it.zone)} is fed through ${esc(ZI[it.zone] ? ZI[it.zone].fed_by : "")}.`, `Vùng ${esc(it.zone)} được cấp qua ${esc(ZI[it.zone] ? ZI[it.zone].fed_by : "")}.`)}</p>`;
+    if (step === 1) {
+      const rows = G.devices.map(([d]) => [d, qval(it.meas[d])]);
+      const mx = Math.max(...rows.map(r => Math.abs(r[1])), 1e-9);
+      const isV = qty === "vmin";
+      const bars = rows.map(([d, v]) => `<div class="brow click${selDev === d ? " sel" : ""}" data-dev="${d}" role="button" tabindex="0"><span class="blab">${zoneSpan(d)}</span><span class="btrack"><span class="bfill${isV ? " base" : ""}" style="width:${(100 * Math.abs(v) / mx).toFixed(1)}%"></span></span><span class="bval">${qfmt(v)}</span></div>`).join("");
+      const q = Object.entries(QTY).map(([k, v]) => `<button type="button" class="chipbtn" data-q="${k}" aria-pressed="${k === qty}">${B(v[0][0], v[0][1])}</button>`).join("");
+      let dev = "";
+      if (selDev && it.meas[selDev]) {
+        const m = it.meas[selDev];
+        const r3 = (lab, a, b, c, f) => `<tr><td>${lab}</td><td>${f(a)}</td><td>${f(b)}</td><td>${f(c)}</td></tr>`;
+        dev = `<h3 style="margin-top:14px">${B("What the model reads from", "Mô hình đọc gì từ")} ${zoneSpan(selDev)}</h3>
+          <table class="mini"><thead><tr><th></th><th>a</th><th>b</th><th>c</th></tr></thead><tbody>
+          ${r3(B("Current, A", "Dòng, A"), m.Ia, m.Ib, m.Ic, F.d1)}
+          ${r3(B("Change in current, A", "Thay đổi dòng, A"), m.dIa, m.dIb, m.dIc, F.d1)}
+          ${r3(B("Voltage, pu", "Điện áp, pu"), m.Va, m.Vb, m.Vc, F.d3)}
+          ${r3(B("Change in voltage, pu", "Thay đổi điện áp, pu"), m.dVa, m.dVb, m.dVc, F.d3)}
+          <tr><td>I0, A</td><td colspan="3">${F.d1(m.I0)}</td></tr></tbody></table>
+          <p class="note">${B("Change = reading during the fault minus the reading just before it. Subtracting removes most of the normal load current.",
+                               "Thay đổi = số đo trong lúc sự cố trừ số đo ngay trước đó. Phép trừ này loại phần lớn dòng tải bình thường.")}</p>`;
+      }
+      return `<h3>${B("What each switch records", "Mỗi dao ghi được gì")}</h3>
+        <p>${B(`Each switch sends ${S.model.features_full.length} numbers per fault (${esc(S.model.features_full.join(", "))}), so the model reads ${S.model.n_full} numbers in all. This page has ${Object.keys(it.meas[G.devices[0][0]]).length} of them per switch; the replay file leaves out dI0 and dI2.`,
+               `Mỗi dao gửi ${S.model.features_full.length} con số cho một sự cố (${esc(S.model.features_full.join(", "))}), nên mô hình đọc tổng cộng ${S.model.n_full} con số. Trang này có ${Object.keys(it.meas[G.devices[0][0]]).length} con số mỗi dao; file phát lại không lưu dI0 và dI2.`)}</p>
+        <div class="qbtns" role="group">${q}</div>
+        <div class="bars">${bars}</div>
+        <p class="note">${B("The circles on the map grow with the value. Click a switch to see all its numbers.", "Vòng tròn trên bản đồ to theo giá trị. Bấm vào một dao để xem đủ số của nó.")}</p>
+        ${dev}`;
+    }
+    if (step === 2) {
+      const flagged = it.fpi_flagged.length ? it.fpi_flagged.map(zoneSpan).join(", ") : B("none", "không dao nào");
+      const pk = it.fpi_flagged.map(d => D.pickups[d] ? `<tr><td>${zoneSpan(d)}</td><td>${F.n(D.pickups[d][0])}</td><td>${F.n(D.pickups[d][1])}</td></tr>` : "").join("");
+      return `<h3>${B("The old rule: fault passage indicators", "Luật cũ: chỉ báo dòng sự cố (FPI)")}</h3>
+        <p>${B("Each switch has fixed current thresholds set from its peak load. It raises a flag when a phase current, or three times the residual current, goes above them. On a radial feeder the fault is then placed below the deepest flagged switch.",
+               "Mỗi dao có ngưỡng dòng cố định đặt theo tải cao điểm. Dao bật cờ khi dòng pha, hoặc ba lần dòng thứ tự không, vượt ngưỡng. Trên lưới hình tia, sự cố được đặt ngay dưới dao bật cờ nằm sâu nhất.")}</p>
+        <dl class="kv"><dt>${B("Flagged switches", "Dao bật cờ")}</dt><dd>${flagged}</dd>
+          <dt>${B("FPI answer", "FPI trả lời")}</dt><dd>${it.fpi === "none" ? B("no switch flagged", "không dao nào bật cờ") : zoneSpan(it.fpi)} <span class="verdict ${okF ? "ok" : "bad"}">${okF ? B("right", "đúng") : B("wrong", "sai")}</span></dd>
+          <dt>${B("Real zone", "Vùng thật")}</dt><dd>${zoneSpan(it.zone)}</dd></dl>
+        ${pk ? `<table class="mini"><thead><tr><th>${B("Switch", "Dao")}</th><th>${B("Phase pickup, A", "Ngưỡng pha, A")}</th><th>${B("Ground pickup, A", "Ngưỡng đất, A")}</th></tr></thead><tbody>${pk}</tbody></table>` : ""}
+        <p class="note">${B(`A high-resistance fault draws too little current to cross a threshold set above peak load. Over all simulated faults FPI places ${F.pct(S.metrics.fault_location.fpi_baseline.accuracy)} in the right zone, and no switch flags in ${F.pct(S.metrics.fault_location.fpi_baseline.no_device_flagged)} of them.`,
+                             `Sự cố điện trở cao kéo dòng quá nhỏ, không vượt nổi ngưỡng đặt trên tải cao điểm. Trên toàn bộ sự cố mô phỏng, FPI xếp đúng vùng ${F.pct(S.metrics.fault_location.fpi_baseline.accuracy)}, và ${F.pct(S.metrics.fault_location.fpi_baseline.no_device_flagged)} số sự cố không có dao nào bật cờ.`)}</p>`;
+    }
+    if (step === 3) {
+      const pr = S.model.params;
+      const tree = `<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="17" cy="5" r="3"/><circle cx="8" cy="17" r="3"/><circle cx="26" cy="17" r="3"/><circle cx="4" cy="29" r="3"/><circle cx="13" cy="29" r="3"/><path d="M15 7l-5 8M19 7l5 8M7 19l-2 7M9 19l3 7"/></svg>`;
+      const bars = it.ml_top.map(t => barRow(zoneSpan(t.zone), t.p, t.zone === it.zone ? "ok" : "base")).join("");
+      return `<h3>${B("The model: gradient-boosted trees", "Mô hình: cây tăng cường gradient")}</h3>
+        <p>${B(`A decision tree asks yes/no questions about the numbers ("is the current change at Sw3 above some value?"). One tree is weak, so the model builds up to ${pr.max_iter} trees with up to ${pr.max_leaf_nodes} leaves each, where every new tree fixes part of what the earlier ones got wrong (learning rate ${pr.learning_rate}). Their summed votes become a probability for each of the ${ZONES.length} zones.`,
+               `Một cây quyết định hỏi các câu có/không về số đo ("độ thay đổi dòng ở Sw3 có lớn hơn mức nào đó không?"). Một cây thì yếu, nên mô hình dựng tới ${pr.max_iter} cây, mỗi cây tối đa ${pr.max_leaf_nodes} lá; mỗi cây mới sửa một phần lỗi của các cây trước (tốc độ học ${pr.learning_rate}). Tổng phiếu của chúng thành xác suất cho từng vùng trong ${ZONES.length} vùng.`)}</p>
+        <div class="trees" aria-hidden="true">${tree}<span class="plus">+</span>${tree}<span class="plus">+</span>${tree}<span class="plus">+ …</span><span>→ ${B("probability per zone", "xác suất mỗi vùng")}</span></div>
+        <h3 style="margin-top:12px">${B("Its three most likely zones", "Ba vùng mô hình cho là có khả năng nhất")}</h3>
+        <div class="bars">${bars}</div>
+        <dl class="kv"><dt>${B("Model answer", "Mô hình trả lời")}</dt><dd>${zoneSpan(pred)} <span class="verdict ${okML ? "ok" : "bad"}">${okML ? B("right", "đúng") : B("wrong", "sai")}</span></dd>
+          <dt>${B("Real zone", "Vùng thật")}</dt><dd>${zoneSpan(it.zone)}</dd></dl>
+        <p class="note">${okML ? B("The green bar is the real zone.", "Thanh xanh lá là vùng thật.")
+          : B(`Here the model is wrong. ${ancestors(it.zone).includes(pred) ? "It picked a zone upstream of the real one, which is the most common kind of miss." : "Look at the readings step: when the fault current is small, neighbouring zones look alike."}`,
+              `Ở đây mô hình đoán sai. ${ancestors(it.zone).includes(pred) ? "Nó chọn một vùng phía nguồn của vùng thật, là kiểu sai hay gặp nhất." : "Xem lại bước số đo: khi dòng sự cố nhỏ, các vùng cạnh nhau trông giống nhau."}`)}</p>`;
+    }
+    const r = D.restoration.find(x => x.fault_zone === pred);
+    const ord = (D.orders[pred] || []).map(s => `<li>${esc(s)}</li>`).join("");
+    return `<h3>${B("Isolate and restore", "Cô lập và cấp điện lại")}</h3>
+      <p>${B(`Acting on the model's answer (${esc(pred)}), the switches around that zone open, the part upstream is re-closed, and a tie switch closes only if a power flow keeps every voltage within ${F.d2(S.config.v_min_pu)}–${F.d2(S.config.v_max_pu)} pu, lines within ${F.pct0(S.config.emergency_factor)} of rating and the feeder radial.`,
+             `Làm theo câu trả lời của mô hình (${esc(pred)}), các dao quanh vùng đó mở, phần phía nguồn được đóng lại, và dao liên lạc chỉ đóng khi trào lưu công suất giữ mọi điện áp trong ${F.d2(S.config.v_min_pu)}–${F.d2(S.config.v_max_pu)} pu, dòng trên dây không quá ${F.pct0(S.config.emergency_factor)} định mức và lưới vẫn hình tia.`)}</p>
+      ${r ? `<dl class="kv"><dt>${B("Ties closed", "Dao liên lạc đóng")}</dt><dd>${esc(r.ties_closed || "–")}</dd>
+        <dt>${B("Healthy load back via ties", "Tải lành cấp lại qua dao liên lạc")}</dt><dd>${F.n(+r.kW_restored_by_tie)} / ${F.n(+r.kW_downstream_healthy)} kW</dd>
+        <dt>${B("Voltage after", "Điện áp sau khi đóng")}</dt><dd>${F.d3(+r.final_vmin_pu)}–${F.d3(+r.final_vmax_pu)} pu</dd>
+        <dt>${B("Power flows tried / rejected", "Số lần tính trào lưu / bị loại")}</dt><dd>${esc(r.power_flow_checks)} / ${esc(r.power_flow_rejected)}</dd></dl>` : ""}
+      <div class="maplegend" style="padding:0"><span><i style="background:var(--bad)"></i>${B("isolated zone", "vùng bị cô lập")}</span><span><i style="background:var(--ok)"></i>${B("back on through a tie", "có điện lại qua dao liên lạc")}</span><span><i style="background:var(--wire)"></i>${B("dark until repair", "mất điện tới khi sửa")}</span></div>
+      <h3 style="margin-top:12px">${B("Switching orders", "Lệnh thao tác")}</h3>
+      <ol class="orders">${ord}</ol>
+      <p class="note">${B("The orders are the plan written by the study for this zone (log text in English).", "Các lệnh là phương án nghiên cứu viết cho vùng này (nhật ký gốc bằng tiếng Anh).")}
+      ${okML ? "" : B(" The model's zone is wrong here, so in the field the crew would not find the fault in the isolated zone and would have to search further.", " Ở sự cố này mô hình chọn sai vùng, nên ngoài thực tế đội sửa chữa sẽ không thấy sự cố trong vùng bị cô lập và phải tìm tiếp.")}</p>`;
+  }
+
+  function renderPanel() {
+    const box = document.getElementById("panel");
+    box.innerHTML = panelHtml();
+    box.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => { qty = b.dataset.q; renderPanel(); paintMap(); }));
+    box.querySelectorAll("[data-dev]").forEach(b => {
+      const pick = () => { selDev = b.dataset.dev; renderPanel(); };
+      b.addEventListener("click", pick); b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    });
+  }
+  function legend() {
+    document.getElementById("map-legend").innerHTML = ZONES.map(z => `<span><i style="background:${ZCOL[z]}"></i>${esc(z)}</span>`).join("")
+      + `<span><i style="background:var(--bad);border-radius:50%"></i>${B("fault", "sự cố")}</span>`;
+  }
+  function go(s) { step = Math.max(0, Math.min(4, s)); renderSteps(); renderPanel(); paintMap(); }
+  function choose(i) { cur = i; selDev = null; document.getElementById("inc-sel").value = String(i); go(step); }
+  function fillSelect() {
+    const sel = document.getElementById("inc-sel");
+    sel.innerHTML = D.incidents.map((it, i) => `<option value="${i}">${esc(it.id)} · bus ${esc(it.bus)} · ${esc(it.ftype)} · ${fmtR(it.r_ohm)} Ω</option>`).join("");
+    sel.value = String(cur);
+  }
+
+  /* ---------------- fold map ---------------- */
+  let FM = null, fold = 0;
+  function paintFolds() {
+    const folds = S.folds; const ids = [...new Set(Object.values(folds))].sort((a, b) => a - b);
+    document.getElementById("fold-btns").innerHTML = ids.map(f => `<button type="button" class="chipbtn" data-f="${f}" aria-pressed="${f === fold}">${B("Round", "Vòng")} ${f + 1}</button>`).join("");
+    document.querySelectorAll("#fold-btns button").forEach(b => b.addEventListener("click", () => { fold = +b.dataset.f; paintFolds(); }));
+    FM.gO.innerHTML = "";
+    let nt = 0, nn = 0;
+    Object.entries(folds).forEach(([bus, f]) => {
+      const p = P(bus) || P(String(bus).replace(/[rs]$/, "")); if (!p) return;
+      const test = f === fold; test ? nt++ : nn++;
+      el("circle", { cx: p[0], cy: p[1], r: test ? 62 : 40, fill: test ? "var(--accent)" : "var(--base)", class: "bus" }, FM.gO);
+    });
+    document.getElementById("fold-note").innerHTML = B(`Round ${fold + 1}: ${nt} buses held out for testing, ${nn} used for training.`, `Vòng ${fold + 1}: ${nt} bus để riêng để kiểm tra, ${nn} bus dùng để học.`);
+  }
+
+  /* ---------------- sliders ---------------- */
+  function setupResistance() {
+    const fl = S.metrics.fault_location;
+    const keys = Object.keys(fl.ml_full.slg_by_resistance).sort((a, b) => parseFloat(a) - parseFloat(b));
+    const sl = document.getElementById("r-slider");
+    sl.max = keys.length - 1; sl.value = 0;
+    document.getElementById("r-ticks").innerHTML = keys.map(k => `<span>${fmtR(parseFloat(k))}</span>`).join("");
+    const draw = () => {
+      const k = keys[+sl.value];
+      document.getElementById("r-val").textContent = fmtR(parseFloat(k));
+      document.getElementById("r-bars").innerHTML =
+        barRow(B("Model", "Mô hình"), fl.ml_full.slg_by_resistance[k]) +
+        barRow(B("Magnitudes only", "Chỉ biên độ"), fl.ml_magnitude_only.slg_by_resistance[k], "base") +
+        barRow("FPI", fl.fpi_baseline.slg_by_resistance[k], "base");
+    };
+    sl.addEventListener("input", draw); rerender.push(draw); draw();
+  }
+  function setupConfidence() {
+    const rows = S.errors.defer_low_confidence;
+    const sl = document.getElementById("c-slider");
+    sl.max = rows.length - 1; sl.value = 0;
+    document.getElementById("c-ticks").innerHTML = rows.map(r => `<span>${F.pct0(r.threshold)}</span>`).join("");
+    const draw = () => {
+      const r = rows[+sl.value];
+      document.getElementById("c-val").textContent = F.pct0(r.threshold);
+      document.getElementById("c-bars").innerHTML =
+        barRow(B("Faults acted on", "Sự cố được xử lý tự động"), r.coverage, "base") +
+        barRow(B("Right among those", "Đúng trong số đó"), r.accuracy_on_kept, "ok") +
+        barRow(B("All faults, no threshold", "Mọi sự cố, không ngưỡng"), S.errors.ml_accuracy, "base");
+      document.getElementById("c-note").innerHTML = B(
+        `${F.pct(1 - r.coverage)} of faults go to a person; ${F.n(r.errors_kept)} wrong answers remain among the ${F.n(S.errors.faults)} simulated faults (${F.n(S.errors.ml_errors)} with no threshold).`,
+        `${F.pct(1 - r.coverage)} số sự cố chuyển cho người kiểm tra; còn ${F.n(r.errors_kept)} câu trả lời sai trong ${F.n(S.errors.faults)} sự cố mô phỏng (${F.n(S.errors.ml_errors)} khi không đặt ngưỡng).`);
+    };
+    sl.addEventListener("input", draw); rerender.push(draw); draw();
+  }
+  let offDev = null;
+  function setupOffline() {
+    const ms = S.metrics.fault_location.ml_full.missing_sensor_accuracy;
+    const devs = Object.keys(ms);
+    offDev = devs.slice().sort((a, b) => ms[a] - ms[b])[0];
+    const draw = () => {
+      document.getElementById("dev-btns").innerHTML = devs.map(d => `<button type="button" class="chipbtn" data-d="${d}" aria-pressed="${d === offDev}">${esc(d)}</button>`).join("");
+      document.querySelectorAll("#dev-btns button").forEach(b => b.addEventListener("click", () => { offDev = b.dataset.d; draw(); }));
+      const all = S.metrics.fault_location.ml_full.accuracy;
+      document.getElementById("off-bars").innerHTML =
+        barRow(B("All switches reporting", "Mọi dao đều gửi số"), all) +
+        barRow(B(`${esc(offDev)} offline`, `Mất ${esc(offDev)}`), ms[offDev], "warn") +
+        barRow(B("FPI, all switches reporting", "FPI, mọi dao đều gửi số"), S.metrics.fault_location.fpi_baseline.accuracy, "base");
+      const worst = devs.slice().sort((a, b) => ms[a] - ms[b])[0], best = devs.slice().sort((a, b) => ms[b] - ms[a])[0];
+      document.getElementById("off-note").innerHTML = B(
+        `Across the ${devs.length} switches, losing ${esc(worst)} hurts most (${F.pct(ms[worst])}) and losing ${esc(best)} least (${F.pct(ms[best])}).`,
+        `Trong ${devs.length} dao, mất ${esc(worst)} ảnh hưởng nhiều nhất (${F.pct(ms[worst])}) và mất ${esc(best)} ít nhất (${F.pct(ms[best])}).`);
+    };
+    draw();
+  }
+
+  /* ---------------- start ---------------- */
+  document.querySelectorAll("#pipe button").forEach(b => b.addEventListener("click", () => {
+    go(+b.dataset.step); document.getElementById("follow").scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  document.getElementById("prev").addEventListener("click", () => go(step - 1));
+  document.getElementById("next").addEventListener("click", () => go(step + 1));
+  document.getElementById("inc-sel").addEventListener("change", e => choose(+e.target.value));
+  const pickWhere = f => { const idx = D.incidents.map((x, i) => [x, i]).filter(([x]) => f(x)).map(([, i]) => i).filter(i => i !== cur); if (idx.length) choose(idx[Math.floor(Math.random() * idx.length)]); };
+  document.getElementById("pick-rand").addEventListener("click", () => pickWhere(() => true));
+  document.getElementById("pick-miss").addEventListener("click", () => { pickWhere(x => x.ml_top[0].zone !== x.zone); if (step < 3) go(3); });
+  document.getElementById("pick-hif").addEventListener("click", () => pickWhere(x => x.ftype === "SLG" && x.r_ohm >= 100));
+
+  const start = () => {
+    S = window.STUDY;
+    if (!S) { console.warn("model page: ../study/data.js did not load"); return; }
+    fetch("../monitor/data.json").then(r => r.json()).then(d => {
+      D = d; setupGeo(); bind();
+      M = drawBase(document.getElementById("map")); drawDevices(M);
+      FM = drawBase(document.getElementById("foldmap"));
+      FM.gE.querySelectorAll("line").forEach(l => { l.setAttribute("stroke", "var(--wire)"); });
+      fillSelect(); legend();
+      setupResistance(); setupConfidence(); setupOffline(); paintFolds();
+      rerender.push(() => { renderSteps(); renderPanel(); paintFolds(); });
+      setLang(root.lang, false); applyTheme();
+      go(0);
+    }).catch(e => {
+      console.warn("model page: ../monitor/data.json did not load", e);
+      document.getElementById("panel").innerHTML = B("The replay data could not be loaded. Open this page through a web server (GitHub Pages or <code>python -m http.server</code> in <code>docs/</code>).",
+        "Không tải được dữ liệu phát lại. Hãy mở trang qua web server (GitHub Pages hoặc <code>python -m http.server</code> trong <code>docs/</code>).");
+    });
+  };
+  setLang(root.lang, false); applyTheme();
+  if (window.STUDY) start(); else window.addEventListener("DOMContentLoaded", start);
+})();
+</script>
+</body>
+</html>

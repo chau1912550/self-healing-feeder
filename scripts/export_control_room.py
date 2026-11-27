@@ -22,7 +22,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from shf import model  # noqa: E402
+from shf import config, model  # noqa: E402
 from shf.faults import DEVICES  # noqa: E402
 
 RES = ROOT / "results"
@@ -59,7 +59,7 @@ def pick_incidents(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
 
 
 def main() -> None:
-    df = pd.read_csv(ROOT / "data" / "generated" / "dataset.csv.gz", dtype={"bus": str})
+    df = pd.read_csv(config.GENERATED / "dataset.csv.gz", dtype={"bus": str})
     df = df[df.converged].reset_index(drop=True)
     rng = np.random.default_rng(7)
     inc = pick_incidents(df, rng)

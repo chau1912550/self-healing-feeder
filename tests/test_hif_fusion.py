@@ -380,3 +380,22 @@ def test_parallel_edge_synthesis_matches_serial(tmp_path):
     assert np.array_equal(e1, e2)
     assert np.array_equal(s1, s2)
     assert np.array_equal(d1, d2)
+
+
+def test_real_arc_bank_shape_starts_at_fault_and_is_read_from_env(tmp_path, monkeypatch):
+    """Appendix V: real arc shapes are placed from the fault instant on, zeros before; read via SHF_ARC_BANK."""
+    import numpy as np
+    from shf import hif_edge as he, hif_fusion as hf
+    seg = np.sin(np.linspace(0, 40 * np.pi, 48 * he.N_CYCLE * he.OVERSAMPLE)).astype(np.float32)
+    bank_path = tmp_path / "bank.npz"
+    np.savez(bank_path, arcs=np.stack([seg, 2 * seg]))
+    monkeypatch.setenv("SHF_ARC_BANK", str(bank_path))
+    bank = hf.arc_bank()
+    assert bank is not None and bank.shape == (2, seg.size)
+    t = he.standard_time_grid()
+    t0 = (he.WARMUP + 20) / he.F_LINE
+    arc = hf._real_arc(t, t0, np.random.default_rng(0), bank)
+    i0 = int(np.searchsorted(t, t0))
+    assert np.all(arc[:i0] == 0) and np.any(arc[i0:] != 0) and arc.shape == t.shape
+    monkeypatch.delenv("SHF_ARC_BANK")
+    assert hf.arc_bank() is None

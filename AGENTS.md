@@ -44,6 +44,7 @@ The GitHub Pages site (`docs/`) is a unified **3-tab** hub built by `python -m s
 | `shf/mech.py`, `scripts/solidworks_build.py` | Six generic equipment parts (recloser, auto switch, regulator, capacitor bank, pole-top transformer, substation transformer) built in SolidWorks over COM from the `*_MM` tables in `config.py` → `mech/<part>.sldprt`, `exports/<part>.glb/.step/.png`; fresh `.glb` files are copied to `docs/models/` for the 3D view | Code yes; the parts are generated |
 | `workflow.toml`, `cad/`, `mech/`, `spice/`, `hmi/`, `exports/` | Files made in AutoCAD, SolidWorks, LTspice and Factory IO, and their exports; `scripts/register_export.py` records a fresh export | Sources yes; `exports/registered.json` only through the script |
 | `results/` | **Source of truth for every number.** `metrics.json` first | **No**, generated |
+| `archive/`, `scripts/archive.py` | Local run archive (not in git): `generated/` intermediate datasets and model probabilities (`config.GENERATED`), `models/` trained models (`config.MODELS`), `kaggle/<kernel>/` outputs pulled from every Kaggle kernel; `archive/INDEX.md` lists each run, where it ran and its SHA-256. `python scripts/archive.py pull` / `index`; `python run.py --reuse-dataset` reuses the saved fault sweep | Only through the script |
 | `shf/dashboard.py` | Builds `docs/index.html` (layout, charts, checks, numbers) | Yes |
 | `shf/dashboard_text.py` | All report prose: Q&A (`FAQ`), `GLOSSARY`, guide texts (`EXPLAIN`, `MODEL`), EN + VI | Yes |
 | `docs/index.html` | The Tier-2 Feeder FLISR report page on GitHub Pages | **No**, built by `python -m shf.dashboard` |
@@ -77,8 +78,9 @@ Hourly study: `data/external/pjm/AEP_hourly.csv` (or the Kaggle input) → `scri
    the sibling `hif-sensor/` repo).
 6. **Sources.** A fact from an outside document (paper, standard, utility report) gets a reference in
    README "References" with a link. Don't quote long passages.
-7. **Page layout.** The unified 3-tab hub (`Tier 2 · Feeder FLISR`, `Tier 1 · Edge HIF Sensor (ESP32)`,
-   `Interactive Monitor`) shares the warm-paper palette, EN/VI (`shf-lang`), and theme (`shf-theme`).
+7. **Page layout.** Every page (`/`, `/model/`, `/study/`, `/summary/`, `/hif-sensor/`, `/monitor/`) starts with the
+   same project bar (Report, Model, Paper, Summary, HIF sensor, Monitor; current page in bold) and shares the
+   warm-paper palette, EN/VI (`shf-lang`), and theme (`shf-theme`).
    `/summary/` and `/hif-sensor/` use the research-page look (Source Serif 4 headings, Source Sans 3 text,
    one blue accent, figures with captions, charts before tables, no coloured card stripes, no all-caps
    eyebrow labels, no strips of stat tiles); the Tier-2 report keeps `system-ui` until it is restyled.
@@ -132,7 +134,7 @@ Nothing above calls an outside API, so re-running costs nothing.
 - Inside `hif_sensor/`, `..\.venv\Scripts\python -m hif.provenance --verify` passes (`23` files) and `..\.venv\Scripts\python -m pytest -v tests/test_hif.py` passes (`11 passed`).
 - The page opens and works: check `docs/index.html`, `docs/hif-sensor/index.html`, and `docs/monitor/`, click a card, switch EN/VI.
 - Prose says what changed in the results, not what you hoped they would show.
-- Nothing from `.env`, `data/generated/`, `models/` or `inputs/private/` is committed.
+- Nothing from `.env`, `archive/` (intermediate data, trained models, pulled Kaggle outputs), `dist/` or `inputs/private/` is committed.
 - Commit only when the owner asks. Author: the owner's GitHub no-reply address (see `git log`).
 
 ## Adding new documents

@@ -7,8 +7,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FEEDER_MASTER = ROOT / "data" / "feeder" / "ieee123" / "IEEE123Switches.dss"
-GENERATED = ROOT / "data" / "generated"    # simulated dataset (not in git, run.py recreates it)
-MODELS = ROOT / "models"                   # trained model (not in git)
+# Run archive (not in git): every intermediate dataset, trained model and pulled Kaggle output in one place,
+# indexed by `python scripts/archive.py index` (archive/INDEX.md). Published numbers still come from RESULTS.
+ARCHIVE = ROOT / "archive"
+GENERATED = ARCHIVE / "generated"          # simulated datasets and model probabilities (was data/generated/)
+MODELS = ARCHIVE / "models"                # trained models (was models/)
 RESULTS = ROOT / "results"                 # metrics and tables
 FIGURES = RESULTS / "figures"
 

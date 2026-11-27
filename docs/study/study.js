@@ -1046,7 +1046,7 @@
   // ------------------------------------------------------------------ theme, language, contents
   const themeBtn = $("#theme");
   let theme = root.dataset.theme || "auto";
-  const themeLabel = () => { themeBtn.textContent = { auto: tr("Theme: auto", "Giao diện: tự động"), light: tr("Theme: light", "Giao diện: sáng"), dark: tr("Theme: dark", "Giao diện: tối") }[theme]; };
+  const themeLabel = () => { themeBtn.textContent = { auto: tr("Auto", "Tự động"), light: tr("Light", "Sáng"), dark: tr("Dark", "Tối") }[theme]; };
   themeBtn.addEventListener("click", () => {
     theme = { auto: "light", light: "dark", dark: "auto" }[theme];
     if (theme === "auto") delete root.dataset.theme; else root.dataset.theme = theme;
@@ -1810,7 +1810,30 @@
     }
   };
 
+  // Figure 1: main results as reference/result bar pairs (values read from data.js only)
+  const renderKey = () => {
+    const el = document.getElementById("key-chart");
+    if (!el) return;
+    const HF = EX.hif_fusion_realistic && EX.hif_fusion_realistic.passive_123 && EX.hif_fusion_realistic.passive_123.ml_full;
+    const T1 = S.tier1 || {}, MFc = EX.multi_feeder && EX.multi_feeder.counts;
+    const rows = [
+      { h: tr("Zone accuracy, IEEE 123-bus", "Độ chính xác vùng, IEEE 123 nút"),
+        a: [tr("Fault indicators", "Bộ chỉ báo sự cố"), FL.fpi_baseline.accuracy], b: [tr("Model", "Mô hình"), FL.ml_full.accuracy] },
+      MFc ? { h: tr("Unseen feeders that pass, zero-shot", "Lưới chưa thấy đạt ngưỡng, zero-shot"),
+        b: [tr("Feeder-independent models", "Mô hình độc lập lưới"), C.mf_unseen_passed / MFc.total_unseen_evaluated, `${C.mf_unseen_passed} / ${MFc.total_unseen_evaluated}`] } : null,
+      HF ? { h: tr("400 Ω ground faults, adding the Tier-1 signal (simulated arcs)", "Sự cố chạm đất 400 Ω, thêm tín hiệu Tầng 1 (hồ quang mô phỏng)"),
+        a: [tr("60 Hz measurements only", "Chỉ số đo 60 Hz"), HF.base.slg_400], b: [tr("With the Tier-1 signal", "Có tín hiệu Tầng 1"), HF.edge.slg_400] } : null,
+      T1.p15_zs != null ? { h: tr("Real 22 kV arc faults detected by Tier 1 (VeHIF)", "Sự cố hồ quang thật 22 kV phát hiện được ở Tầng 1 (VeHIF)"),
+        a: [tr("Before adapting", "Trước khi thích nghi"), T1.p15_zs], b: [tr("After adapting on 20%", "Sau khi thích nghi trên 20%"), T1.p15_det] } : null,
+    ].filter(Boolean);
+    const bar = (lab, v, cls, txt) => `<div class="kb"><span class="kb-l">${esc(lab)}</span><span class="kb-t"><span class="kb-f ${cls}" style="width:${(100 * v).toFixed(1)}%"></span></span><span class="kb-v">${txt}</span></div>`;
+    el.innerHTML = rows.map(r => `<div class="kg"><p class="kg-h">${r.h}</p>` +
+      (r.a ? bar(r.a[0], r.a[1], "ref", F.pct(r.a[1])) : "") +
+      bar(r.b[0], r.b[1], "res", r.b[2] || F.pct(r.b[1])) + "</div>").join("");
+  };
+
   const renderAll = () => {
+    renderKey();
     numbering(); renderTables(); renderExtensions(); renderOhm(); renderAcc(); renderMiss(); renderDir(); renderThr(); renderConf(); renderTree(); renderFolds(); renderKwChart(); renderExtCharts(); renderHifRealisticNote();
     fillZoneSel(); applyExplorer(); applyStep(); renderKwmin(); playLabel(); themeLabel();
   };

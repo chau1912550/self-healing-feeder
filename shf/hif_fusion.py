@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -322,6 +323,39 @@ def active_arc_path_mask(
 # ---------------------------------------------------------------------------
 # Event-level Tier-1 Edge HIF-Sensor synthesis (per switch)
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Optional real arc shapes (research/hif-fusion-realistic/PLAN.md, Appendix V).
+# When the environment variable SHF_ARC_BANK points to data/generated/vehif_arc_bank.npz
+# (scripts/build_vehif_arc_bank.py), arcing events take their arc waveform SHAPE from a randomly
+# chosen real VeHIF recording instead of the Emanuel generator. Everything else is unchanged.
+# Read lazily so worker processes (fork or spawn) pick it up from the environment.
+# ---------------------------------------------------------------------------
+_ARC_BANK: np.ndarray | None = None
+_ARC_BANK_PATH: str | None = None
+
+
+def arc_bank() -> np.ndarray | None:
+    global _ARC_BANK, _ARC_BANK_PATH
+    path = os.environ.get("SHF_ARC_BANK")
+    if not path:
+        return None
+    if _ARC_BANK is None or _ARC_BANK_PATH != path:
+        with np.load(path) as z:
+            _ARC_BANK = np.asarray(z["arcs"], dtype=np.float64)
+        _ARC_BANK_PATH = path
+    return _ARC_BANK
+
+
+def _real_arc(t: np.ndarray, t0: float, rng: np.random.Generator, bank: np.ndarray) -> np.ndarray:
+    """A real arc-current shape starting at t0 on the fusion time grid (zeros before t0)."""
+    seg = bank[int(rng.integers(0, len(bank)))]
+    out = np.zeros_like(t)
+    i0 = int(np.searchsorted(t, t0))
+    n = min(len(t) - i0, len(seg))
+    out[i0:i0 + n] = seg[:n]
+    return out
+
+
 def synthesize_event_edge(
     i_res_pre: np.ndarray,
     di_res: np.ndarray,
@@ -362,7 +396,12 @@ def synthesize_event_edge(
     chosen_surface = "none"
     if is_arcing and not is_nofault:
         chosen_surface = surface or str(SURFACE_NAMES[int(rng.integers(0, len(SURFACE_NAMES)))])
-        arc_raw = he._arc(t, t0, rng, he.SURFACES[chosen_surface], arc_duty=arc_duty)
+        bank = arc_bank()
+        if bank is not None:
+            chosen_surface = "vehif_real"
+            arc_raw = _real_arc(t, t0, rng, bank)
+        else:
+            arc_raw = he._arc(t, t0, rng, he.SURFACES[chosen_surface], arc_duty=arc_duty)
         tail = arc_raw[-20 * he.N_CYCLE * he.OVERSAMPLE:]
         rms_tail = float(np.sqrt(np.mean(tail ** 2)))
         if rms_tail > 1e-9:

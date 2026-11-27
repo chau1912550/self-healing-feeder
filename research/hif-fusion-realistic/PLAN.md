@@ -331,3 +331,27 @@ Tập `90%` và `95%` tách biệt rõ (không suy biến: trên 123-bus `+Edge 
 | **`R4`** (Chịu lỗi mất 1 cảm biến đồng thời 60 Hz + Edge) | **`FAIL`** | `8/9` cặp vượt chuẩn (`+6.1` đến `+6.9` đ% tổng thể và `+39.0` đến `+43.2` đ% SLG `200–400 Ω` trên Passive 123; `Passive 34 GBDT 87.3% → 88.2%` `+0.9` đ%; `+4.2` đến `+6.4` đ% trên Active 123/34), chỉ duy nhất `passive_34_gnn` lố ngưỡng cứng `−1.00` đ% đúng `0.02` đ% (`83.2% → 82.2%`, `−1.02` đ%). |
 
 **Nhắc lại giới hạn trung thực:** Kết quả hồi phục `+54.0` đến `+56.5` điểm % tại SLG `400 Ω` trên IEEE 123-bus thực tế và `+9.7` điểm % zero-shot trên IEEE 34-bus (`PerNodeGBDT`) là **bằng chứng kỹ thuật mạnh trong môi trường mô phỏng** (Emanuel 2-diode + phân dòng Kirchhoff + khóa liên động 52a + tải nền mô phỏng + trôi tải + bias CT/PT), **không phải** kiểm chứng ngoài lưới điện lực thật; khoảng cách miền VeHIF 22 kV của chính mô hình Tầng 1 đóng băng (`94.7% → 56.0%` trong `hif_sensor/results/real_vehif.json`) vẫn giữ nguyên hiệu lực.
+
+---
+
+## Phụ lục V (viết 27/11/2026, TRƯỚC khi chạy) — Ghép 2 tầng với dạng sóng hồ quang thật VeHIF (#12)
+
+**Câu hỏi.** Ở bản v2, bộ phát hiện Tầng 1 chỉ thấy hồ quang sinh từ chính bộ sinh Emanuel mà nó đã học, nên mức tăng `35.0% → 91.5%` (SLG `400 Ω`, `ml_full`) là mức trần. Nếu thay dạng sóng hồ quang bằng **dòng sự cố thật** của bộ VeHIF (22 kV, 50 Hz, chạm cây), mức tăng còn lại bao nhiêu?
+
+**Thiết kế (giữ nguyên mọi thứ của v2, chỉ đổi một chỗ).**
+- Cùng sự kiện, cùng seed, cùng mô hình Tầng 2, cùng siêu tham số, cùng bộ phát hiện Tầng 1 đóng băng Phase 0 (`hif_sensor/results/model_int8.npz`, chưa từng học VeHIF), cùng ngưỡng.
+- **Chỗ đổi duy nhất:** với sự kiện hồ quang (SLG ≥ 100 Ω), dạng sóng hồ quang không lấy từ `he._arc(...)` mà lấy ngẫu nhiên từ một **ngân hàng dạng sóng thật**:
+  - Bản ghi: đúng 250 bản ghi sự cố hợp lệ mà Phase 1 đã dùng (`real_data_test.py`, `SEED = 7`), kênh `current_lf`.
+  - Mỗi bản ghi: trừ trung bình, lấy lại mẫu để 1 chu kỳ 50 Hz = 2048 mẫu (như Phase 1.5 chế độ "60 Hz resampled", tức coi mỗi chu kỳ thật là một chu kỳ 60 Hz), cắt đoạn 48 chu kỳ quanh nơi dòng RMS 20 chu kỳ lớn nhất.
+  - Chỉ dùng **hình dạng** sóng: chuẩn hóa về RMS đơn vị như bản v2, rồi nhân với dòng sự cố OpenDSS `ΔI` của từng thiết bị trên đường nguồn–sự cố (cùng công thức v2). `arc_duty` không áp vào sóng thật (sóng thật tự có chập chờn của nó).
+- Không đổi: sự kiện không phải sự cố (`NO_FAULT`), 7 loại nhiễu nền, nhiễu CT/PT, tải.
+- Kết quả ghi vào thư mục riêng `results/hif_fusion_vehif/` với run record `hif_fusion_vehif`; kết quả v2 giữ nguyên để so.
+
+**Chỉ số chính.** SLG `400 Ω` trên IEEE 123-bus thụ động (5-fold GroupKFold theo bus) cho `ml_full`, `PerNodeGBDT`, `ZoneTreeGNN`: `60Hz_only` → `+Edge (VeHIF)`, đặt cạnh `+Edge (Emanuel, v2)`. Báo thêm: tỉ lệ giữ lại mức tăng = (VeHIF − 60Hz) / (Emanuel − 60Hz); tỉ lệ báo động Tầng 1 trên các thiết bị nằm trên đường hồ quang; `NO_FAULT` FPR và độ chính xác tổng của lưới chủ động.
+
+**Tiêu chí (chốt trước khi chạy).**
+- **V1 — mức tăng còn sống với hồ quang thật:** ít nhất một mô hình tăng SLG `400 Ω` thêm **≥ +15.0 điểm %** so với `60Hz_only` trên IEEE 123-bus thụ động.
+- **V2 — không làm hỏng chỗ khác:** độ chính xác tổng của mọi mô hình thụ động 123-bus không thấp hơn `60Hz_only` quá **0.5 điểm %**; `NO_FAULT` FPR của lưới chủ động 123-bus không cao hơn `60Hz_only` quá **1.0 điểm %**.
+- **Cách đọc kết quả:** đạt V1 thì bỏ chữ "mức trần" và thay bằng số VeHIF; không đạt V1 thì báo rõ mức tăng thật còn lại, và giữ chữ "mức trần" cho số v2.
+
+**Giới hạn biết trước.** Hình dạng sóng là thật nhưng từ lưới 22 kV, 50 Hz, chạm cây; biên độ vẫn lấy từ mô phỏng OpenDSS 4.16 kV; lấy lại mẫu 50→60 Hz làm co thời gian 1/1.2. Lưới, tải, CT/PT, ADC vẫn là mô phỏng. Đây vẫn là kết quả mô phỏng có dùng dạng sóng thật, không phải kiểm chứng ngoài hiện trường.

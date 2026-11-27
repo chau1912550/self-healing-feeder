@@ -1,8 +1,9 @@
-"""Run the whole study: dataset to data/generated/, model to models/, metrics,
+"""Run the whole study: dataset to archive/generated/, model to archive/models/, metrics,
 tables and figures to results/.
 
     python run.py            # full pipeline (about 5-8 minutes)
     python run.py --quick    # 1 loading scenario per fault, faster check
+    python run.py --reuse-dataset   # skip the fault sweep: load archive/generated/dataset.csv.gz
 """
 from __future__ import annotations
 
@@ -20,6 +21,8 @@ from shf import baseline, config, dashboard, faults, feeder, model, report, rest
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="1 loading scenario per fault case")
+    ap.add_argument("--reuse-dataset", action="store_true",
+                    help="load the saved fault sweep (archive/generated/dataset.csv.gz) instead of simulating it again")
     args = ap.parse_args()
     if args.quick:
         config.SCENARIOS_PER_CASE = 1
@@ -50,9 +53,16 @@ def main() -> None:
                             "vmin_pu": base["vmin"], "vmax_pu": base["vmax"],
                             "zones": len(zones.names), "total_kW": sum(zones.kw.values())}
 
-    print("2) Fault simulations")
-    df = faults.generate(zones, noise=True)
-    df.to_csv(config.GENERATED / "dataset.csv.gz", index=False)
+    saved = config.GENERATED / "dataset.csv.gz"
+    if args.reuse_dataset and saved.exists():
+        print(f"2) Fault simulations: reusing {saved.relative_to(config.ROOT)}")
+        df = pd.read_csv(saved, dtype={"bus": str})
+    else:
+        if args.reuse_dataset:
+            print(f"   {saved.relative_to(config.ROOT)} not found, simulating")
+        print("2) Fault simulations")
+        df = faults.generate(zones, noise=True)
+        df.to_csv(saved, index=False)
     metrics["dataset"] = {"rows": len(df), "converged_share": float(df["converged"].mean()),
                           "by_type": df["ftype"].value_counts().to_dict()}
     df = df[df["converged"]].reset_index(drop=True)

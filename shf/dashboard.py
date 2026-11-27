@@ -903,7 +903,7 @@ FORMULAS = [
                 "số đo ngay trước khi sự cố xảy ra"),
                (r"I_{\mathrm{fault}},\ V_{\mathrm{fault}}", "I_fault, V_fault", "readings during the fault",
                 "số đo trong lúc sự cố")],
-     "example": ("Subtracting the pre-fault reading removes most steady load and per-event CT bias, leaving the fault "
+     "example": ("Subtracting the pre-fault reading removes most of the load current and per-event CT bias, leaving the fault "
                  "current plus small pre/post load drift (0.8% zone / 1.5% spot) and random/floor noise. Adding these "
                  "columns still lifts accuracy from {acc_mag} to {acc}.",
                  "Trừ đi số đo trước sự cố loại bỏ phần lớn dòng tải tĩnh và sai số hệ thống CT, phần còn lại là dòng "
@@ -944,7 +944,7 @@ FORMULAS = [
                (r"L_{z}", "L_z", "line length of zone z", "chiều dài đường dây của zone z"),
                (r"L_F", "L_F", "line length of the whole feeder ({patrol_none} kft): a wrong answer is charged a full patrol",
                 "chiều dài cả tuyến ({patrol_none} kft): đoán sai bị tính như đi hết tuyến")],
-     "example": ("With the model the average patrol is {patrol_ml} kft instead of {patrol_none} kft.",
+     "example": ("With the model the average patrol is {patrol_ml} kft, down from {patrol_none} kft.",
                  "Khi có model, quãng tuần tra trung bình là {patrol_ml} kft thay vì {patrol_none} kft.")},
     {"title": ("Customer outage in kW·min", "Mức mất điện tính bằng kW·phút"),
      "rows": [("Outage size", "Mức mất điện", r"E = \sum P \times t", "E = Σ P × t"),
@@ -984,7 +984,7 @@ STEPS = [  # (English question, English action/result, Vietnamese question, Viet
      "Sau khi recloser đầu tuyến cắt hẳn, sự cố nằm ở đâu?",
      "Hiện nay đội sửa chữa phải đi kiểm tra cả tuyến: {patrol_none} kft đường dây."),
     ("How can that be tested without a real outage?",
-     "Model the IEEE 123-bus feeder in OpenDSS and add 5 automated switches, giving 10 zones.",
+     "Model the IEEE 123-bus feeder in OpenDSS and add 5 automated switches. The feeder then has 10 zones.",
      "Làm sao kiểm chứng mà không cần sự cố thật?",
      "Mô hình hóa lưới IEEE 123-bus trong OpenDSS và thêm 5 dao tự động, chia thành 10 zone."),
     ("What evidence would a model need?",
@@ -997,11 +997,11 @@ STEPS = [  # (English question, English action/result, Vietnamese question, Viet
      "Replay the conventional fault-indicator rule on the same faults: {acc_fpi} correct.",
      "Mốc cần vượt qua là gì?",
      "Chạy lại quy tắc bộ chỉ báo sự cố truyền thống trên cùng các sự cố: đúng {acc_fpi}."),
-    ("Which signals carry the answer?",
-     "Use what a recloser's event record already holds, plus the before/after change that strips out steady load and static CT bias.",
-     "Tín hiệu nào chứa đáp án?",
+    ("Which signals does the model use?",
+     "Use what a recloser's event record already holds, plus the before/after change that strips out the pre-fault load current and static CT bias.",
+     "Model dùng những tín hiệu nào?",
      "Dùng đúng những gì bản ghi sự kiện của recloser có sẵn, cộng thêm phần thay đổi trước/sau để loại dòng tải tĩnh và lệch CT."),
-    ("Is the model really learning, not memorizing?",
+    ("Is the model learning, or memorizing the buses?",
      "Gradient-boosted trees, tested only on buses never seen in training; randomizing feeder, per-zone and spot loads "
      "plus pre/post drift and per-event CT/PT bias removes data-leak shortcuts. Result: {acc}.",
      "Model có thật sự học, hay chỉ học thuộc?",
@@ -1020,7 +1020,7 @@ STEPS = [  # (English question, English action/result, Vietnamese question, Viet
      "Cô lập zone đó, đóng lại phía trên, và chỉ đóng tie khi tính trào lưu đạt mọi giới hạn: cấp lại {kw_back} kW "
      "phụ tải lành."),
     ("What does it change for customers?",
-     "Average patrol {patrol_ml} kft instead of {patrol_none} kft, and about {kwmin}% less outage under the "
+     "Average patrol {patrol_ml} kft, down from {patrol_none} kft, and about {kwmin}% less outage under the "
      "stated switching times.",
      "Khách hàng được lợi gì?",
      "Quãng tuần tra trung bình {patrol_ml} kft thay vì {patrol_none} kft, và mức mất điện giảm khoảng {kwmin}% "
@@ -1119,7 +1119,7 @@ def model_section(d: dict) -> str:
         legend = TB("Column = load kW · one wire per phase · grey can on a pole = pole-top transformer · grey tank with "
                     "six bushings = recloser · box with antenna = added switch · red raised blades = open tie · round "
                     "tanks with fins = regulators · pale cans = capacitors · fenced yard = substation · equipment models "
-                    "built in SolidWorks (generic, illustrative sizes, not a manufacturer's design; switch blades stay "
+                    "built in SolidWorks (generic, illustrative sizes; no manufacturer's design; switch blades stay "
                     "drawn so the fault replay can open them)",
                     "Cột = tải kW · mỗi pha một dây · bình xám trên trụ = máy biến áp trên trụ · thùng xám 6 sứ = recloser "
                     "· hộp có ăng-ten = dao thêm vào · lưỡi đỏ dựng lên = dao liên lạc mở · thùng tròn có cánh = điều áp "
@@ -2013,7 +2013,7 @@ def _multi_feeder_block(mfb: dict | None) -> str:
                   f'feeders (Ckt5, Ckt7, Ckt24, J1, K1, M1). On all six large EPRI feeders, the Zone-tree GNN beats '
                   f'per-node GBDT whenever one sensor is offline (e.g., 94.3% vs 90.5% on 18-zone EPRI Ckt7). The only '
                   f'transfer breakdown is ungrounded 3-wire delta IEEE 37-bus SLG, while heavily meshed IEEE 342-Node '
-                  f'(71 cycles) and non-converged IEEE 9500-Node are recorded transparently as out-of-scope.'),
+                  f'(71 cycles) and non-converged IEEE 9500-Node are recorded as out-of-scope.'),
              emph(f'<b>Bằng chứng tổng quát hóa đa lưới (thuần mô phỏng OpenDSS):</b> Dùng đúng cặp mô hình IEEE 123-bus '
                   f'đóng băng (không huấn luyện lại) chạy song song trên 3 máy ảo Kaggle qua <b>{n_unseen} lưới chưa từng thấy</b> '
                   f'(0.416–34.5 kV, cả 50 Hz & 60 Hz, tới 6,058 bus / 18 zone), <b>{n_pass} trên {n_unseen} lưới đạt chuẩn zero-shot</b> — '
@@ -2035,7 +2035,7 @@ HIF_SURFACES = [  # key, EN, VI, Emanuel (Vp · R) range from shf/hif_edge.py
 ]
 
 HIF_DISTURBANCES = [  # key, EN, VI (from shf/hif_edge.py:DISTURBANCES)
-    ("none", "Steady background (none)", "Nền ổn định (không nhiễu)"),
+    ("none", "Background only (no disturbance)", "Nền ổn định (không nhiễu)"),
     ("load_step", "Load step (+30–80%)", "Nhảy tải (+30–80%)"),
     ("cap_switch", "Capacitor switching", "Đóng cắt tụ bù"),
     ("inrush", "Transformer inrush (hard negative)", "Dòng xung kích MBA (âm tính khó)"),
@@ -2388,9 +2388,9 @@ def hif_fusion_block(d: dict, v: dict) -> str:
         + f'<h4>{T("NO_FAULT false-alarm rate across 7 background disturbances", "Tỉ lệ báo động giả (NO_FAULT) trên 7 nhiễu nền")}</h4>'
         + xbox("table-hif-disturbances", t_dist)
         + _hif_real_block(d, v)
-        + TB(f'<p class="kt-h"><b>Honest simulation &amp; hardware limits</b></p><ul class="kt">'
+        + TB(f'<p class="kt-h"><b>Simulation and hardware limits</b></p><ul class="kt">'
              f'<li><b>Simulation only on both tiers:</b> the 5 Emanuel two-diode arc surfaces, 7 background disturbances, '
-             f'and quasi-steady harmonic division over OpenDSS are simulated — not utility field oscillograms and not EMTP '
+             f'and the harmonic split laid over OpenDSS phasors are simulated — not utility field oscillograms and not EMTP '
              f'electromagnetic transients (no traveling waves, CT saturation, or ESP32 ADC nonlinearity).</li>'
              f'<li><b>Hardware requirement:</b> real deployment requires edge IEDs / ESP32-S3-class sensors sampling residual '
              f'current at <b>≥ {fs_khz:.2f} kHz</b> behind a hardware anti-aliasing filter (fc ≈ 2 kHz) at each switch — '
@@ -2541,7 +2541,7 @@ def _hif_real_block(d: dict, v: dict) -> str:
         banner = (
             '<div class="hif-banner">'
             + TB(f'<b>Branch-10 Realistic HIF-Fusion loaded from <code>results/hif_fusion_realistic/</code>{quick_en}.</b> '
-                 f'Frozen Tier-1 <code>model_int8.npz</code> (417 params / 504 B int8{sha_tag}) receives genuinely attenuated '
+                 f'Frozen Tier-1 <code>model_int8.npz</code> (417 params / 504 B int8{sha_tag}) receives attenuated '
                  f'<code>r_eff</code> fault residual current and synchronized intermittent restrike duty <code>arc_duty</code> '
                  f'(linear load drift kept strictly at 60 Hz). Pre-registered <b>R1–R4</b> verdicts (<code>research/hif-fusion-realistic/PLAN.md</code>):',
                  f'<b>Đã nạp kết quả HIF-Fusion thực tế Nhánh 10 từ <code>results/hif_fusion_realistic/</code>{quick_vi}.</b> '
@@ -2885,7 +2885,7 @@ def _hif_real_block(d: dict, v: dict) -> str:
     honest_box = (
         '<div class="hif-honest">'
         + TB(
-            '<p class="kt-h"><b>Honest simulation note (Branch 10 realistic HIF-Fusion)</b></p><ul class="kt">'
+            '<p class="kt-h"><b>Simulation note (Branch 10 realistic HIF-Fusion)</b></p><ul class="kt">'
             '<li><b>100% simulation waveforms &amp; noise:</b> Emanuel two-diode arcs (5 contact surfaces, intermittent '
             '<code>arc_duty</code>), background loads, zone load drift, and CT/PT errors remain <b>100% simulation</b> — not utility '
             'field oscillograms and not EMTP transients.</li>'
@@ -2895,7 +2895,7 @@ def _hif_real_block(d: dict, v: dict) -> str:
             '<li><b>Real-world domain gap:</b> on real 22 kV, 50 Hz VeHIF vegetation recordings '
             '(<code>hif_sensor/results/real_vehif.json</code>), the same frozen 504 B <code>int8</code> detector drops '
             'from <b>94.7%</b> (simulated Emanuel) to <b>56.0%</b> zero-shot (0.0% background FA) — simulated recovery '
-            'is an upper bound, not field proof.</li></ul>',
+            'is an upper bound; field proof is still missing.</li></ul>',
             '<p class="kt-h"><b>Ghi chú trung thực (HIF-Fusion thực tế Nhánh 10)</b></p><ul class="kt">'
             '<li><b>Mô phỏng 100% dạng sóng &amp; nhiễu:</b> hồ quang hai diode Emanuel (5 bề mặt, chu kỳ dẫn chập chờn '
             '<code>arc_duty</code>), tải nền, trôi tải theo zone và sai số CT/PT đều là <b>mô phỏng 100%</b> — không phải dao động '
@@ -2918,7 +2918,7 @@ def _hif_real_block(d: dict, v: dict) -> str:
         + howread_box(
             [
                 "Read columns left to right as a <b>3-stage progression</b>: <b>Clean 60 Hz (old)</b> → <b>Realistic 60 Hz (Branch 10)</b> with intermittent arcs, load drift &amp; CT/PT noise → <b>Realistic + Edge (504 B)</b>.",
-                "Parentheses show the paired gain in percentage points (<code>+pp</code>) on identical events. For Active 34-bus (24.9 kV), the high-impedance band is <b>1–10 kΩ</b> instead of 400 Ω.",
+                "Parentheses show the paired gain in percentage points (<code>+pp</code>) on identical events. For Active 34-bus (24.9 kV), the high-impedance band is <b>1–10 kΩ</b> (400 Ω on 123-bus).",
                 "<b>1 sensor offline</b> blanks both the 60 Hz phasors and the Edge <code>(p_hif, hif_alarm)</code> outputs on the same switch simultaneously (criterion R4).",
             ],
             [
@@ -3024,8 +3024,8 @@ def spice_block(d: dict, v: dict, root=config.ROOT) -> str:
                  [[T(*lab), *[f(hc[k]) for k in keys]] for lab, f in rows], {1, 2})
     return (
         head
-        + TB(emph(f'OpenDSS solves 60 Hz phasors: one steady number per current. Three LTspice circuits, written from '
-                  f'the same feeder model at bus {v["sp_bus"]}, show the waveform a recloser would actually record.'),
+        + TB(emph(f'OpenDSS solves 60 Hz phasors: one complex number per current. Three LTspice circuits, written from '
+                  f'the same feeder model at bus {v["sp_bus"]}, show the waveform a recloser would record.'),
              emph(f'OpenDSS giải bài toán pha 60 Hz: mỗi dòng điện chỉ là một con số ổn định. Ba mạch LTspice, viết từ '
                   f'cùng mô hình lưới tại bus {v["sp_bus"]}, cho thấy dạng sóng mà recloser thực sự ghi được.'),
              "p", "note")
@@ -3155,7 +3155,7 @@ def comtrade_block(d: dict, v: dict) -> str:
     honest = (
         '<div class="hif-honest">'
         + TB(
-            f'<b>Honest scope (public samples &amp; simulation only):</b> Verified on <b>{cnt["public_samples"]}</b> '
+            f'<b>Scope (public samples &amp; simulation only):</b> Verified on <b>{cnt["public_samples"]}</b> '
             f'public open-source COMTRADE files from external grids and <b>{sim_n}</b> simulated round-trip records '
             f'(OpenDSS, LTspice, synthetic HIF) — <b>{cnt["total_passed"]}/{cnt["total_verified"]} passed</b>. No '
             f'utility field fault dataset has been evaluated yet. A single relay file populates only '
@@ -3596,7 +3596,7 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
               emph(f'Mô hình IEEE 123-bus đóng băng đạt chuẩn trên <b>{n_pass_mfb}/{n_unseen_mfb}</b> lưới OpenDSS chưa thấy '
                    f'(0.416–34.5 kV, 50/60 Hz, tới 6,058 bus / 18 zone): lưới hạ áp châu Âu 50 Hz 93.3%/91.3%, '
                    f'IEEE 8500-Node 99.8%/99.0% và cả 6 lưới EPRI 98.0%–99.7%.')),
-            T("3 circuits logged transparently as out-of-scope: heavily meshed IEEE 342-Node (71 cycles), non-converged IEEE 9500-Node, and absent CIGRE MV.",
+            T("3 circuits logged as out-of-scope: heavily meshed IEEE 342-Node (71 cycles), non-converged IEEE 9500-Node, and absent CIGRE MV.",
               "3 lưới ghi nhận trung thực là ngoài phạm vi: mạng mạch lưới IEEE 342-Node (71 vòng kín), IEEE 9500-Node không hội tụ OpenDSS và CIGRE MV không có trong kho chuẩn."),
         ],
         [
@@ -3639,7 +3639,7 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
                    f'{v.get("tr_p37_gnn_ph", "–")} (GNN), and active 20% few-shot GATv2 climbs to {v.get("ag_gat37_fs20", "–")}.'),
               emph(f'Sự cố pha (3PH/LL/LLG) vẫn chuyển giao zero-shot ở mức {v.get("tr_p37_gbdt_ph", "–")} (GBDT) / '
                    f'{v.get("tr_p37_gnn_ph", "–")} (GNN), và tinh chỉnh 20% trên lưới chủ động đưa GATv2 lên {v.get("ag_gat37_fs20", "–")}.')),
-            T(emph(f'<b>Honest failure:</b> passive zero-shot misses P1-Main ({v.get("tr_p37_gbdt", "–")} GBDT / '
+            T(emph(f'<b>Failure:</b> passive zero-shot misses P1-Main ({v.get("tr_p37_gbdt", "–")} GBDT / '
                    f'{v.get("tr_p37_gnn", "–")} GNN vs {v.get("tr_p37_fpi", "–")} FPI); SLG collapses to '
                    f'{v.get("tr_p37_gbdt_slg", "–")} / {v.get("tr_p37_gnn_slg", "–")} because 3-wire ungrounded delta SLG '
                    f'draws only capacitive current ({v.get("s2l_i001_37", "–")} / {v.get("s2l_sh001_37", "–")} bolted). '
@@ -3655,7 +3655,7 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
             f'<b>{T("Real VeHIF Vegetation Arcs vs. Emanuel", "Hồ quang cây thật VeHIF vs. Emanuel")}</b>',
             T("Background alarm rate stayed 0.0% and 2–5 A vegetation arcs reached 94.7% in the companion Tier-1 check (source: research/hif-fusion/PLAN.md §6.2).",
               "Tỉ lệ báo động giả nền giữ ở 0.0% và hồ quang cây 2–5 A đạt 94.7% trong đối chiếu Tầng 1 của dự án liên kết (nguồn: research/hif-fusion/PLAN.md §6.2)."),
-            T("<b>Honest domain gap:</b> running the exact frozen 504 B <code>model_int8.npz</code> without retraining on real 22 kV 50 Hz VeHIF recordings dropped standalone detection from 94.7% (synthetic Emanuel) to <b>56.0%</b> (36.2% at 0–1 A) because real vegetation arcs are steadier and less asymmetric. Simulated gains do not prove field accuracy.",
+            T("<b>Domain gap:</b> running the exact frozen 504 B <code>model_int8.npz</code> without retraining on real 22 kV 50 Hz VeHIF recordings dropped standalone detection from 94.7% (synthetic Emanuel) to <b>56.0%</b> (36.2% at 0–1 A) because real vegetation arcs are steadier and less asymmetric. Simulated gains do not prove field accuracy.",
               "<b>Khoảng cách miền trung thực:</b> chạy đúng <code>model_int8.npz</code> 504 B đóng băng (không huấn luyện lại) trên bản ghi sự cố cây thật 22 kV 50 Hz VeHIF làm tỉ lệ phát hiện độc lập giảm từ 94.7% (Emanuel mô phỏng) xuống <b>56.0%</b> (36.2% ở 0–1 A) do hồ quang cây thật ổn định và ít bất đối xứng hơn. Kết quả mô phỏng chưa chứng minh hiệu năng thực địa."),
         ],
         [
@@ -3679,14 +3679,14 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
             f'<b>{T("Simulation Only · No Live Utility SCADA", "Thuần mô phỏng · Không nối SCADA thật")}</b>',
             T("Every feeder, fault, LTspice waveform, and Wokwi ESP32 panel replay is reproducible from open-source code and published JSON/CSV outputs.",
               "Mọi lưới điện, sự cố, dạng sóng LTspice và bảng điều khiển ESP32 Wokwi đều tái tạo được từ mã nguồn mở và file JSON/CSV công khai."),
-            T("Zero field utility event recordings; MQTT ran end-to-end only with the simulated Wokwi panel (TimescaleDB ingestion path not run end-to-end); hourly restoration uses regional PJM AEP load shape, not single-feeder measurements.",
+            T("Zero field utility event recordings; MQTT ran end-to-end only with the simulated Wokwi panel (TimescaleDB ingestion path not run end-to-end); hourly restoration uses regional PJM AEP load shape (no single-feeder measurements).",
               "Không có bản ghi sự cố thực địa từ công ty điện; MQTT mới chạy nối thông với bảng ESP32 mô phỏng trên Wokwi (nhánh lưu TimescaleDB chưa chạy nối thông); khôi phục theo giờ dùng đường tải vùng PJM AEP, không phải số đo riêng một tuyến."),
         ],
     ]
     t_honesty = table(
         [T("Status", "Kết luận"), T("Study / Boundary", "Hạng mục / Giới hạn"),
          T("Verified Passed Evidence (from results/)", "Bằng chứng đạt kiểm chứng (từ results/)"),
-         T("Honest Failures, Caveats & Physical Limits", "Ca thất bại trung thực, lưu ý & giới hạn vật lý")],
+         T("Failures, Caveats & Physical Limits", "Ca thất bại trung thực, lưu ý & giới hạn vật lý")],
         honesty_rows,
     )
 
@@ -3726,7 +3726,7 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
 
     return (
         f'<div class="panel ev-panel" id="evidence" data-x="evidence">'
-        f'<h2>{T("Verification, Cryptographic Provenance & Scientific Honesty (For Reviewers & Lecturers)", "Chứng thực, Kiểm chứng & Độ tin cậy (Dành cho giảng viên / phản biện)")}'
+        f'<h2>{T("Verification, Cryptographic Provenance & Scientific Checks (For Reviewers & Lecturers)", "Chứng thực, Kiểm chứng & Độ tin cậy (Dành cho giảng viên / phản biện)")}'
         f'<a class="anchor" href="#evidence" aria-label="Link to this section">#</a></h2>'
         + TB(emph(f'Built directly from all <b>{n_man}</b> {term("provenance", "SHA-256 provenance")} manifests in '
                   f'<code>results/provenance/*.json</code> ({n_files} result files) — zero hand-typed numbers. '
@@ -3737,14 +3737,14 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
              "p", "how")
         + strip
         + deep_box(
-            f"SHA-256 Provenance Ledger ({n_man} manifests · {n_files} files), Honest Failures & Security",
+            f"SHA-256 Provenance Ledger ({n_man} manifests · {n_files} files), Failures & Security",
             f"Sổ cái SHA-256 ({n_man} manifest · {n_files} file), Bảng trung thực & Cam kết bảo mật",
-            "Click to inspect every SHA-256 hash, passing criteria vs honest failures, and static-page security audit.",
+            "Click to inspect every SHA-256 hash, passing criteria vs failures, and static-page security audit.",
             "Bấm để xem toàn bộ mã SHA-256, đối chiếu kết quả đạt vs ca thất bại trung thực và kiểm toán bảo mật.",
             f'<h3>{T(f"SHA-256 Provenance Ledger ({n_man} manifests · {n_files} recorded files)", f"Sổ cái chứng thực SHA-256 ({n_man} manifest · {n_files} file kết quả)")}</h3>'
             + xbox("table-provenance", t_prov)
             + f'<details class="ev-all"><summary>{T(f"Inspect & download all {n_files} individual SHA-256 verified files", f"Xem và tải từng file trong đủ {n_files} file đã chứng thực SHA-256")}</summary>{t_all_files}</details>'
-            + f'<h3>{T("Passed Evidence vs. Honest Failures & Simulation Limits", "Bằng chứng đạt vs. Ca thất bại trung thực & Giới hạn")}</h3>'
+            + f'<h3>{T("Passed Evidence vs. Failures & Simulation Limits", "Bằng chứng đạt vs. Ca thất bại trung thực & Giới hạn")}</h3>'
             + xbox("table-honesty", t_honesty)
             + sec_box,
             badge=ok_chip,
@@ -4167,7 +4167,8 @@ def faq_section(d: dict, v: dict) -> str:
              and (d.get("comtrade") or not f.get("needs_ct"))]
     chips = "".join(f'<button type="button" class="fchip" data-cat="{k}" aria-pressed="false">{T(en, vi)}</button>'
                     for k, en, vi in CATEGORIES)
-    tools = (f'<div class="faq-tools"><input id="faq-search" type="search" autocomplete="off" '
+    tools = (f'<div class="faq-tools"><label class="faq-lbl" for="faq-search">'
+             f'{T("Search the questions", "Tìm trong câu hỏi")}</label><input id="faq-search" type="search" autocomplete="off" '
              f'data-ph-en="Search the questions…" data-ph-vi="Tìm trong câu hỏi…" aria-label="Search questions">'
              f'<div class="fchips"><button type="button" class="fchip" data-cat="all" aria-pressed="true">'
              f'{T("All", "Tất cả")}</button>{chips}</div>'
@@ -4240,6 +4241,57 @@ MON_DATA = config.ROOT / "docs" / "monitor" / "data.json"
 MON_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
             'stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13.5" rx="2"/>'
             '<path d="M5.5 10.5h3l1.6-3 2.6 6 1.6-3h4.2" stroke-width="1.8"/><path d="M8 21h8M12 17v4"/></svg>')
+
+
+def about_block(d: dict) -> str:
+    """Who made the study, what it asks, and which page to read first (for students and teachers).
+    The only number is read from results/transfer/multi_feeder_benchmark.json (counts)."""
+    n_unseen = ((d.get("mf") or {}).get("counts") or {}).get("total_unseen_evaluated")
+    other_en = (f" and on {n_unseen} other test feeders it never trained on" if n_unseen else "")
+    other_vi = (f" và trên {n_unseen} lưới thử nghiệm khác mà model chưa từng học" if n_unseen else "")
+    paths = [
+        ("#health", ("This report", "Báo cáo này"),
+         ("Every number of the latest run: headline values, checks, charts, the 3D feeder and a Q&amp;A. "
+          "Each card has a <b>?</b> button that explains it.",
+          "Mọi con số của lần chạy gần nhất: giá trị chính, kiểm tra, biểu đồ, lưới 3D và phần hỏi đáp. "
+          "Mỗi thẻ có nút <b>?</b> để giải thích.")),
+        ("model/", ("How the model works", "Mô hình hoạt động thế nào"),
+         ("Follow one simulated fault step by step: what the switches record, how the old rule and the model decide, "
+          "and how power comes back.",
+          "Đi theo một sự cố mô phỏng từng bước: các dao ghi được gì, luật cũ và mô hình quyết định ra sao, và điện "
+          "được cấp lại thế nào.")),
+        ("study/", ("Technical paper", "Bài nghiên cứu"),
+         ("Method, test systems and results, written as a paper, with the failures and limits in their own sections.",
+          "Phương pháp, hệ thống thử nghiệm và kết quả, viết theo dạng bài báo; thất bại và giới hạn có mục riêng.")),
+        ("summary/", ("1-page summary", "Tóm tắt 1 trang"),
+         ("The whole project on one page, for a first read or a printout.",
+          "Toàn bộ dự án trên một trang, để đọc lần đầu hoặc in ra.")),
+        ("monitor/", ("Monitor", "Monitor"),
+         ("Handle a simulated outage yourself, as dispatcher, field crew, engineer or manager.",
+          "Tự xử lý một sự cố mô phỏng, trong vai điều độ viên, đội sửa chữa, kỹ sư hoặc quản lý.")),
+    ]
+    items = "".join(
+        f'<li><a href="{href}">{T(*name)}</a><span>{T(*text)}</span></li>' for href, name, text in paths)
+    return (
+        '<section class="about" id="about" aria-labelledby="about-h">'
+        f'<h2 id="about-h">{T("About the project and the paper", "Về dự án và bài viết")}</h2>'
+        '<div class="about-grid"><div class="about-text">'
+        + TB(f'A student simulation study by Chau Nguyen (electrical engineering). It asks two questions about a '
+             f'distribution feeder: when a fault happens, <b>which switching zone holds it</b>, and <b>how much healthy '
+             f'load can be switched back on</b> without breaking voltage and current limits?',
+             f'Một nghiên cứu mô phỏng của sinh viên Chau Nguyen (ngành kỹ thuật điện). Dự án trả lời hai câu hỏi về '
+             f'một tuyến phân phối: khi có sự cố, <b>sự cố nằm ở zone đóng cắt nào</b>, và <b>có thể cấp điện lại cho '
+             f'bao nhiêu phụ tải còn lành</b> mà không vượt giới hạn điện áp và dòng điện?', "p")
+        + TB(f'The models are tested on buses they never saw in training{other_en}. Every result comes from '
+             f'{term("opendss")} simulation of IEEE and EPRI test feeders; no utility field data is used, so the '
+             f'results show what works in simulation and say nothing yet about a real feeder.',
+             f'Model được kiểm tra trên các nút chưa từng thấy khi huấn luyện{other_vi}. Mọi kết quả đến từ mô phỏng '
+             f'{term("opendss")} trên các lưới thử nghiệm IEEE và EPRI; không dùng dữ liệu thực địa của điện lực, nên '
+             f'kết quả chỉ cho thấy điều gì đúng trong mô phỏng, chưa nói được gì về lưới thật.', "p")
+        + '</div><div class="about-read">'
+        + f'<h3>{T("Where to start", "Nên đọc gì trước")}</h3><ol class="about-paths">{items}</ol>'
+        + '</div></div></section>'
+    )
 
 
 def monitor_card() -> str:
@@ -4343,7 +4395,7 @@ def story_section(v: dict) -> str:
           f"từ tuyến bên cạnh cho các zone phía sau, nhưng chỉ khi tính power flow cho thấy mọi điện áp vẫn trong "
           f"{v['vmin']}–{v['vmax']} pu và không đường dây nào quá tải.")),
         (("Fix it fast", "Sửa nhanh"), ("The crew goes straight there", "Đội sửa chữa đi thẳng tới chỗ lỗi"),
-         (f"The crew patrols only the named zone: {v['patrol_ml']} kft on average instead of {v['patrol_none']} kft. "
+         (f"The crew patrols only the named zone: {v['patrol_ml']} kft on average, down from {v['patrol_none']} kft. "
           f"Customer outage, counted in interrupted kW-minutes, falls {v['kwmin']}% (simulated, with assumed "
           f"switching times).",
           f"Đội chỉ cần dò zone được chỉ ra: trung bình {v['patrol_ml']} kft thay vì {v['patrol_none']} kft. Mức mất "
@@ -4619,7 +4671,7 @@ def build() -> None:
             id_="deep-hourly",
         ),
         (f'{n_ok} of 10 switching plans stay within the {term("c841", "voltage")}, current and '
-         f'{term("radial", "radial")} limits; <b>voltage, not current, is what stops more load from being picked '
+         f'{term("radial", "radial")} limits; <b>voltage is what stops more load from being picked '
          f'up</b>.',
          f'{n_ok}/10 phương án đóng cắt nằm trong giới hạn {term("c841", "điện áp", "điện áp")}, dòng điện và '
          f'{term("radial", "hình tia", "hình tia")}; <b>chính điện áp, không phải dòng điện, là thứ cản việc cấp lại '
@@ -4649,18 +4701,9 @@ def build() -> None:
             + data_section(v, pub_files))
     runtime = f'{m["runtime_s"]:.0f}'
     repo_link = f'<a href="{REPO}">{T("source on GitHub", "mã nguồn trên GitHub")}</a>'
-    hubtabs = (
-        '<nav class="tiers" aria-label="System tiers">'
-        f'<span class="tier-lbl">{T("2-Tier System:", "Hệ thống 2 tầng:")}</span>'
-        f'<a class="tier on" href="index.html" aria-current="page">{T("Tier 2 · Feeder FLISR", "Tầng 2 · Lưới FLISR")}</a>'
-        f'<a class="tier" href="hif-sensor/">{T("Tier 1 · Edge HIF Sensor (ESP32) ↗", "Tầng 1 · Cảm biến HIF (ESP32) ↗")}</a>'
-        f'<a class="tier sub" href="study/">{T("Technical Paper ↗", "Bài nghiên cứu ↗")}</a>'
-        f'<a class="tier sub" href="summary/">{T("1-Page Summary ↗", "Tóm tắt 1 trang ↗")}</a>'
-        '</nav>'
-    )
+    # the project bar at the top of the page (.sitebar) links every page, so no second row of tier tabs
     header = (
-        hubtabs
-        + f'<h1>{T("Self-Healing Feeder · Run Report", "Self-Healing Feeder · Báo cáo kết quả")}</h1>'
+        f'<h1>{T("Self-Healing Feeder · Run Report", "Self-Healing Feeder · Báo cáo kết quả")}</h1>'
         + TB(f'Machine-learning fault location and automated restoration ({term("flisr")}) on the IEEE 123-bus '
              f'distribution feeder, simulated in {term("opendss")}. Every number on this page is read from the latest '
              f'<code>python run.py</code>.',
@@ -4668,10 +4711,10 @@ def build() -> None:
              f'IEEE 123-bus, mô phỏng bằng {term("opendss")}. Mọi con số trên trang được đọc từ lần chạy '
              f'<code>python run.py</code> gần nhất.', "p")
         + '<div class="meta">'
-        + T(f"{v['faults']} simulated faults · run time {runtime} s · simulation only, not field data",
+        + T(f"{v['faults']} simulated faults · run time {runtime} s · simulation only, no field data",
             f"{v['faults']} sự cố mô phỏng · thời gian chạy {runtime} giây · chỉ là mô phỏng, không phải dữ liệu thực địa")
         + f" · {repo_link}</div>"
-        + story_section(v) + monitor_card())
+        + about_block(d) + story_section(v) + monitor_card())
     guide = TB('<b>New here?</b> Click any card, chart or table (or its <b>?</b> button): the guide flies there, circles it and explains it. Words with a '
                '<span class="term-demo">dotted underline</span> have a short definition, and every chart shows exact '
                'numbers on hover. Questions are answered in the <a href="#faq">Q&amp;A</a>.',
@@ -4730,13 +4773,19 @@ TEMPLATE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
 <title>Self-Healing Feeder Report</title>
 <meta name="description" content="Run report for the self-healing feeder study: fault location accuracy, error analysis, restoration checks, questions and answers, in English and Vietnamese.">
 <style>
 :root {
   color-scheme: light;
-  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #6f6d68;
-  --grid: #e1e0d9; --axis: #c3c2b7; --border: #e1e0d9; --soft: #f0efec;
+  --page: #fbfaf7; --surface: #ffffff; --ink: #1c1c1a; --ink2: #45443f; --muted: #5a5852;
+  --s2-ink: #b8481a; --s2-btn: #c2501f; --critical-ink: #b52f2f;
+  --grid: #e6e3da; --axis: #c9c6bb; --border: #dedbd2; --soft: #f2f0ea;
+  --serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --sans: "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --bar: #2a78d6; --link: #1c5cab;
   --good: #0ca30c; --good-ink: #006300; --warning: #fab219; --critical: #d03b3b;
   --q1: #cde2fb; --q2: #9ec5f4; --q3: #5598e7; --q4: #2a78d6; --q5: #1c5cab;
@@ -4745,8 +4794,9 @@ TEMPLATE = """<!doctype html>
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #9a988f;
-    --grid: #2c2c2a; --axis: #383835; --border: #2c2c2a; --soft: #232322;
+    --page: #141412; --surface: #1c1c1a; --ink: #ecebe6; --ink2: #c9c7bf; --muted: #b3b1a8;
+    --s2-ink: #f08a5d; --s2-btn: #c2501f; --critical-ink: #ef7676;
+    --grid: #2e2d29; --axis: #3a3935; --border: #34332f; --soft: #22221f;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --bar: #3987e5; --link: #6da7ec;
     --good-ink: #0ca30c;
     --q1: #184f95; --q2: #1c5cab; --q3: #256abf; --q4: #3987e5; --q5: #6da7ec;
@@ -4755,8 +4805,9 @@ TEMPLATE = """<!doctype html>
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #9a988f;
-  --grid: #2c2c2a; --axis: #383835; --border: #2c2c2a; --soft: #232322;
+  --page: #141412; --surface: #1c1c1a; --ink: #ecebe6; --ink2: #c9c7bf; --muted: #b3b1a8;
+  --s2-ink: #f08a5d; --s2-btn: #c2501f; --critical-ink: #ef7676;
+  --grid: #2e2d29; --axis: #3a3935; --border: #34332f; --soft: #22221f;
   --s1: #3987e5; --s2: #d95926; --s3: #199e70; --bar: #3987e5; --link: #6da7ec;
   --good-ink: #0ca30c;
   --q1: #184f95; --q2: #1c5cab; --q3: #256abf; --q4: #3987e5; --q5: #6da7ec;
@@ -4767,14 +4818,14 @@ html[lang="vi"] [data-l="en"], html:not([lang="vi"]) [data-l="vi"] { display: no
 * { box-sizing: border-box; }
 html { scroll-padding-top: 64px; }
 body { margin: 0; background: var(--page); color: var(--ink);
-  font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  font: 16px/1.65 var(--sans); font-optical-sizing: auto; text-rendering: optimizeLegibility; }
 main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
 a { color: var(--link); }
 code { font-size: 0.92em; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
 
 /* top bar */
 .topbar { position: sticky; top: 0; z-index: 6; background: var(--page); border-bottom: 1px solid var(--border); }
-html { scroll-padding-top: calc(var(--barh, 56px) + 12px); }   /* a clicked section starts below the bar */
+html { scroll-padding-top: calc(var(--barh, 56px) + var(--sbh, 0px) + 12px); }   /* a clicked section starts below the bar */
 /* the bar may be wider than the page text, so every link fits on a laptop screen */
 .topbar-in { max-width: 1280px; margin: 0 auto; padding: 8px 16px; display: flex; gap: 10px; align-items: center; }
 .brand { font-weight: 650; white-space: nowrap; font-size: 14px; }
@@ -5237,7 +5288,7 @@ body.xmode [data-x]:hover { outline: 2px dashed var(--s1); outline-offset: 4px; 
   max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px 16px 12px; border-radius: 14px;
   background: var(--surface); color: var(--ink); border: 1px solid var(--border); box-shadow: 0 12px 40px rgb(0 0 0 / .22);
   animation: pop .3s ease both; outline: none; }
-.xbubble[tabindex]:focus-visible { outline: none; }   /* focused only so keys land in it; it is visible anyway */
+.xbubble[tabindex]:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
 .xb-head { display: flex; align-items: center; gap: 10px; }
 .xb-head b { flex: 1; font-size: 15.5px; line-height: 1.3; }
 .xb-x { font: inherit; font-size: 22px; line-height: 1; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 2px 6px; }
@@ -5358,9 +5409,150 @@ details.deep:not([open]) .deep-act::before { content: "▾ "; }
 @media (max-width: 640px) {
   summary.deep-sum { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---- reading restyle (2026-11-27): serif headings, calmer rhythm; every block and feature kept ---- */
+main { max-width: 1080px; padding: 28px 20px 80px; }
+h1, .panel h2, section h2, .moncard h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.005em; }
+h1 { font-size: clamp(30px, 4vw, 42px); line-height: 1.15; }
+.panel h2, section h2 { font-size: 26px; line-height: 1.25; margin: 0 0 10px; }
+h3 { font-size: 19px; line-height: 1.3; margin: 28px 0 10px; }
+main > section + section, main > .panel + .panel { margin-top: 40px; }
+p, li { max-width: 72ch; }
+table { font-family: var(--sans); }
+code, kbd, pre { font-size: .9em; }
+
+/* ---- accessibility pass (2026-11-27): contrast, tap size, focus, labels; nothing removed ---- */
+header h1 { font-size: clamp(28px, 4vw, 42px); }
+.monitor, .mc-go, .mc-ic, .story-next .mon .n, .story.end #st-again { background: var(--s2-btn); }
+.story.end #st-again { border-color: var(--s2-btn); }
+.mon-tx small { opacity: 1; }
+.story h2, .mc-k { font-family: var(--sans); font-size: 14px; font-weight: 650; letter-spacing: 0;
+  text-transform: none; color: var(--s2-ink); }
+.tier.on, .m3d-jump { color: var(--link); }
+.xlaunch { color: var(--link) !important; }
+.chip.critical { color: var(--critical-ink); }
+.xq { opacity: 1; }
+.tile .tl { padding-right: 24px; }
+.faq-lbl { display: block; margin: 0 0 -4px; font-size: 13.5px; font-weight: 600; color: var(--ink2); }
+@media (max-width: 640px) {
+  .topbar nav { gap: 6px; }
+  .topbar nav a { padding: 10px 12px; }
+  .navbtn { width: 40px; height: 40px; }
+  .ctrls { gap: 8px; }
+  .seg button, .iconbtn { min-height: 40px; padding-inline: 12px; }
+  .m3d-hint { bottom: 72px; }
+}
+
+/* ---- round 2 (2026-11-27): one heading scale, phone tap targets, a readable 3D legend ---- */
+.panel h2, section h2, .story h2 { font-size: 30px; }
+.story h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.005em; line-height: 1.2; color: var(--ink); }
+.story-cap h3, .story-next h3 { font-family: var(--serif); font-size: 19px; font-weight: 600; letter-spacing: 0;
+  text-transform: none; color: var(--ink); }
+.xq::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+.m3d-legend { padding: 4px 8px; border-radius: 8px; color: var(--ink2);
+  background: color-mix(in srgb, var(--surface) 90%, transparent); }
+@media (max-width: 640px) {
+  .panel h2, section h2, .story h2 { font-size: 26px; }
+  .tiers { gap: 8px; }
+  .tier, .story-ctrl button, .m3d-btn, .m3d-bar button, .fchip { min-height: 36px; }
+  .m3d.locked .m3d-labels, .m3d.locked .m3d-legend { visibility: hidden; }
+}
+@media (max-width: 400px) {
+  .ev-cmd { flex-wrap: wrap; }
+  .ev-cmd code { flex-basis: 100%; }
+}
+
+/* ---- round 3 (2026-11-27) ---- */
+.moncard h2 { font-family: var(--serif); font-size: 30px; line-height: 1.2; }
+@media (max-width: 640px) {
+  .moncard h2 { font-size: 26px; }
+  .copy-btn, .linkbtn { min-height: 34px; padding-inline: 10px; }
+  summary { padding-block: 8px; }
+  .m3d.locked .m3d-bar, .m3d.locked > .xq { visibility: hidden; }
+  .m3d-hint { bottom: 56px; }
+}
+
+/* ---- about the project and the paper (students and teachers) ---- */
+.about { margin: 28px 0 0; padding: 22px 0 4px; border: 0; border-top: 1px solid var(--border); border-radius: 0;
+  box-shadow: none; background: none; }
+.about h2 { margin: 0 0 12px; font-family: var(--serif); font-size: 30px; font-weight: 600; line-height: 1.2; }
+.about-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px 40px; }
+.about-text p { margin: 0 0 12px; color: var(--ink2); }
+.about-read h3 { margin: 0 0 8px; font-size: 19px; }
+.about-paths { margin: 0; padding: 0; list-style: none; counter-reset: ap; }
+.about-paths li { counter-increment: ap; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px;
+  padding: 9px 0; border-top: 1px solid var(--border); }
+.about-paths li:first-child { border-top: 0; padding-top: 2px; }
+.about-paths li::before { content: counter(ap); grid-row: 1 / span 2; font-family: var(--serif); font-size: 19px;
+  font-weight: 600; color: var(--muted); line-height: 1.3; }
+.about-paths a { font-weight: 650; color: var(--link); text-decoration: none; }
+.about-paths a:hover { text-decoration: underline; }
+.about-paths span { color: var(--ink2); font-size: 15px; }
+@media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; } .about h2 { font-size: 26px; } }
+
+/* ---- 3D view on a phone (2026-11-27): controls above the drawing, the drawing keeps its full height ---- */
+@media (max-width: 640px) {
+  .m3d { --m3d-h: min(440px, 62vh); height: auto; min-height: 0; display: flex; flex-direction: column; }
+  .m3d-bar { position: static; padding: 10px 46px 8px 10px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .m3d-stage { position: relative; inset: auto; height: var(--m3d-h); flex: none; }
+  .m3d-labels { top: auto; bottom: 0; height: var(--m3d-h); }
+  .m3d-hif-hud { top: auto; bottom: calc(var(--m3d-h) - 52px); }
+  .m3d.view2d .m3d-map { position: relative; inset: auto; height: var(--m3d-h); padding-top: 0; }
+  .m3d-hint { bottom: 48px; }
+  .m3d-legend { position: static; order: -1; border-radius: 0; padding: 8px 44px 8px 12px; background: var(--surface);
+    border-bottom: 1px solid var(--border); }
+  .m3d-unlock { inset: auto 0 0 0; height: var(--m3d-h); }
+  .m3d.locked .m3d-bar, .m3d.locked > .xq, .m3d.locked .m3d-legend { visibility: visible; }
+}
+
+/* ---- project bar (same on every page): brand + the six pages; the section bar below stays sticky ---- */
+.sitebar { background: var(--page); border-bottom: 1px solid var(--border); }
+.sitebar .bar-in { max-width: 1280px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 18px; }
+.sitebar .brand-s { font-weight: 700; color: var(--ink); text-decoration: none; font-size: 15px; white-space: nowrap; }
+.sitebar .bar-nav { display: flex; gap: 16px; font-size: 14.5px; }
+.sitebar .bar-nav a { color: var(--ink2); text-decoration: none; }
+.sitebar .bar-nav a:hover { color: var(--link); text-decoration: underline; }
+.sitebar .bar-nav a[aria-current="page"] { color: var(--ink); font-weight: 650; }
+.topbar .brand { display: none; }
+
+/* project bar on a phone: links on their own line, scrolling sideways (same on every page) */
+@media (max-width: 760px) {
+  .sitebar .bar-in { flex-wrap: wrap; row-gap: 4px; }
+  .sitebar .bar-nav { display: flex !important; order: 3; flex-basis: 100%; overflow-x: auto; gap: 14px; white-space: nowrap;
+    padding-bottom: 2px; scrollbar-width: none; }
+  .sitebar .bar-nav a { padding-block: 6px; }
+}
+
+/* ---- top of the report (2026-11-27): project bar like every page, section bar under it, both on the content width ---- */
+:root { --sbh: 49px; }
+.sitebar { position: sticky; top: 0; z-index: 7; }
+.sitebar .bar-in, .topbar-in { max-width: 1080px; padding-inline: 20px; }
+.sitebar .bar-in { min-height: 48px; padding-block: 6px; }
+.sitebar .bar-ctrl { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.topbar { top: var(--sbh); }
+@media (max-width: 760px) {
+  :root { --sbh: 0px; }
+  .sitebar { position: static; }
+  .topbar { top: 0; }
+}
 </style>
 </head>
 <body>
+<header class="sitebar"><div class="bar-in">
+  <a class="brand-s" href="index.html">Self-Healing Feeder</a>
+  <nav class="bar-nav" aria-label="Project pages">
+    <a href="index.html" aria-current="page"><span data-l="en">Report</span><span data-l="vi">Báo cáo</span></a>
+    <a href="model/"><span data-l="en">Model</span><span data-l="vi">Mô hình</span></a>
+    <a href="study/"><span data-l="en">Paper</span><span data-l="vi">Bài báo</span></a>
+    <a href="summary/"><span data-l="en">Summary</span><span data-l="vi">Tóm tắt</span></a>
+    <a href="hif-sensor/"><span data-l="en">HIF sensor</span><span data-l="vi">Cảm biến HIF</span></a>
+    <a href="monitor/"><span data-l="en">Monitor</span><span data-l="vi">Giám sát</span></a>
+  </nav>
+  <div class="bar-ctrl">
+    <div class="seg" role="group" aria-label="Language"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="vi" aria-pressed="false">VI</button></div>
+    <button type="button" class="iconbtn" id="theme" title="Theme">◐</button>
+  </div>
+</div></header>
 <div class="topbar"><div class="topbar-in">
   <span class="brand">Self-Healing Feeder</span>
   <a class="monitor" href="monitor/"><span class="mon-ic" aria-hidden="true">@@MONICON@@<span class="dot"></span></span><span class="mon-tx"><b><span data-l="en">Monitor</span><span data-l="vi">Giám sát</span></b><small><span data-l="en">Try handling a fault</span><span data-l="vi">Tự xử lý sự cố</span></small></span></a>
@@ -5368,8 +5560,6 @@ details.deep:not([open]) .deep-act::before { content: "▾ "; }
   <div class="ctrls">
     <button type="button" class="iconbtn xlaunch" id="xlaunch" title="Explain guide"><span data-l="en">? Guide</span><span data-l="vi">? Giải thích</span></button>
     <button type="button" class="iconbtn" id="view-all" aria-pressed="false" title="Toggle detailed tables"><span data-l="en">⊞ Full view</span><span data-l="vi">⊞ Mở tất cả</span></button>
-    <div class="seg" role="group" aria-label="Language"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="vi" aria-pressed="false">VI</button></div>
-    <button type="button" class="iconbtn" id="theme" title="Theme">◐</button>
   </div>
 </div></div>
 <main>
@@ -6595,8 +6785,15 @@ details.deep:not([open]) .deep-act::before { content: "▾ "; }
       const w = stage.clientWidth, h = stage.clientHeight;
       if (!w || !h) return;
       renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); fitHome();
+      lastKey = ""; if (visible && !raf) raf = requestAnimationFrame(frame);   // a resize clears the canvas: draw again
     };
     new ResizeObserver(size).observe(stage); size();
+    // the browser can drop the WebGL context (GPU reset, many tabs): keep it restorable and redraw when it returns
+    renderer.domElement.addEventListener("webglcontextlost", e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; });
+    renderer.domElement.addEventListener("webglcontextrestored", () => { lastKey = ""; if (visible && !raf) raf = requestAnimationFrame(frame); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") { lastKey = ""; if (visible && !raf) raf = requestAnimationFrame(frame); }
+    });
 
     // picking: a click (not a drag) on a part explains it; hovering names it
     const ray = new T3.Raycaster(), ndc = new T3.Vector2();

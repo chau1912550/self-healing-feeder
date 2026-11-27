@@ -714,6 +714,14 @@ footer { margin-top: 52px; border-top: 1px solid var(--rule2); padding-block: 22
 }
 @media (prefers-reduced-motion: reduce) { .lbtn { transition: none; } }
 @media print { .bar, .links { display: none !important; } details.more { break-inside: avoid; } }
+
+/* project bar on a phone: links on their own line, scrolling sideways (same on every page) */
+@media (max-width: 760px) {
+  .bar-in { flex-wrap: wrap; row-gap: 4px; }
+  .bar-nav { display: flex !important; order: 3; flex-basis: 100%; overflow-x: auto; gap: 14px; white-space: nowrap;
+    padding-bottom: 2px; scrollbar-width: none; }
+  .bar-nav a { padding-block: 6px; }
+}
 </style>
 <script>
   (function () {
@@ -730,11 +738,13 @@ footer { margin-top: 52px; border-top: 1px solid var(--rule2); padding-block: 22
 <a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="vi">Bỏ qua thanh trên</span></a>
 <header class="bar">
   <div class="bar-in">
-    <a class="brand" href="@@UP@@summary/">Self-Healing Feeder</a>
+    <a class="brand" href="@@UP@@index.html">Self-Healing Feeder</a>
     <nav class="bar-nav" aria-label="Project pages">
-      <a href="@@UP@@study/"><span data-l="en">Paper</span><span data-l="vi">Bài báo</span></a>
       <a href="@@UP@@index.html"><span data-l="en">Report</span><span data-l="vi">Báo cáo</span></a>
-      <a href="index.html" aria-current="page"><span data-l="en">HIF sensor</span><span data-l="vi">Cảm biến HIF</span></a>
+      <a href="@@UP@@model/"><span data-l="en">Model</span><span data-l="vi">Mô hình</span></a>
+      <a href="@@UP@@study/"><span data-l="en">Paper</span><span data-l="vi">Bài báo</span></a>
+      <a href="@@UP@@summary/"><span data-l="en">Summary</span><span data-l="vi">Tóm tắt</span></a>
+      <a href="./" aria-current="page"><span data-l="en">HIF sensor</span><span data-l="vi">Cảm biến HIF</span></a>
       <a href="@@UP@@monitor/"><span data-l="en">Monitor</span><span data-l="vi">Giám sát</span></a>
     </nav>
     <div class="bar-ctrl">

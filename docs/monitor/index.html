@@ -7,20 +7,43 @@
 <meta name="description" content="Role-based outage monitor demo for the IEEE 123-bus self-healing feeder study: dispatcher, field crew, engineer and manager views over simulated faults, 10s two-tier HIF-to-FLISR demo, directional back-feed flow, and live Wokwi ESP32 MQTT.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script>try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("shf-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
 :root{
-  /* Utility control-room console: deep slate panels, SCADA conventions (red = closed, green = open),
-     amber for alarms. One deliberate dark theme. Layout: incident queue | feeder map | role panel. */
-  --bg:#0c1218; --panel:#121b23; --panel2:#17222c; --ink:#e3eaf0; --muted:#8fa1b0; --rule:#24323f;
-  --accent:#4fb5e2; --closed:#e5484d; --open:#46a758; --alarm:#ffb224; --dead:#34424f; --good:#46a758; --bad:#e5484d;
-  --flow-fwd:#bae6fd; --flow-rev:#ff9f1c; --flow-rev-glow:#ff5400;
-  --f:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --m:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  /* Monitor in the project look: warm paper (light) or warm charcoal (dark), one blue accent, Source Sans/Serif.
+     SCADA conventions stay: red = closed device, green = open device, amber = alarm. */
+  --bg:#fbfaf7; --panel:#ffffff; --panel2:#f2f0ea; --ink:#1c1c1a; --ink2:#45443f; --muted:#5f5d57; --rule:#dedbd2;
+  --accent:#1f4e9c; --accent-soft:rgba(31,78,156,.09);
+  --closed:#c0392b; --open:#2c7a4b; --alarm:#c27a00; --alarm-ink:#8a5600; --alarm-soft:rgba(194,122,0,.11);
+  --dead:#cfcbc0; --good:#2c7a4b; --bad:#b3342b; --violet:#6b4fb0;
+  --flow-fwd:#4f8fd6; --flow-rev:#e8590c; --flow-rev-glow:#ff8a3d; --src:#45443f;
+  --f:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Source Serif 4","Source Serif Pro",Georgia,serif;
+  --m:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141412; --panel:#1c1c1a; --panel2:#24231f; --ink:#ecebe6; --ink2:#c9c7bf; --muted:#b3b1a8; --rule:#34332f;
+    --accent:#8fb3ee; --accent-soft:rgba(143,179,238,.13);
+    --closed:#f07a6e; --open:#5cc28a; --alarm:#e0a64a; --alarm-ink:#e0a64a; --alarm-soft:rgba(224,166,74,.13);
+    --dead:#3d3c37; --good:#5cc28a; --bad:#f07a6e; --violet:#b9a3f0;
+    --flow-fwd:#9ccbf2; --flow-rev:#ff9f1c; --flow-rev-glow:#ff5400; --src:#e3e1da;
+  }
+}
+:root[data-theme="dark"]{
   color-scheme:dark;
+  --bg:#141412; --panel:#1c1c1a; --panel2:#24231f; --ink:#ecebe6; --ink2:#c9c7bf; --muted:#b3b1a8; --rule:#34332f;
+  --accent:#8fb3ee; --accent-soft:rgba(143,179,238,.13);
+  --closed:#f07a6e; --open:#5cc28a; --alarm:#e0a64a; --alarm-ink:#e0a64a; --alarm-soft:rgba(224,166,74,.13);
+  --dead:#3d3c37; --good:#5cc28a; --bad:#f07a6e; --violet:#b9a3f0;
+  --flow-fwd:#9ccbf2; --flow-rev:#ff9f1c; --flow-rev-glow:#ff5400; --src:#e3e1da;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--f)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
@@ -29,114 +52,117 @@ button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3{margin:0;line-height:1.25}
 
 /* sign-in */
-#login{min-height:100%;display:grid;place-items:center;padding:32px 16px}
-.lg{max-width:980px;width:100%;display:grid;gap:20px}
+#login{min-height:calc(100% - var(--sbh,0px));display:grid;place-items:center;padding:40px 20px}
+.lg{max-width:1000px;width:100%;display:grid;gap:22px}
 .lg-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.lg .k{font:600 12px var(--m);color:var(--alarm);letter-spacing:.08em}
-.lg h1{font-size:clamp(26px,4vw,36px);font-weight:700}
-.lg p{color:var(--muted);max-width:74ch;margin:0}
-.hero-demo{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,color-mix(in srgb,var(--alarm) 14%,var(--panel)),color-mix(in srgb,var(--accent) 10%,var(--panel)));border:1px solid color-mix(in srgb,var(--alarm) 55%,var(--rule));border-radius:10px;padding:12px 14px}
-.hero-demo .hd-t{display:grid;gap:2px;font-size:13px;color:var(--muted)}
-.hero-demo .hd-t b{color:var(--ink);font-size:14px}
-.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.rc{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px;text-align:left;display:grid;gap:8px;align-content:start}
-.rc:hover{border-color:var(--accent)}
+.lg .k{font-size:14.5px;color:var(--muted)}
+.lg h1{font:700 clamp(30px,4.6vw,46px)/1.1 var(--serif);letter-spacing:-.015em}
+.lg p{color:var(--ink2);max-width:72ch;margin:0;font-size:16.5px}
+.hero-demo{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.hero-demo .hd-t{display:grid;gap:3px;font-size:14px;color:var(--muted);max-width:68ch}
+.hero-demo .hd-t b{color:var(--ink);font-size:15.5px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.rc{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px;text-align:left;display:grid;gap:8px;align-content:start;transition:border-color .15s,transform .15s}
+.rc:hover{border-color:var(--accent);transform:translateY(-1px)}
 a.rc-link{color:inherit;text-decoration:none;border-style:dashed}
-.rc b{font-size:16px}
-.rc small{color:var(--muted);line-height:1.45}
-.rc ul{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px}
-.rc .go{font:600 12px var(--m);color:var(--accent);margin-top:4px}
-.disc{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px}
+.rc b{font:650 18px/1.25 var(--serif)}
+.rc small{color:var(--muted);line-height:1.45;font-size:14px}
+.rc ul{margin:0;padding-left:18px;color:var(--ink2);font-size:13.5px}
+.rc .go{font-weight:650;font-size:14px;color:var(--accent);margin-top:4px}
+.disc{font-size:13.5px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px}
 /* three-step "how to use" strip, on the sign-in screen and as a note bar inside the app */
-.howto{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.howto li{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.howto{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.howto li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px 12px 0;font-size:14.5px;color:var(--ink2)}
 .howto li b{color:var(--ink)}
-.howto .n{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:5px;background:var(--alarm);color:#1d1300;font:700 12px var(--m)}
+.howto .n{flex:none;font:700 20px/1.1 var(--serif);color:var(--accent);min-width:18px}
 @media (max-width:760px){.howto{grid-template-columns:1fr}}
-.guidebar{display:flex;gap:12px;align-items:flex-start;padding:9px 16px;background:color-mix(in srgb,var(--alarm) 9%,var(--panel));border-bottom:1px solid color-mix(in srgb,var(--alarm) 35%,var(--rule));font-size:13px;color:var(--muted)}
-.guidebar .gk{flex:none;font:600 11.5px var(--m);letter-spacing:.07em;color:var(--alarm);padding-top:2px}
+.guidebar{display:flex;gap:12px;align-items:flex-start;padding:9px 16px;background:var(--panel2);border-bottom:1px solid var(--rule);font-size:14px;color:var(--ink2)}
+.guidebar .gk{flex:none;font-weight:650;color:var(--ink);padding-top:1px}
 .guidebar ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;flex:1}
 .guidebar ol b{color:var(--ink)}
-.guidebar .n{font:700 11.5px var(--m);color:var(--alarm);margin-right:4px}
-.guidebar .gx{flex:none;border:1px solid var(--rule);background:var(--panel2);border-radius:6px;padding:2px 9px;font-size:12px}
-.guidebar .gx:hover{border-color:var(--accent)}
+.guidebar .n{font-weight:700;color:var(--accent);margin-right:4px}
+.guidebar .gx{flex:none;border:1px solid var(--rule);background:var(--panel);border-radius:6px;padding:3px 10px;font-size:13px}
+.guidebar .gx:hover{border-color:var(--ink2)}
 #show-guide{display:none}
 #app.noguide .guidebar{display:none}
-#app.noguide #show-guide{display:inline-block}
+#app.noguide #show-guide{display:inline-flex}
 
 /* app */
 #app{display:none;height:100%;grid-template-rows:auto auto minmax(0,1fr)}
 #app>main{grid-row:3}
-header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--panel)}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--panel)}
 header .t{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
-header .t b{font-size:15px}
-header .t span{color:var(--muted);font-size:12.5px}
-.badge{font:600 12px var(--m);padding:3px 10px;border-radius:999px;border:1px solid var(--accent);color:var(--accent)}
+header .t b{font:700 20px/1.2 var(--serif)}
+header .t span{color:var(--muted);font-size:13.5px}
+.badge{font-weight:600;font-size:13px;padding:4px 10px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
 .hb{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.btn{border:1px solid var(--rule);background:var(--panel2);border-radius:7px;padding:6px 11px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
-.btn:hover{border-color:var(--accent)}
-.btn.p{background:var(--accent);border-color:var(--accent);color:#06131b;font-weight:600}
-.btn.w{background:var(--alarm);border-color:var(--alarm);color:#1d1300;font-weight:600}
-.btn.demo-btn{background:linear-gradient(135deg,#ff9f1c,#ffb224);border-color:#ffd166;color:#1b1100;font-weight:700;box-shadow:0 0 0 2px color-mix(in srgb,#ffb224 22%,transparent)}
-.btn.demo-btn:hover{filter:brightness(1.06)}
-.btn.demo-btn.running{background:#e5484d;border-color:#ff7b7f;color:#fff}
-.btn.mqtt-btn{border-color:color-mix(in srgb,var(--accent) 45%,var(--rule))}
-.btn.mqtt-btn.live{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--panel2));color:#a8ebb2}
-.btn.mqtt-btn.err{border-color:var(--bad);color:#ff9b9e}
+.btn{border:1px solid var(--rule);background:var(--panel);border-radius:6px;padding:6px 12px;font-size:13.5px;font-weight:600;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;min-height:34px;transition:border-color .15s,background-color .15s}
+.btn:hover{border-color:var(--ink2);color:var(--ink)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.btn.w{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.w:hover{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.btn.demo-btn{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.btn.demo-btn:hover{filter:brightness(1.08);color:var(--panel)}
+.btn.demo-btn.running{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.mqtt-btn.live{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel));color:var(--good)}
+.btn.mqtt-btn.err{border-color:var(--bad);color:var(--bad)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
 .dot.wait{background:var(--alarm);animation:blink .9s infinite}
-.dot.live{background:var(--good);box-shadow:0 0 6px var(--good)}
+.dot.live{background:var(--good)}
 .dot.err{background:var(--bad)}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
 .btn:disabled{opacity:.4;cursor:default}
-main{display:grid;grid-template-columns:264px minmax(0,1fr) 380px;min-height:0}
+main{display:grid;grid-template-columns:270px minmax(0,1fr) 390px;min-height:0}
 @media (max-width:1180px){main{grid-template-columns:1fr} #app{height:auto} .col{max-height:none!important;border-right:0;border-bottom:1px solid var(--rule)} #panel{order:-1}}
-.col{min-height:0;overflow:auto;padding:14px;border-right:1px solid var(--rule)}
+.col{min-height:0;overflow:auto;padding:16px;border-right:1px solid var(--rule)}
 .col:last-child{border-right:0}
-.sec{font:600 11.5px var(--m);letter-spacing:.07em;color:var(--muted);margin:2px 0 8px}
+.sec{font:650 17px/1.3 var(--serif);color:var(--ink);margin:0 0 10px}
 
 /* queue */
 .q{display:grid;gap:6px}
-.qi{border:1px solid var(--rule);background:var(--panel);border-radius:8px;padding:8px 10px;text-align:left;display:grid;gap:3px}
-.qi[aria-current="true"]{border-color:var(--accent);background:var(--panel2)}
-.qi .r1{display:flex;justify-content:space-between;gap:8px;font-size:13px}
-.qi .r2{font-size:12px;color:var(--muted)}
-.pill{font:600 11px var(--m);padding:1px 7px;border-radius:999px;white-space:nowrap}
-.s-alarm{background:color-mix(in srgb,var(--alarm) 20%,transparent);color:var(--alarm)}
-.s-switching,.s-review{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
-.s-crew,.s-awaiting{background:color-mix(in srgb,#b08cff 20%,transparent);color:#c7adff}
-.s-repaired{background:color-mix(in srgb,var(--alarm) 14%,transparent);color:#ffd27a}
-.s-closed{background:color-mix(in srgb,var(--good) 18%,transparent);color:#7fd18b}
+.qi{border:1px solid var(--rule);background:var(--panel);border-radius:8px;padding:9px 11px;text-align:left;display:grid;gap:3px;transition:border-color .15s}
+.qi:hover{border-color:var(--ink2)}
+.qi[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.qi .r1{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:600}
+.qi .r2{font-size:13px;color:var(--muted)}
+.pill{font-size:12px;font-weight:650;padding:1px 8px;border-radius:5px;white-space:nowrap}
+.s-alarm{background:var(--alarm-soft);color:var(--alarm-ink)}
+.s-switching,.s-review{background:var(--accent-soft);color:var(--accent)}
+.s-crew,.s-awaiting{background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet)}
+.s-repaired{background:var(--alarm-soft);color:var(--alarm-ink)}
+.s-closed{background:color-mix(in srgb,var(--good) 13%,transparent);color:var(--good)}
 
 /* two-tier demo & live Wokwi MQTT strip */
-.tt-box{display:none;background:var(--panel);border:1px solid color-mix(in srgb,var(--alarm) 50%,var(--rule));border-radius:10px;padding:10px 12px;margin-bottom:10px;gap:10px}
+.tt-box{display:none;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;margin-bottom:12px;gap:10px}
 .tt-box.on{display:grid}
 .tt-box.mqtt-mode{border-color:color-mix(in srgb,var(--good) 55%,var(--rule))}
 .tt-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.tt-head b{font-size:13px;display:flex;align-items:center;gap:7px}
-.tt-tag{font:700 10.5px var(--m);padding:2px 7px;border-radius:4px;background:color-mix(in srgb,var(--alarm) 22%,transparent);color:var(--alarm)}
-.tt-tag.ok{background:color-mix(in srgb,var(--good) 22%,transparent);color:#7fd18b}
-.tt-tag.info{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
+.tt-head b{font-size:14.5px;display:flex;align-items:center;gap:7px}
+.tt-tag{font-size:12px;font-weight:650;padding:2px 8px;border-radius:5px;background:var(--alarm-soft);color:var(--alarm-ink)}
+.tt-tag.ok{background:color-mix(in srgb,var(--good) 13%,transparent);color:var(--good)}
+.tt-tag.info{background:var(--accent-soft);color:var(--accent)}
 .tt-grid{display:grid;grid-template-columns:minmax(220px,1.05fr) minmax(220px,1fr);gap:10px;align-items:stretch}
 @media (max-width:760px){.tt-grid{grid-template-columns:1fr}}
-.wave-card{background:#090f14;border:1px solid var(--rule);border-radius:8px;padding:7px 8px;display:grid;gap:5px}
-.wave-card .wc-h{display:flex;justify-content:space-between;gap:6px;font:600 10.5px var(--m);color:var(--muted)}
+/* the waveform panel stays dark in both themes: it draws an oscilloscope trace */
+.wave-card{background:#101417;border:1px solid var(--rule);border-radius:8px;padding:7px 8px;display:grid;gap:5px}
+.wave-card .wc-h{display:flex;justify-content:space-between;gap:6px;font:600 11.5px var(--m);color:#b8c2c9}
 .wave-card canvas{width:100%;height:96px;display:block;border-radius:4px}
-.tt-info{background:var(--panel2);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;display:grid;gap:6px;align-content:start}
+.tt-info{background:var(--panel2);border:1px solid var(--rule);border-radius:8px;padding:9px 11px;display:grid;gap:6px;align-content:start}
 .tt-chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{font:600 11px var(--m);padding:2px 7px;border-radius:5px;background:#0c141c;border:1px solid var(--rule);color:var(--ink)}
-.chip.al{border-color:var(--alarm);color:var(--alarm)}
-.chip.ok{border-color:var(--good);color:#8be397}
-.tt-desc{font-size:12.5px;color:var(--ink);line-height:1.45}
-.tt-note{font-size:11.5px;color:var(--muted);line-height:1.4}
+.chip{font:600 12px var(--m);padding:2px 7px;border-radius:5px;background:var(--panel);border:1px solid var(--rule);color:var(--ink)}
+.chip.al{border-color:var(--alarm);color:var(--alarm-ink)}
+.chip.ok{border-color:var(--good);color:var(--good)}
+.tt-desc{font-size:13.5px;color:var(--ink);line-height:1.45}
+.tt-note{font-size:12.5px;color:var(--muted);line-height:1.4}
 .tt-prog{display:grid;gap:5px}
-.tt-bar{height:6px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--rule)}
-.tt-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--alarm),var(--accent),var(--flow-rev));transition:width .12s linear}
+.tt-bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;border:1px solid var(--rule)}
+.tt-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .12s linear}
 .tt-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.tt-steps span{font:600 10.5px var(--m);padding:3px 6px;border-radius:5px;background:var(--panel2);border:1px solid var(--rule);color:var(--muted);text-align:center}
-.tt-steps span.on{border-color:var(--alarm);color:var(--alarm);background:color-mix(in srgb,var(--alarm) 12%,var(--panel2))}
-.tt-steps span.done{border-color:color-mix(in srgb,var(--good) 45%,transparent);color:#7fd18b}
-.lcd{background:#0b2316;border:2px solid #264d36;border-radius:6px;padding:6px 8px;font:600 11.5px/1.4 var(--m);color:#9ef5b4;white-space:pre;overflow:hidden;letter-spacing:.03em}
+.tt-steps span{font-size:12px;font-weight:600;padding:3px 6px;border-radius:5px;background:var(--panel2);border:1px solid var(--rule);color:var(--muted);text-align:center}
+.tt-steps span.on{border-color:var(--alarm);color:var(--alarm-ink);background:var(--alarm-soft)}
+.tt-steps span.done{border-color:color-mix(in srgb,var(--good) 45%,transparent);color:var(--good)}
+/* the LCD stays an LCD: green on dark, as on the Wokwi panel */
+.lcd{background:#0b2316;border:2px solid #264d36;border-radius:6px;padding:6px 8px;font:600 12px/1.4 var(--m);color:#9ef5b4;white-space:pre;overflow:hidden;letter-spacing:.03em}
 
 /* map */
 .mapwrap{background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:auto}
@@ -146,84 +172,114 @@ main{display:grid;grid-template-columns:264px minmax(0,1fr) 380px;min-height:0}
 .edge.dead{stroke-dasharray:28 34}
 .tie-line{stroke:var(--muted);stroke-width:14;stroke-dasharray:40 40;fill:none}
 .tie-line.closed{stroke:var(--flow-rev);stroke-width:30;stroke-dasharray:none}
-.flow-fwd{fill:none;stroke:var(--flow-fwd);stroke-width:13;stroke-linecap:round;stroke-dasharray:55 125;opacity:.78;animation:flowMove 1.45s linear infinite}
-.flow-rev-halo{fill:none;stroke:var(--flow-rev-glow);stroke-width:44;stroke-linecap:round;opacity:.26}
+.flow-fwd{fill:none;stroke:var(--flow-fwd);stroke-width:13;stroke-linecap:round;stroke-dasharray:55 125;opacity:.8;animation:flowMove 1.45s linear infinite}
+.flow-rev-halo{fill:none;stroke:var(--flow-rev-glow);stroke-width:44;stroke-linecap:round;opacity:.22}
 .flow-rev{fill:none;stroke:var(--flow-rev);stroke-width:22;stroke-linecap:round;stroke-dasharray:75 95;opacity:.96;animation:flowRevMove .9s linear infinite}
 @keyframes flowMove{from{stroke-dashoffset:180}to{stroke-dashoffset:0}}
 @keyframes flowRevMove{from{stroke-dashoffset:170}to{stroke-dashoffset:0}}
-.arr-fwd{fill:var(--flow-fwd);stroke:#0c1218;stroke-width:7;opacity:.92}
-.arr-rev{fill:#ffd166;stroke:#241100;stroke-width:9;opacity:1}
-.dev rect,.tie circle{stroke:#0c1218;stroke-width:16;transition:fill .3s}
+.arr-fwd{fill:var(--flow-fwd);stroke:var(--panel);stroke-width:7;opacity:.92}
+.arr-rev{fill:var(--flow-rev);stroke:var(--panel);stroke-width:9;opacity:1}
+.dev rect,.tie circle{stroke:var(--panel);stroke-width:16;transition:fill .3s}
 .dev rect.amber,.tie circle.amber{fill:var(--alarm)!important}
-.dev rect.purple{fill:#9d4edd!important}
+.dev rect.purple{fill:var(--violet)!important}
 .dev rect.stuck{fill:#ff2a2a!important;animation:blink .6s infinite}
 .dlabel{font:600 100px var(--f);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:26px}
 .zlabel{font:700 124px var(--f);paint-order:stroke;stroke:var(--panel);stroke-width:30px;transition:opacity .35s}
 .zlabel tspan{font:500 96px var(--f)}
-.load{fill:var(--ink);opacity:.45}
+.load{fill:var(--ink);opacity:.4}
 .boltg{display:none}.boltg.on{display:inline}
-.bolt{fill:var(--alarm);stroke:#0c1218;stroke-width:12}
+.bolt{fill:var(--alarm);stroke:var(--panel);stroke-width:12}
 .ring{fill:none;stroke:var(--alarm);stroke-width:22;animation:pulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(1.5)}}
 .zring{fill:none;stroke:var(--accent);stroke-width:18;stroke-dasharray:50 30}
-.legend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:13px;color:var(--muted);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.legend .lg-rev{color:#ffd166;font-weight:600}
-.legend .lg-rev i{background:var(--flow-rev);box-shadow:0 0 6px var(--flow-rev-glow)}
+.legend .lg-rev{color:var(--flow-rev);font-weight:600}
+.legend .lg-rev i{background:var(--flow-rev)}
 .legend .lg-fwd i{background:var(--flow-fwd)}
 .stage{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
-.stage span{font:600 11px var(--m);padding:3px 8px;border-radius:5px;background:var(--panel);border:1px solid var(--rule);color:var(--muted)}
-.stage span.on{border-color:var(--accent);color:var(--accent)}
+.stage span{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:5px;background:var(--panel);border:1px solid var(--rule);color:var(--muted)}
+.stage span.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .stage span.done{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,transparent)}
-.log{font:12px/1.55 var(--m);color:var(--muted);background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;max-height:190px;overflow:auto;margin-top:10px}
+.log{font:12.5px/1.6 var(--m);color:var(--muted);background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;max-height:190px;overflow:auto;margin-top:10px}
 .log b{color:var(--ink);font-weight:600}
 
 /* role panel */
-.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px;margin-bottom:12px;display:grid;gap:8px}
-.card h3{font-size:14px}
-.card .hint{font-size:12.5px;color:var(--muted)}
-.how{border-left:3px solid var(--accent);padding-left:10px;font-size:12.5px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:13px 14px;margin-bottom:12px;display:grid;gap:8px}
+.card h3{font:650 16px/1.3 var(--serif)}
+.card .hint{font-size:13.5px;color:var(--muted)}
+.how{font-size:14px;color:var(--ink2)}
 .how b{color:var(--ink)}
 /* the role's playbook: the main content of each role, so it sits first and stands out */
-.howcard{background:color-mix(in srgb,var(--accent) 12%,var(--panel));border:1px solid var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
-.howcard h3{font-size:15px;color:var(--accent);display:flex;align-items:center;gap:8px;letter-spacing:.02em}
-.howcard h3 .ic{font-size:11px}
-.howcard .how{border-left:0;padding-left:0;font-size:14px;line-height:1.6;color:var(--ink)}
+.howcard{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 55%,var(--rule))}
+.howcard h3{font:700 18px/1.3 var(--serif);color:var(--ink);display:flex;align-items:center;gap:8px}
+.howcard h3 .ic{font-size:11px;color:var(--accent)}
+.howcard .how{font-size:15px;line-height:1.6;color:var(--ink)}
 .howcard .how b{color:var(--accent)}
-.alarm{border-color:color-mix(in srgb,var(--alarm) 60%,transparent);background:color-mix(in srgb,var(--alarm) 8%,var(--panel))}
+.alarm{border-color:color-mix(in srgb,var(--alarm) 55%,var(--rule));background:var(--alarm-soft)}
 .bars{display:grid;gap:5px}
-.bar{display:grid;grid-template-columns:52px 1fr 54px;gap:8px;align-items:center;font-size:12.5px}
+.bar{display:grid;grid-template-columns:52px 1fr 58px;gap:8px;align-items:center;font-size:13.5px}
 .bar .tr{height:10px;background:var(--panel2);border-radius:3px;overflow:hidden}
 .bar .tr i{display:block;height:100%;background:var(--accent)}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.steps li{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:start;font-size:12.5px;background:var(--panel2);border-radius:6px;padding:7px 8px}
-.steps li .k{font:600 11px var(--m);color:var(--muted)}
+.steps li{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:start;font-size:13.5px;background:var(--panel2);border-radius:6px;padding:8px 9px}
+.steps li .k{font:600 12px var(--m);color:var(--muted)}
 .steps li.done{opacity:.6}
 .steps li.done .k{color:var(--good)}
 .chk{display:grid;gap:6px}
-.chk label{display:grid;grid-template-columns:18px 1fr;gap:8px;font-size:12.5px;background:var(--panel2);border-radius:6px;padding:7px 8px;cursor:pointer}
+.chk label{display:grid;grid-template-columns:18px 1fr;gap:8px;font-size:13.5px;background:var(--panel2);border-radius:6px;padding:8px 9px;cursor:pointer}
 .chk input{accent-color:var(--good);margin:2px 0 0}
 .chk label.lock{opacity:.45;cursor:not-allowed}
-table{border-collapse:collapse;width:100%;font-size:12px}
-th,td{padding:4px 6px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
-th{font:600 10.5px var(--m);color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+th{font-size:12px;font-weight:600;color:var(--muted)}
 th:first-child,td:first-child{text-align:left}
-tr.flag td{color:var(--alarm)}
+tr.flag td{color:var(--alarm-ink)}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.kpi{background:var(--panel2);border-radius:8px;padding:9px 10px;font-size:12px;color:var(--muted)}
-.kpi b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
-.note{font-size:12px;color:var(--muted)}
-.lockmsg{font-size:12.5px;color:var(--muted);background:var(--panel2);border-radius:6px;padding:8px 10px}
-.ok{color:var(--good)} .warn{color:var(--alarm)} .err{color:var(--bad)}
+.kpi{background:var(--panel2);border-radius:8px;padding:9px 11px;font-size:13px;color:var(--muted)}
+.kpi b{display:block;font-size:21px;color:var(--ink);font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted)}
+.lockmsg{font-size:13.5px;color:var(--muted);background:var(--panel2);border-radius:6px;padding:8px 10px}
+.ok{color:var(--good)} .warn{color:var(--alarm-ink)} .err{color:var(--bad)}
+
+/* project bar (same on every page) */
+html[lang="vi"] [data-l="en"], html:not([lang="vi"]) [data-l="vi"] { display: none !important; }
+.sitebar { background: var(--bg); border-bottom: 1px solid var(--rule); font-family: "Source Sans 3", system-ui, sans-serif; }
+.sitebar .bar-in { max-width: 1280px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 18px; }
+.sitebar .brand-s { font-weight: 700; color: var(--ink); text-decoration: none; font-size: 15px; white-space: nowrap; }
+.sitebar .bar-nav { display: flex; gap: 16px; font-size: 14.5px; }
+.sitebar .bar-nav a { color: var(--muted); text-decoration: none; }
+.sitebar .bar-nav a:hover { color: var(--accent); text-decoration: underline; }
+.sitebar .bar-nav a[aria-current="page"] { color: var(--ink); font-weight: 650; }
+#app { height: calc(100% - var(--sbh, 0px)); }
+
+/* project bar on a phone: links on their own line, scrolling sideways (same on every page) */
+@media (max-width: 760px) {
+  .sitebar .bar-in { flex-wrap: wrap; row-gap: 4px; }
+  .sitebar .bar-nav { display: flex !important; order: 3; flex-basis: 100%; overflow-x: auto; gap: 14px; white-space: nowrap;
+    padding-bottom: 2px; scrollbar-width: none; }
+  .sitebar .bar-nav a { padding-block: 6px; }
+}
 </style>
 </head>
 <body>
+<header class="sitebar" id="sitebar"><div class="bar-in">
+  <a class="brand-s" href="../index.html">Self-Healing Feeder</a>
+  <nav class="bar-nav" aria-label="Project pages">
+    <a href="../index.html"><span data-l="en">Report</span><span data-l="vi">Báo cáo</span></a>
+    <a href="../model/"><span data-l="en">Model</span><span data-l="vi">Mô hình</span></a>
+    <a href="../study/"><span data-l="en">Paper</span><span data-l="vi">Bài báo</span></a>
+    <a href="../summary/"><span data-l="en">Summary</span><span data-l="vi">Tóm tắt</span></a>
+    <a href="../hif-sensor/"><span data-l="en">HIF sensor</span><span data-l="vi">Cảm biến HIF</span></a>
+    <a href="./" aria-current="page"><span data-l="en">Monitor</span><span data-l="vi">Giám sát</span></a>
+  </nav>
+</div></header>
 
 <section id="login" aria-label="Choose a role">
   <div class="lg">
     <div class="lg-top">
-      <div class="k">IEEE 123-BUS FEEDER · SELF-HEALING FEEDER STUDY · DEMO</div>
-      <button class="btn" id="lang-login" type="button">EN / VI</button>
+      <div class="k">IEEE 123-bus feeder · Self-Healing Feeder study · demo</div>
+      <span style="display:flex;gap:7px"><button class="btn" id="lang-login" type="button">EN / VI</button><button class="btn theme-btn" type="button" title="Theme">Auto</button></span>
     </div>
     <h1 id="lg-title">Feeder Monitor</h1>
     <p id="lg-sub">Each role sees its own screen and its own way to handle an outage. Incidents replay faults from the project's OpenDSS fault sweep (including intermittent arcing HIFs ≥ 100 Ω, independent per-zone loading with pre/post drift, and CT/PT noise); the fault-zone prediction comes from the ML model tested on buses it never saw in training.</p>
@@ -256,10 +312,11 @@ tr.flag td{color:var(--alarm)}
       <button class="btn" id="switch-role" type="button">Switch role</button>
       <button class="btn" id="show-guide" type="button">How to use</button>
       <button class="btn" id="lang-app" type="button">EN / VI</button>
+      <button class="btn theme-btn" type="button" title="Theme">Auto</button>
     </div>
   </header>
   <div class="guidebar" id="guidebar" role="note" aria-label="How to use this screen">
-    <span class="gk" id="gb-k">HOW TO USE</span>
+    <span class="gk" id="gb-k">How to use</span>
     <ol id="gb-list">
       <li><span class="n">1</span><b>Incident queue:</b> pick a fault.</li>
       <li><span class="n">2</span><b>Feeder map:</b> the dashed ring is the zone the ML model points to.</li>
@@ -270,17 +327,17 @@ tr.flag td{color:var(--alarm)}
   </div>
   <main>
     <div class="col" style="max-height:calc(100vh - var(--top,58px))">
-      <div class="sec" id="sec-queue">INCIDENT QUEUE</div>
+      <div class="sec" id="sec-queue">Incident queue</div>
       <div class="q" id="queue"></div>
       <p class="note" style="margin-top:12px" id="queue-note"></p>
     </div>
     <div class="col" style="max-height:calc(100vh - var(--top,58px))">
-      <div class="sec" id="map-title">FEEDER</div>
+      <div class="sec" id="map-title">Feeder</div>
       <div class="tt-box" id="tt-box" aria-live="polite">
         <div class="tt-head">
           <b id="tt-title">Tier-1 Edge HIF → Tier-2 FLISR</b>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <span class="tt-tag" id="tt-tag">SIMULATION</span>
+            <span class="tt-tag" id="tt-tag">Simulation</span>
             <button class="btn" id="tt-close" type="button" style="padding:2px 8px;font-size:11.5px">✕</button>
           </div>
         </div>
@@ -398,13 +455,13 @@ const ROLES = {
   }
 };
 const STATUS = {
-  alarm:["ALARM","CẢNH BÁO"],
-  review:["ENG REVIEW","KỸ SƯ DUYỆT"],
-  switching:["SWITCHING","ĐANG ĐÓNG CẮT"],
-  awaiting:["AWAIT CREW","CHỜ ĐỘI ĐẾN"],
-  crew:["CREW ON SITE","ĐỘI TẠI HIỆN TRƯỜNG"],
-  repaired:["REPAIRED","ĐÃ SỬA XONG"],
-  closed:["CLOSED","ĐÃ ĐÓNG CA"]
+  alarm:["Alarm","Cảnh báo"],
+  review:["Engineer review","Kỹ sư duyệt"],
+  switching:["Switching","Đang đóng cắt"],
+  awaiting:["Awaiting crew","Chờ đội đến"],
+  crew:["Crew on site","Đội tại hiện trường"],
+  repaired:["Repaired","Đã sửa xong"],
+  closed:["Closed","Đã đóng ca"]
 };
 const CHECKS = [
   ["clearance","Receive the clearance from the dispatcher for the isolated section.","Nhận lệnh cho phép làm việc từ điều độ cho đoạn đã cô lập."],
@@ -481,7 +538,7 @@ function renderAppChrome(){
   $("reset").textContent = tr("Reset demo","Đặt lại demo");
   $("switch-role").textContent = tr("Switch role","Đổi vai trò");
   $("show-guide").textContent = tr("How to use","Hướng dẫn");
-  $("gb-k").textContent = tr("HOW TO USE","CÁCH DÙNG");
+  $("gb-k").textContent = tr("How to use","Cách dùng");
   $("gb-list").innerHTML = tr(
     `<li><span class="n">1</span><b>Incident queue:</b> pick a fault.</li>
      <li><span class="n">2</span><b>Feeder map:</b> the dashed ring is the zone the ML model points to.</li>
@@ -493,7 +550,7 @@ function renderAppChrome(){
      <li><b>Demo 10s</b> chạy trọn HIF → ESP32 → FLISR ngay cả khi ngoại tuyến · <b>Live Wokwi MQTT</b> nghe từ ESP32 mô phỏng.</li>`
   );
   $("hide-guide").textContent = tr("Hide","Ẩn");
-  $("sec-queue").textContent = tr("INCIDENT QUEUE","DANH SÁCH SỰ CỐ");
+  $("sec-queue").textContent = tr("Incident queue","Danh sách sự cố");
   $("map-legend").innerHTML = `
     <span><i style="background:var(--closed)"></i>${tr("closed device","dao đang đóng")}</span>
     <span><i style="background:var(--open)"></i>${tr("open device","dao đang mở")}</span>
@@ -516,6 +573,22 @@ function toggleLang(){
 }
 $("lang-login").addEventListener("click", toggleLang);
 $("lang-app").addEventListener("click", toggleLang);
+
+/* ---- Theme (Auto / Light / Dark, shared shf-theme key with the other pages) ---- */
+let THEME = (() => { try{ const q = new URLSearchParams(location.search).get("theme"); if(q === "light" || q === "dark" || q === "auto") return q;
+  const v = localStorage.getItem("shf-theme"); return v === "light" || v === "dark" ? v : "auto"; }catch(e){ return "auto"; } })();
+function applyTheme(){
+  if(THEME === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.dataset.theme = THEME;
+  const lab = (LANG === "vi" ? {auto:"Tự động", light:"Sáng", dark:"Tối"} : {auto:"Auto", light:"Light", dark:"Dark"})[THEME];
+  document.querySelectorAll(".theme-btn").forEach(b => { b.textContent = lab; });
+}
+document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => {
+  THEME = {auto:"light", light:"dark", dark:"auto"}[THEME];
+  try{ localStorage.setItem("shf-theme", THEME); }catch(e){}
+  applyTheme();
+}));
+applyTheme();
+document.querySelectorAll("#lang-login,#lang-app").forEach(b => b.addEventListener("click", applyTheme));
 
 renderLoginStatic();
 
@@ -719,7 +792,7 @@ function buildMap(){
   const svg = el("svg", {viewBox:"-160 170 6420 4140", role:"img", "aria-label":"IEEE 123-bus feeder map with switching zones and directional power flow"}, $("map"));
   const gE = el("g", {}, svg), gFlow = el("g", {}, svg), gL = el("g", {}, svg), gT = el("g", {}, svg), gD = el("g", {}, svg), gZ = el("g", {}, svg), gF = el("g", {}, svg);
   const m = {edges:[], devs:[], devByName:{}, ties:[], tieByName:{}, zl:{}, gFlow, P, PB, REP, SRC, FDR2};
-  el("rect", {x:SRC[0]-90, y:SRC[1]-90, width:180, height:180, fill:"#e3eaf0"}, gD);
+  el("rect", {x:SRC[0]-90, y:SRC[1]-90, width:180, height:180, fill:"var(--src)"}, gD);
   el("text", {x:SRC[0]-120, y:SRC[1]+230, class:"dlabel"}, gD).textContent = "Substation";
   G.edges.forEach(([u, v, z, ph, ug]) => {
     const a = PB(u), b = PB(v);
@@ -740,7 +813,7 @@ function buildMap(){
     const rec = {name, line, c, a, b};
     m.ties.push(rec); m.tieByName[name] = rec;
   });
-  el("circle", {cx:FDR2[0], cy:FDR2[1], r:110, fill:"var(--panel)", stroke:"#e3eaf0", "stroke-width":16}, gD);
+  el("circle", {cx:FDR2[0], cy:FDR2[1], r:110, fill:"var(--panel)", stroke:"var(--src)", "stroke-width":16}, gD);
   el("path", {d:`M${FDR2[0]-60},${FDR2[1]} q30,-55 60,0 t60,0`, fill:"none", stroke:"#e3eaf0", "stroke-width":14}, gD);
   G.devices.forEach(([name, kind, x, y]) => {
     const X = x, Y = YF - y, g = el("g", {class:"dev"}, gD);
@@ -833,7 +906,7 @@ function renderMapFromLiveMqtt(){
   const live = new Set([...upstream, ...back]);
   MAP.edges.forEach(ln => {
     const z = ln._z, on = !z ? upstream.has("Sw1") : live.has(z);
-    ln.style.stroke = !z ? (on ? "#e3eaf0" : "var(--dead)") : on ? ZC[z] : "var(--dead)";
+    ln.style.stroke = !z ? (on ? "var(--src)" : "var(--dead)") : on ? ZC[z] : "var(--dead)";
     ln.classList.toggle("dead", !on);
   });
   Object.entries(MAP.zl).forEach(([z, t]) => t.style.opacity = live.has(z) ? 1 : .5);
@@ -881,7 +954,7 @@ function renderMap(it){
   }
   MAP.edges.forEach(ln => {
     const z = ln._z, on = !z ? upstream.has("Sw1") : live.has(z);
-    ln.style.stroke = !z ? (on ? "#e3eaf0" : "var(--dead)") : on ? ZC[z] : "var(--dead)";
+    ln.style.stroke = !z ? (on ? "var(--src)" : "var(--dead)") : on ? ZC[z] : "var(--dead)";
     ln.classList.toggle("dead", !on);
   });
   Object.entries(MAP.zl).forEach(([z, t]) => t.style.opacity = live.has(z) ? 1 : .5);
@@ -1365,9 +1438,9 @@ function updateTwoTierPanel(demoDone){
     $("tt-title").textContent = tr("Live Wokwi ESP32 MQTT (wss://broker.hivemq.com:8884/mqtt)","Kênh Live Wokwi ESP32 MQTT (wss://broker.hivemq.com:8884/mqtt)");
     const tag = $("tt-tag");
     tag.className = "tt-tag " + (MQTT_ST.status === "live" ? "ok" : MQTT_ST.status === "err" ? "" : "info");
-    tag.textContent = MQTT_ST.status === "live" ? tr("SUBSCRIBED · SIMULATION","ĐÃ KẾT NỐI · MÔ PHỎNG")
-                    : MQTT_ST.status === "connecting" ? tr("CONNECTING…","ĐANG KẾT NỐI…")
-                    : tr("OFFLINE / ERROR","MẤT KẾT NỐI");
+    tag.textContent = MQTT_ST.status === "live" ? tr("Subscribed · simulation","Đã kết nối · mô phỏng")
+                    : MQTT_ST.status === "connecting" ? tr("Connecting…","Đang kết nối…")
+                    : tr("Offline or error","Mất kết nối");
     const h = MQTT_ST.lastHif, st = MQTT_ST.lastState;
     $("wc-left").textContent = h && h.mode === "normal"
       ? tr("15.36 kHz Background Load (No Arc)","Dòng nền 15.36 kHz (Không hồ quang)")
@@ -1432,7 +1505,7 @@ function updateTwoTierPanel(demoDone){
   );
   const tag = $("tt-tag");
   tag.className = "tt-tag " + (demoDone ? "ok" : "");
-  tag.textContent = demoDone ? tr("DONE · RESTORED","XONG · ĐÃ PHỤC HỒI") : tr("OFFLINE DEMO · RUNNING","DEMO NGOẠI TUYẾN · ĐANG CHẠY");
+  tag.textContent = demoDone ? tr("Done · restored","Xong · đã phục hồi") : tr("Offline demo · running","Demo ngoại tuyến · đang chạy");
   $("wc-left").textContent = tr("15.36 kHz Emanuel Arc Waveform (Simulated)","Dạng sóng hồ quang Emanuel 15.36 kHz (Mô phỏng)");
   $("wc-right").textContent = `504 B int8 · ${VERIFIED_HIF.params} params`;
 
@@ -1490,7 +1563,9 @@ function signIn(r){
 }
 function fitCols(){
   const app = $("app"), gb = $("guidebar"), h = app.querySelector("header");
-  const top = h.offsetHeight + (app.classList.contains("noguide") ? 0 : gb.offsetHeight);
+  const sb = document.getElementById("sitebar"), sbh = sb ? sb.offsetHeight : 0;
+  document.documentElement.style.setProperty("--sbh", sbh + "px");
+  const top = sbh + h.offsetHeight + (app.classList.contains("noguide") ? 0 : gb.offsetHeight);
   document.documentElement.style.setProperty("--top", top + "px");
 }
 function setGuide(on){ $("app").classList.toggle("noguide", !on); store.set("guide", on); fitCols(); }
@@ -1539,8 +1614,8 @@ function render(){
                                    `Phát lại ${D.incidents.length} sự cố mô phỏng (4 ca mỗi zone). ${D.note}`);
   // map + stage + log
   $("map-title").textContent = (MQTT_ST.activeView && MQTT_ST.lastState && !DEMO.active)
-    ? tr("FEEDER · LIVE WOKWI ESP32 (SIMULATED MQTT)","LƯỚI ĐIỆN · TRỰC TIẾP WOKWI ESP32 (MQTT MÔ PHỎNG)")
-    : `${tr("FEEDER","LƯỚI ĐIỆN")} · ${it.id}`;
+    ? tr("Feeder · live Wokwi ESP32 (simulated MQTT)","Lưới điện · trực tiếp Wokwi ESP32 (MQTT mô phỏng)")
+    : `${tr("Feeder","Lưới điện")} · ${it.id}`;
   renderMap(it);
   const stages = ["alarm","review","switching","awaiting","crew","repaired","closed"];
   const at = stages.indexOf(it.stage);
@@ -1561,7 +1636,7 @@ const lock = msg => `<div class="lockmsg">${msg}</div>`;
 /* ---- Dispatcher ---- */
 function dispatcher(it, s){
   const top = s.ml_top[0], low = top.p < 0.9;
-  let h = `<div class="sec">${tr("DISPATCHER","ĐIỀU ĐỘ VIÊN")}</div>`;
+  let h = `<div class="sec">${tr("Dispatcher","Điều độ viên")}</div>`;
   if(it.stage === "closed") return h + `<div class="card"><h3>${it.id} ${tr("closed","đã đóng ca")}</h3><p class="hint">${tr("Normal configuration restored. Pick an open incident in the queue or replay the next fault.","Đã khôi phục kết lưới bình thường. Chọn một sự cố đang mở hoặc phát sự cố tiếp theo.")}</p></div>` + howDispatcher();
   h += `<div class="card alarm"><h3>${tr("Sw1 recloser lockout","Recloser Sw1 cắt hẳn (lockout)")}</h3><p class="hint">${tr(`The feeder-head recloser tripped, re-closed and locked out, so the fault is permanent. The whole feeder is dark: ${fmt(D.metrics.total_kw)} kW.`,`Recloser đầu tuyến đã cắt, tự đóng lại không thành và lockout (sự cố vĩnh cửu). Cả tuyến mất điện: ${fmt(D.metrics.total_kw)} kW.`)}</p></div>`;
   h += `<div class="card"><h3>${tr("Fault zone","Zone sự cố")}</h3><p class="hint">${tr("ML model (from the 10 devices' event records):","Mô hình ML (từ bản ghi sự kiện 10 thiết bị):")}</p>${bars(s.ml_top)}
@@ -1600,7 +1675,7 @@ const howDispatcher = () => `<div class="card howcard"><h3><span class="ic" aria
 
 /* ---- Field crew ---- */
 function crew(it, s){
-  let h = `<div class="sec">${tr("FIELD CREW","ĐỘI HIỆN TRƯỜNG")}</div>`;
+  let h = `<div class="sec">${tr("Field crew","Đội hiện trường")}</div>`;
   if(it.stage === "alarm" || it.stage === "review" || it.stage === "switching")
     return h + `<div class="card"><h3>${it.id}</h3>${lock(tr("Not dispatched yet. The dispatcher is isolating the faulted zone.","Chưa được điều động. Điều độ viên đang cô lập zone sự cố."))}</div>` + howCrew();
   if(it.stage === "closed") return h + `<div class="card"><h3>${it.id} ${tr("closed","đã đóng")}</h3><p class="hint">${tr(`Work complete. Fault was at bus ${s.bus} (${s.ftype}).`,`Đã hoàn tất. Sự cố ở bus ${s.bus} (${s.ftype}).`)}</p></div>` + howCrew();
@@ -1630,7 +1705,7 @@ const howCrew = () => `<div class="card howcard"><h3><span class="ic" aria-hidde
 
 /* ---- Engineer ---- */
 function engineer(it, s){
-  let h = `<div class="sec">${tr("ENGINEER","KỸ SƯ BẢO VỆ")}</div>`;
+  let h = `<div class="sec">${tr("Engineer","Kỹ sư bảo vệ")}</div>`;
   const top = s.ml_top[0];
   h += `<div class="card ${it.stage === "review" ? "alarm" : ""}"><h3>${tr("Fault location","Định vị sự cố")} · ${it.id}</h3>${bars(s.ml_top)}
         <p class="hint">${tr("Fault indicators:","Bộ chỉ báo FPI:")} ${s.fpi === "none" ? `<span class="warn">${tr("no device crossed its pickup","không thiết bị nào vượt ngưỡng")}</span>` : `${tr("deepest flagged device","thiết bị bật cờ xa nhất")} ${s.fpi}`} · ${tr("flagged:","bật cờ:")} ${s.fpi_flagged.length ? s.fpi_flagged.join(", ") : tr("none","không")}</p>`;
@@ -1668,7 +1743,7 @@ function manager(it){
   const open = S.items.filter(i => i.stage !== "closed");
   const kwOut = open.reduce((a, i) => a + kwOf(currentLive(i)), 0);
   const lpOut = open.reduce((a, i) => a + lpOf(currentLive(i)), 0);
-  let h = `<div class="sec">${tr("MANAGER","QUẢN LÝ VẬN HÀNH")}</div><div class="card"><h3>${tr("Right now","Hiện tại")}</h3><div class="kpis">
+  let h = `<div class="sec">${tr("Manager","Quản lý vận hành")}</div><div class="card"><h3>${tr("Right now","Hiện tại")}</h3><div class="kpis">
     <div class="kpi">${tr("Open incidents","Sự cố đang mở")}<b>${open.length}</b></div>
     <div class="kpi">${tr("Load out","Phụ tải mất điện")}<b>${fmt(Math.round(kwOut))} kW</b></div>
     <div class="kpi">${tr("Load points out","Điểm tải mất điện")}<b>${lpOut}</b></div>

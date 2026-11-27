@@ -166,7 +166,7 @@ FAQ = [
            "tải từng điểm, thêm trôi tải pre/post và lấy mẫu lại sai số CT/PT cho mỗi sự cố đã bịt các đường tắt đó "
            "và cho ra khoảng cách thực tế trên trang ({acc_mag} chỉ biên độ so với {acc} đủ đặc trưng).</p>")},
     {"id": "features", "cat": "model",
-     "q": ("What does the model actually look at?",
+     "q": ("What does the model look at?",
            "Model thực sự nhìn vào những gì?"),
      "a": ("<p>For each of the 10 devices: phase currents, residual (zero-sequence) current, phase voltages, and how "
            "much each changed from just before the fault to during it, plus the change in negative-sequence "
@@ -226,8 +226,8 @@ FAQ = [
            "Sao không cấp điện lại được hết phần phụ tải còn lành?"),
      "a": ("<p>A tie can only carry what the other source and the long path can support. Every pickup is tested "
            "with a power flow and rejected if any node leaves {vmin}–{vmax} pu, a line exceeds its emergency "
-           "rating, or the feeder stops being radial. On this 4.16 kV feeder voltage is the limit that binds, not "
-           "current. Across the 10 cases the ties restored {kw_back} of the {kw_dark} kW left dark ({kw_share}); the "
+           "rating, or the feeder stops being radial. On this 4.16 kV feeder voltage is the limit that binds; "
+           "conductor current stays within its rating. Across the 10 cases the ties restored {kw_back} of the {kw_dark} kW left dark ({kw_share}); the "
            "rest waits for the repair.</p>",
            "<p>Một dao liên lạc chỉ mang được phần tải mà nguồn bên kia và đường dây dài chịu được. Mỗi lần nhận "
            "thêm tải đều được kiểm tra bằng tính trào lưu công suất và bị loại nếu có nút nào ra ngoài "
@@ -241,7 +241,7 @@ FAQ = [
            "assumes {t_auto} min to isolate and restore by tie, the manual case {t_man} min, and repair {t_rep} min. "
            "Zones are weighted by line length (faults per mile assumed equal). The saving ranges from {kwmin_lo} "
            "(fault in {kwmin_lo_zone}) to {kwmin_hi} (fault in {kwmin_hi_zone}).</p><p>The number moves directly "
-           "with those time assumptions, so read it as an illustration, not a forecast.</p>",
+           "with those time assumptions, so read it as an illustration; it is no forecast.</p>",
            "<p>Mức mất điện của khách hàng được tính bằng kW·phút: kW bị mất × số phút mất. Trường hợp tự động giả "
            "định {t_auto} phút để cô lập và cấp lại qua tie, thủ công {t_man} phút, sửa chữa {t_rep} phút. Các zone "
            "được tính trọng số theo chiều dài đường dây (giả định số sự cố trên mỗi dặm như nhau). Mức tiết kiệm dao "
@@ -275,7 +275,7 @@ FAQ = [
            "assumes that one regional shape stands in for every customer (a single feeder swings more than a whole "
            "utility region), that the IEEE nominal loads are the yearly peak, that the capacitors stay fixed as in "
            "the test case, and that the adjacent feeder behind the tie still has no load of its own. It is a "
-           "simulation driven by a real load curve, not a measurement on a real feeder.</p>",
+           "simulation driven by a real load curve; there is no measurement on a real feeder.</p>",
            "<p>Từ tải theo giờ của PJM cho vùng AEP (bộ dữ liệu Kaggle <i>Hourly Energy Consumption</i>, phạm vi công "
            "cộng). Mỗi giờ của năm {h_year} được chia cho đỉnh của năm đó, cho ra mức tải từ {h_mult_min} tới 1.00 "
            "(trung bình {h_mult_mean}); mọi phụ tải trên tuyến được nhân với mức này.</p><p>Giả định: một hình dạng "
@@ -325,7 +325,7 @@ GLOSSARY = {
               "three-phase.",
               "SLG / LL / LLG / 3PH", "Loại sự cố: một pha chạm đất, hai pha chạm nhau, hai pha chạm đất, ba pha."),
     "hif": ("High-impedance fault (HIF)", "A ground fault through a high-resistance contact (tree, dry soil, asphalt) "
-            "that typically arcs intermittently and draws only a few amps, making it hard to detect at 60 Hz.",
+            "that typically arcs intermittently and draws only a few amps. At 60 Hz it is hard to detect.",
             "Sự cố trở kháng cao (HIF)", "Sự cố chạm đất qua tiếp xúc điện trở lớn (cây, đất khô, nhựa đường), thường "
             "phát hồ quang chập chờn và chỉ kéo vài ampe nên rất khó phát hiện ở 60 Hz."),
     "arcing": ("Intermittent arcing model (R_eff)", "For simulated SLG ≥ 100 Ω, maps nominal resistance to an "
@@ -385,7 +385,7 @@ GLOSSARY = {
                  "an arc has many.",
                  "Sóng hài", "Phần của dòng điện ở bội số của 60 Hz (180 Hz là hài bậc 3). Sóng sin sạch không có; "
                  "hồ quang có nhiều."),
-    "loadshape": ("Load shape", "Load hour by hour divided by its yearly peak: it says when load is high or low, not "
+    "loadshape": ("Load shape", "Load hour by hour divided by its yearly peak: it says when load is high or low, and leaves out "
                   "how many MW. Here from PJM, AEP region.",
                   "Hình dạng tải", "Tải từng giờ chia cho đỉnh của năm: cho biết lúc nào tải cao hay thấp, không cho "
                   "biết bao nhiêu MW. Ở đây lấy từ PJM, vùng AEP."),
@@ -472,7 +472,7 @@ EXPLAIN = {
                  "pre/post, và sai số CT/PT + sàn nhiễu."),
         "read": ("{faults} simulated faults in total. Most are line-to-ground (SLG), the most common fault on real feeders.",
                  "Tổng cộng {faults} sự cố mô phỏng. Phần lớn là chạm đất một pha (SLG), loại sự cố hay gặp nhất ngoài thực tế."),
-        "why": ("A large, varied, realistic simulation dataset allows honest unseen-bus testing across easy and hard regimes.",
+        "why": ("A large, varied, realistic simulation dataset allows unseen-bus testing across easy and hard regimes.",
                 "Dữ liệu mô phỏng lớn, đa dạng và sát thực tế giúp kiểm tra trung thực trên bus chưa thấy ở cả ca dễ lẫn ca khó."),
     },
     "health": {
@@ -829,7 +829,7 @@ EXPLAIN = {
                  "{tr_b123_top3} top-3 trên 123-bus (ngẫu nhiên top-3 là {tr_b123_rand3}) và {tr_b34_top1} / "
                  "{tr_b34_top3} trên 34-bus (ngẫu nhiên {tr_b34_rand3}). Các bus bị nhầm có cùng khoảng cách điện "
                  "(ΔX₁ ≈ 0 Ω).{b37_explain_vi}"),
-        "why": ("Naming the top-3 candidate buses cuts crew search inside a multi-lateral zone while honestly showing "
+        "why": ("Naming the top-3 candidate buses cuts crew search inside a multi-lateral zone while showing "
                 "the physical observability limit of boundary-only sensors.",
                 "Chỉ ra top-3 bus khả nghi giúp thu hẹp phạm vi tìm kiếm trong zone nhiều nhánh, đồng thời chỉ rõ "
                 "giới hạn quan sát vật lý khi chỉ đặt cảm biến ở đầu zone."),
@@ -919,7 +919,7 @@ EXPLAIN = {
                  "bê tông, cỏ khô, nhựa đường khô)."),
         "read": ("{hif_real_arc_read_en}", "{hif_real_arc_read_vi}"),
         "why": ("Intermittent extinction cycles (15%–65% off) directly stress the Tier-1 PERSIST = 3 consecutive-window "
-                "counter; reporting every surface honestly shows whether hard dry surfaces still recover.",
+                "counter; reporting every surface shows whether hard dry surfaces still recover.",
                 "Chu kỳ tắt/mồi chập chờn (tắt 15%–65% số chu kỳ) thử thách trực tiếp bộ đếm duy trì PERSIST = 3 liên "
                 "tiếp của Tầng 1; báo cáo đủ 5 bề mặt cho thấy trung thực các bề mặt khô khó vẫn hồi phục tới đâu."),
     },
@@ -937,15 +937,15 @@ EXPLAIN = {
                 "chứng rằng ghép Edge không làm hệ thống yếu đi khi mất 1 cảm biến."),
     },
     "evidence": {
-        "title": ("Verification, provenance & scientific honesty", "Chứng thực, kiểm chứng & độ tin cậy khoa học"),
+        "title": ("Verification, provenance & scientific checks", "Chứng thực, kiểm chứng & độ tin cậy khoa học"),
         "what": ("A reviewer-ready audit panel read directly from all {prov_manifests} SHA-256 manifests in "
-                 "results/provenance/ ({prov_files} result files), pairing cryptographic hashes with honest failures, "
+                 "results/provenance/ ({prov_files} result files), pairing cryptographic hashes with the failures, "
                  "simulation limits, and static-page security commitments.",
                  "Khối kiểm toán dành cho giảng viên và phản biện, đọc trực tiếp từ toàn bộ {prov_manifests} manifest "
                  "SHA-256 trong results/provenance/ ({prov_files} file kết quả), đặt mã băm mật mã ngay cạnh các ca "
                  "thất bại trung thực, giới hạn mô phỏng và cam kết bảo mật trang tĩnh."),
         "read": ("Green ✓ means 100% hash match ({prov_changed} changed, {prov_missing} missing, {prov_unrec} unrecorded). "
-                 "Red ✕ and amber ! chips highlight honest failures and physical limits right beside passing evidence.",
+                 "Red ✕ and amber ! chips highlight failures and physical limits right beside passing evidence.",
                  "Nhãn ✓ xanh nghĩa là khớp băm 100% ({prov_changed} sửa đổi, {prov_missing} thiếu, {prov_unrec} chưa ghi). "
                  "Nhãn ✕ đỏ và ! vàng nêu rõ các ca thất bại trung thực và giới hạn vật lý ngay cạnh bằng chứng đạt."),
         "why": ("Any lecturer or reviewer can verify every figure locally in two commands without trusting screenshots.",

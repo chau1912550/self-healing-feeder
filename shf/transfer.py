@@ -37,7 +37,7 @@ FEEDERS = {
     "ieee37": {"master": config.ROOT / "data" / "feeder" / "ieee37" / "ieee37.dss", "root": "sourcebus",
                "voltage_bases": [230, 4.8, 0.48]},
 }
-OUT_DIR = config.ROOT / "data" / "generated"
+OUT_DIR = config.GENERATED
 SUMMARY_DIR = config.RESULTS / "transfer"
 FEATURES = ["dIa", "dIb", "dIc", "Ia", "Ib", "Ic", "dI0", "dI2",
             "Va", "Vb", "Vc", "dVa", "dVb", "dVc", "has_a", "has_b", "has_c",

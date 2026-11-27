@@ -1026,10 +1026,8 @@ def _build_before_after_summary(
             "missing_sensor_slg_200_400_mean": obj.get("missing_sensor_slg_200_400_mean"),
             "intermittent": obj.get("by_arc_regime", {}).get("intermittent"),
             "continuous": obj.get("by_arc_regime", {}).get("continuous"),
-            "min_surface": (
-                min(v for v in obj["by_arc_surface"].values() if v is not None)
-                if obj.get("by_arc_surface") else None
-            ),
+            # real VeHIF arcs carry one surface label ("vehif_real"), so the 5 Emanuel surfaces can all be empty
+            "min_surface": min((v for v in (obj.get("by_arc_surface") or {}).values() if v is not None), default=None),
         }
 
     def _a_row(obj: dict[str, Any]) -> dict[str, Any]:
@@ -1254,10 +1252,23 @@ def main() -> None:
                     help="Fast smoke test ONLY (never use for final results)")
     ap.add_argument("--out-dir", type=str, default=None,
                     help="Override output JSON directory (for isolated smoke tests; skips provenance if overridden)")
+    ap.add_argument("--arc-bank", type=str, default=None,
+                    help="Appendix V: take arc waveform shapes from this real VeHIF bank "
+                         "(scripts/build_vehif_arc_bank.py); writes results/hif_fusion_vehif/ with its own run record")
     args = ap.parse_args()
 
+    global PRODUCER
+    default_out = OUT_DIR
+    if args.arc_bank:
+        if not Path(args.arc_bank).exists():
+            raise SystemExit(f"arc bank not found: {args.arc_bank}")
+        os.environ["SHF_ARC_BANK"] = str(Path(args.arc_bank).resolve())
+        default_out = config.RESULTS / "hif_fusion_vehif"
+        PRODUCER = "hif_fusion_vehif"
+        print(f"Appendix V: real VeHIF arc shapes from {args.arc_bank} ({len(hf.arc_bank())} recordings)")
+
     t0 = time.time()
-    out_dir = Path(args.out_dir) if args.out_dir else OUT_DIR
+    out_dir = Path(args.out_dir) if args.out_dir else default_out
     out_dir.mkdir(parents=True, exist_ok=True)
     record_prov = (args.out_dir is None)
 
@@ -1490,6 +1501,11 @@ def main() -> None:
         ds_summary, p123_obj, p34_obj, a123_obj, a34_obj, conf_obj, criteria, env_meta, quick=args.quick
     )
 
+    arc_source = {"arc_source": "vehif_real" if args.arc_bank else "emanuel",
+                  "arc_bank_recordings": len(hf.arc_bank()) if args.arc_bank else None}
+    for obj in (p123_obj, p34_obj, a123_obj, a34_obj, conf_obj, summary_obj):
+        if isinstance(obj, dict):
+            obj.update(arc_source)
     for path, obj in (
         (p_p123, p123_obj),
         (p_p34, p34_obj),
