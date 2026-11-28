@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Self-Healing Feeder: Feeder lab</title>
+<meta name="description" content="Feeder lab: a 3D replay of simulated faults on the IEEE 123-bus feeder. Watch the fault current, the switch readings, the fixed-threshold rule, the model's answer and the restoration orders play out over an illustrative town, with every value's source and formula. English and Vietnamese.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="lab.css?v=20261128a">
+<script>
+  (function () {
+    var r = document.documentElement, q = new URLSearchParams(location.search);
+    var g = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    var t = q.get("theme") || g("shf-theme");
+    if (t === "light" || t === "dark") r.dataset.theme = t;
+    var l = q.get("lang") || g("shf-lang") || "en";
+    r.lang = l === "vi" ? "vi" : "en";
+    var s = q.get("scene") || g("shf-lab-scene");
+    if (s !== "night" && s !== "day" && s !== "blueprint") {
+      var light = t === "light" || (t !== "dark" && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
+      s = light ? "day" : "night";
+    }
+    r.dataset.scene = s;
+  })();
+</script>
+<script src="../study/data.js?v=20261127f" defer></script>
+<script src="scene3d.js?v=20261128a" defer></script>
+<script src="lab.js?v=20261128a" defer></script>
+</head>
+<body>
+<a class="skip" href="#lab"><span data-l="en">Skip to content</span><span data-l="vi">Bỏ qua thanh trên</span></a>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="../index.html">Self-Healing Feeder</a>
+    <nav class="bar-nav" aria-label="Project pages">
+      <a href="../index.html"><span data-l="en">Report</span><span data-l="vi">Báo cáo</span></a>
+      <a href="../model/"><span data-l="en">Model</span><span data-l="vi">Mô hình</span></a>
+      <a href="./" aria-current="page"><span data-l="en">Lab</span><span data-l="vi">Thực hành</span></a>
+      <a href="../study/"><span data-l="en">Paper</span><span data-l="vi">Bài báo</span></a>
+      <a href="../summary/"><span data-l="en">Summary</span><span data-l="vi">Tóm tắt</span></a>
+      <a href="../hif-sensor/"><span data-l="en">HIF sensor</span><span data-l="vi">Cảm biến HIF</span></a>
+      <a href="../monitor/"><span data-l="en">Monitor</span><span data-l="vi">Giám sát</span></a>
+    </nav>
+    <div class="bar-ctrl">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-set-lang="en">EN</button>
+        <button type="button" data-set-lang="vi">VI</button>
+      </div>
+      <button type="button" class="tbtn" id="theme-btn" title="Theme">Auto</button>
+    </div>
+  </div>
+</header>
+
+<main id="lab" class="stage">
+  <div class="world" id="world"><p class="loading" id="loading"><span data-l="en">Loading the 3D feeder</span><span data-l="vi">Đang tải lưới 3D</span></p></div>
+  <div class="pins" id="pins" aria-hidden="true"></div>
+
+  <nav class="rail" aria-label="Panels" id="rail">
+    <button type="button" data-tab="switch" title="Switch"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/><path d="M10 7h4v7"/></svg><span class="sr"><span data-l="en">Switch</span><span data-l="vi">Dao</span></span></button>
+    <button type="button" data-tab="voltage" title="Voltage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3-8 6-8 9-3s6 3 9-6"/></svg><span class="sr"><span data-l="en">Voltage</span><span data-l="vi">Điện áp</span></span></button>
+    <button type="button" data-tab="formulas" title="Formulas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5H7l6 7-6 7h10"/></svg><span class="sr"><span data-l="en">Formulas</span><span data-l="vi">Công thức</span></span></button>
+    <button type="button" data-tab="ask" title="Ask the study"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="sr"><span data-l="en">Ask the study</span><span data-l="vi">Hỏi nghiên cứu</span></span></button>
+  </nav>
+
+  <div class="title">
+    <p class="crumb"><span data-l="en">IEEE 123-bus test feeder · OpenDSS simulation</span><span data-l="vi">Lưới thử nghiệm IEEE 123 nút · mô phỏng OpenDSS</span></p>
+    <h1><span data-l="en">Feeder lab</span><span data-l="vi">Phòng thực hành lưới</span></h1>
+    <p class="st" id="st"></p>
+    <div class="picker">
+      <label class="sr" for="inc-sel"><span data-l="en">Fault</span><span data-l="vi">Sự cố</span></label>
+      <select id="inc-sel"></select>
+      <button type="button" class="pbtn" id="pick-rand"><span data-l="en">Random</span><span data-l="vi">Ngẫu nhiên</span></button>
+      <button type="button" class="pbtn" id="pick-miss"><span data-l="en">Model wrong</span><span data-l="vi">Mô hình sai</span></button>
+      <button type="button" class="pbtn" id="pick-hif"><span data-l="en">Weak fault</span><span data-l="vi">Sự cố yếu</span></button>
+    </div>
+  </div>
+
+  <div class="layers glass" role="tablist" aria-label="Map layer" id="layers"></div>
+
+  <div class="tools">
+    <div class="tcol">
+      <button type="button" class="ibtn" id="z-in" aria-label="Zoom in">+</button>
+      <button type="button" class="ibtn" id="z-out" aria-label="Zoom out">−</button>
+      <button type="button" class="ibtn" id="z-home" aria-label="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg></button>
+      <button type="button" class="ibtn" id="z-top" aria-label="View from above"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/></svg></button>
+    </div>
+    <div class="scene-seg glass" role="group" aria-label="Scene style" id="scene-seg">
+      <button type="button" data-scene="night"><span data-l="en">Night</span><span data-l="vi">Đêm</span></button>
+      <button type="button" data-scene="day"><span data-l="en">Day</span><span data-l="vi">Ngày</span></button>
+      <button type="button" data-scene="blueprint"><span data-l="en">Blueprint</span><span data-l="vi">Bản vẽ</span></button>
+    </div>
+  </div>
+
+  <aside class="glass left" aria-labelledby="h-sw">
+    <div class="ph"><h2 id="h-sw"><span data-l="en">Switches</span><span data-l="vi">Các dao</span></h2><span id="sw-n"></span></div>
+    <dl class="fsum" id="fsum"></dl>
+    <p class="sub pad" id="sw-sub"></p>
+    <ul class="tree" id="tree"></ul>
+  </aside>
+
+  <div class="glass card" id="card" hidden></div>
+
+  <section class="glass right1" id="decide" aria-label="Which zone holds the fault"></section>
+
+  <section class="glass right2" aria-label="Details">
+    <div class="tabs" role="tablist" id="tabs">
+      <button type="button" role="tab" data-tab="switch"><span data-l="en">Switch</span><span data-l="vi">Dao</span></button>
+      <button type="button" role="tab" data-tab="voltage"><span data-l="en">Voltage</span><span data-l="vi">Điện áp</span></button>
+      <button type="button" role="tab" data-tab="formulas"><span data-l="en">Formulas</span><span data-l="vi">Công thức</span></button>
+      <button type="button" role="tab" data-tab="ask"><span data-l="en">Ask</span><span data-l="vi">Hỏi</span></button>
+    </div>
+    <div class="tabbody" id="tabbody"></div>
+  </section>
+
+  <div class="glass time" aria-label="Timeline">
+    <div class="tl-l">
+      <button type="button" class="playb" id="play" aria-pressed="false" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-ic" d="M3 2v12l11-6z"/></svg></button>
+      <div><h3 id="step-t"></h3><p id="step-n"></p></div>
+    </div>
+    <div class="tl-r">
+      <div class="stages" id="stages" role="tablist" aria-label="Step"></div>
+      <p class="hcap" id="hcap"></p>
+      <div class="hist"><svg id="hist" viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <div class="axis" id="axis"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <p><span data-l="en">A simulation study by an electrical engineering student (Chau Nguyen). Numbers: <code>docs/monitor/data.json</code> (scripts/export_control_room.py) and <code>docs/study/data.js</code> (scripts/build_study_site.py), both built from <code>results/</code>. Building, pole and tree models: Autodesk Fusion (<code>mech/fusion/lab_assets.py</code>); substation model: SolidWorks. The IEEE 123-bus feeder has no real location, so the town, streets, hills, trees and birds are illustration; one building stands for each load point, its kind and size from that load's kW. Formulas typeset with KaTeX.</span><span data-l="vi">Nghiên cứu mô phỏng của một sinh viên kỹ thuật điện (Chau Nguyen). Số liệu: <code>docs/monitor/data.json</code> (scripts/export_control_room.py) và <code>docs/study/data.js</code> (scripts/build_study_site.py), cả hai dựng từ <code>results/</code>. Mô hình nhà, cột, cây: Autodesk Fusion (<code>mech/fusion/lab_assets.py</code>); trạm biến áp: SolidWorks. Lưới IEEE 123 nút không có vị trí thật, nên thị trấn, đường phố, đồi, cây và chim là minh họa; mỗi tòa nhà là một điểm tải, loại và cỡ nhà theo kW của tải đó. Công thức hiển thị bằng KaTeX.</span></p>
+</footer>
+</body>
+</html>

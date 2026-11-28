@@ -729,7 +729,7 @@ footer { margin-top: 52px; border-top: 1px solid var(--rule2); padding-block: 22
     var g = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     var t = q.get("theme") || g("shf-theme");
     if (t === "light" || t === "dark") r.dataset.theme = t;
-    var l = q.get("lang") || g("shf-lang") || ((navigator.language || "").toLowerCase().indexOf("vi") === 0 ? "vi" : "en");
+    var l = q.get("lang") || g("shf-lang") || "en";
     r.lang = l === "vi" ? "vi" : "en";
   })();
 </script>
@@ -742,6 +742,7 @@ footer { margin-top: 52px; border-top: 1px solid var(--rule2); padding-block: 22
     <nav class="bar-nav" aria-label="Project pages">
       <a href="@@UP@@index.html"><span data-l="en">Report</span><span data-l="vi">Báo cáo</span></a>
       <a href="@@UP@@model/"><span data-l="en">Model</span><span data-l="vi">Mô hình</span></a>
+      <a href="@@UP@@lab/"><span data-l="en">Lab</span><span data-l="vi">Thực hành</span></a>
       <a href="@@UP@@study/"><span data-l="en">Paper</span><span data-l="vi">Bài báo</span></a>
       <a href="@@UP@@summary/"><span data-l="en">Summary</span><span data-l="vi">Tóm tắt</span></a>
       <a href="./" aria-current="page"><span data-l="en">HIF sensor</span><span data-l="vi">Cảm biến HIF</span></a>

@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feeder Monitor · bản thiết kế duyệt (v2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Monitor design preview v2: one set of operator components, three different layouts (not three colours).
+   Every number is read from data.json (export_control_room.py) or ../study/data.js (build_study_site.py). */
+:root{
+  --f:"Source Sans 3",system-ui,sans-serif; --m:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --bg:#0f1012; --panel:#16181b; --panel2:#1d2024; --head:#1a1c20; --ink:#e7e8ea; --ink2:#b9bdc3; --muted:#8a9099; --rule:#2a2e34;
+  --accent:#6ea8fe; --closed:#e5484d; --open:#3fb950; --alarm:#f0a020; --info:#6ea8fe; --dead:#3a3f46; --live:#9aa4ae; --map:#121417;
+  --p1:#e5484d; --p2:#f0a020; --p3:#6ea8fe;
+}
+body[data-tone="light"]{ --bg:#eceae4; --panel:#ffffff; --panel2:#f4f2ec; --head:#f7f6f2; --ink:#1c1c1a; --ink2:#45443f; --muted:#5f5d57; --rule:#d9d5ca;
+  --accent:#1f4e9c; --closed:#c0392b; --open:#2c7a4b; --alarm:#b86e00; --info:#1f4e9c; --dead:#c9c5ba; --live:#5f5d57; --map:#fbfaf7; --p1:#c0392b; --p2:#b86e00; --p3:#1f4e9c; }
+/* ISA-101 high-performance HMI: grey, colour only for abnormal state */
+body[data-layout^="C"]{ --bg:#c9cccf; --panel:#dcdfe2; --panel2:#d2d5d8; --head:#cfd2d5; --ink:#1d2125; --ink2:#3a4047; --muted:#5b636b; --rule:#aab0b6;
+  --accent:#1f4e9c; --closed:#4d5560; --open:#f4f5f6; --alarm:#d98a00; --info:#1f4e9c; --dead:#9aa1a8; --live:#3a4047; --map:#d6d9dc; --p1:#c62828; --p2:#d98a00; --p3:#1f4e9c; }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:13.5px/1.42 var(--f)}
+button{font:inherit;color:inherit;cursor:pointer}
+.num,.mono{font-family:var(--m);font-variant-numeric:tabular-nums}
+.review{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 12px;background:#2b2f36;color:#e7e8ea;font-size:13px}
+.review b{margin-right:6px}
+.review .vbtn{border:1px solid #4a515a;background:#1d2024;border-radius:5px;padding:3px 10px;font-weight:600;color:#e7e8ea}
+.review .vbtn[aria-pressed="true"]{background:#e7e8ea;color:#111;border-color:#e7e8ea}
+.review select{font:inherit;background:#1d2024;color:#e7e8ea;border:1px solid #4a515a;border-radius:5px;padding:3px 6px;max-width:330px}
+.review .sp{flex:1}
+
+/* app frame */
+#app{display:grid;grid-template-rows:auto auto auto 1fr auto;height:calc(100vh - 38px)}
+.hdr{display:flex;align-items:stretch;background:var(--head);border-bottom:1px solid var(--rule);overflow-x:auto}
+.hdr > div{display:flex;flex-direction:column;justify-content:center;padding:4px 12px;border-right:1px solid var(--rule);white-space:nowrap}
+.hdr .k{font-size:11px;color:var(--muted)} .hdr .v{font:600 14.5px var(--m)}
+.hdr .ttl{font:700 15px var(--f)}
+.hdr .mode{color:var(--alarm);font-weight:700;font-size:12px}
+.hdr .sev{display:flex;gap:6px}
+.sevb{font:600 12px var(--m);padding:1px 7px;border-radius:3px;border:1px solid var(--rule)}
+.sevb.p1{color:var(--p1)} .sevb.p2{color:var(--p2)} .sevb.p3{color:var(--p3)}
+.sevb.blink{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{background:color-mix(in srgb,var(--p1) 25%,transparent)}}
+.hdr .role{flex-direction:row;align-items:center;gap:4px;margin-left:auto}
+.hdr .role button{border:1px solid var(--rule);background:transparent;border-radius:4px;padding:2px 8px;font-size:12.5px;color:var(--ink2)}
+.hdr .role button.on{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.banner{display:flex;align-items:center;gap:10px;padding:5px 12px;border-bottom:1px solid var(--rule);font-size:13px;min-height:32px}
+.banner.p1{background:color-mix(in srgb,var(--p1) 16%,var(--panel))} .banner.p2{background:color-mix(in srgb,var(--p2) 14%,var(--panel))} .banner.ok{background:var(--panel)}
+.banner .bt{font:600 12px var(--m);color:var(--muted)} .banner .bm{flex:1}
+.banner button,.abtn{border:1px solid var(--rule);background:var(--panel2);border-radius:4px;padding:2px 9px;font-size:12.5px}
+.nav{display:flex;gap:2px;padding:0 8px;background:var(--panel);border-bottom:1px solid var(--rule);overflow-x:auto}
+.nav button{border:0;background:transparent;padding:7px 12px;font-weight:600;font-size:13px;color:var(--ink2);border-bottom:2px solid transparent}
+.nav button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.nav .crumb{padding:7px 4px;color:var(--muted)}
+.grid{display:grid;gap:6px;padding:6px;min-height:0}
+.region{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
+.region.tabs > .tbar{display:flex;gap:2px;background:var(--panel);border:1px solid var(--rule);border-bottom:0;border-radius:6px 6px 0 0;overflow-x:auto}
+.region.tabs > .tbar button{border:0;background:transparent;padding:6px 11px;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent}
+.region.tabs > .tbar button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.region.tabs > .pn{border-radius:0 0 6px 6px}
+.pn{background:var(--panel);border:1px solid var(--rule);border-radius:6px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;flex:1}
+.pn[hidden]{display:none}
+.ph{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--rule);background:var(--panel2)}
+.ph h2{margin:0;font:700 13px var(--f)} .ph .sp{flex:1}
+.ph small{color:var(--muted);font-size:11.5px}
+.pb{padding:8px 10px;overflow:auto;flex:1;min-height:0}
+.src{font-size:10.5px;color:var(--muted);border:1px solid var(--rule);border-radius:3px;padding:0 4px;white-space:nowrap}
+.src.mod{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--rule))}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:4px 6px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+th{font-size:11.5px;color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--panel)}
+td.r,th.r{text-align:right;font-family:var(--m)}
+tr.sel td{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--panel2)}
+.pr{display:inline-block;width:20px;text-align:center;font:700 11px var(--m);border-radius:3px;color:var(--panel)}
+.pr.p1{background:var(--p1)} .pr.p2{background:var(--p2)} .pr.p3{background:var(--p3)}
+tr.unack td{font-weight:600} tr.future td{opacity:.3}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.chips button{border:1px solid var(--rule);background:transparent;border-radius:4px;padding:1px 8px;font-size:12px;color:var(--ink2)}
+.chips button.on{border-color:var(--accent);color:var(--accent)}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.st i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.meter{display:grid;grid-template-columns:34px 1fr 70px;gap:8px;align-items:center;font-size:12.5px;margin:2px 0}
+.meter .tr{position:relative;height:11px;background:var(--panel2);border-radius:2px}
+.meter .tr i{position:absolute;inset:0 auto 0 0;background:var(--live);border-radius:2px}
+.meter .tr i.over{background:var(--closed)}
+.meter .tr b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--alarm)}
+.meter .val{text-align:right;font:12.5px var(--m)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12.5px}
+.kv span:nth-child(odd){color:var(--muted)} .kv span:nth-child(even){font-family:var(--m);text-align:right}
+.sec{font-weight:700;font-size:12.5px;margin:8px 0 3px;color:var(--ink2)}
+.bars .row{display:grid;grid-template-columns:48px 1fr 54px;gap:8px;align-items:center;font-size:12.5px;margin:2px 0}
+.bars .tr{height:9px;background:var(--panel2);border-radius:2px;overflow:hidden}
+.bars .tr i{display:block;height:100%;background:var(--accent)}
+.gauge{display:flex;align-items:center;gap:12px}
+.gauge svg{width:110px;height:64px;flex:none}
+.ctl{display:flex;gap:5px;margin-top:6px}
+.ctl button{flex:1;border:1px solid var(--rule);background:var(--panel2);border-radius:4px;padding:4px;font-size:12px;color:var(--muted)}
+.ctl button.arm{border-color:var(--alarm);color:var(--alarm)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.steps li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;font-size:12.5px;padding:5px 7px;border-radius:4px;background:var(--panel2)}
+.steps li.done{opacity:.55} .steps li .k{font:600 12px var(--m);color:var(--muted)}
+.steps li.done .k{color:var(--open)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kpi > div{border-left:3px solid var(--rule);padding:2px 8px}
+.kpi .v{font:600 20px var(--m)} .kpi .k{font-size:11.5px;color:var(--muted)}
+.kpi .bb{height:5px;background:var(--panel2);border-radius:2px;margin-top:3px;overflow:hidden} .kpi .bb i{display:block;height:100%;background:var(--accent)}
+svg.chart{width:100%;height:100%;display:block;min-height:120px}
+svg.chart text{font:11px var(--m);fill:var(--muted)}
+#map{width:100%;height:100%;display:block}
+.dl{font:600 98px var(--f);fill:var(--ink);paint-order:stroke;stroke:var(--map);stroke-width:24px}
+.zl{font:600 90px var(--f);paint-order:stroke;stroke:var(--map);stroke-width:22px}
+.dev{cursor:pointer}
+.dev.sel rect{stroke:var(--accent)!important;stroke-width:24!important}
+.mapwrap{position:relative;flex:1;min-height:0;background:var(--map)}
+.mapleg{position:absolute;left:8px;bottom:6px;display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:3px 8px;border-radius:4px}
+.mapleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.mapbtn{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+.mapbtn button{border:1px solid var(--rule);background:var(--panel);border-radius:4px;padding:2px 8px;font-size:12px;color:var(--ink2)}
+.mapbtn button.on{border-color:var(--accent);color:var(--accent)}
+.play{display:grid;grid-template-columns:auto auto auto 1fr auto;gap:10px;align-items:center;padding:6px 12px;border-top:1px solid var(--rule);background:var(--head)}
+.play button{border:1px solid var(--rule);background:var(--panel2);border-radius:4px;padding:3px 10px;font-size:12.5px}
+.play button.p{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.play .clock{font:600 16px var(--m);min-width:120px}
+.play input{width:100%;accent-color:var(--accent)}
+.play select{font:inherit;background:var(--panel2);color:var(--ink);border:1px solid var(--rule);border-radius:4px}
+.toast{position:fixed;right:14px;bottom:56px;display:grid;gap:6px;z-index:9}
+.toast div{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--p2);border-radius:5px;padding:7px 10px;font-size:12.5px;max-width:360px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast div.p1{border-left-color:var(--p1)}
+.note{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+.queue .qi{display:grid;grid-template-columns:1fr auto;gap:1px 6px;padding:5px 7px;border-radius:4px;border:1px solid transparent;cursor:pointer;font-size:12.5px}
+.queue .qi:hover{background:var(--panel2)} .queue .qi.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.queue .qi small{grid-column:1/-1;color:var(--muted);font-size:11.5px}
+.flag{font:600 10.5px var(--m);padding:0 5px;border-radius:3px}
+.flag.bad{background:color-mix(in srgb,var(--p1) 20%,transparent);color:var(--p1)} .flag.warn{background:color-mix(in srgb,var(--p2) 20%,transparent);color:var(--p2)}
+/* 3D view (digital-twin style, docs/monitor/feeder3d.js) */
+.tw{position:relative;flex:1;min-height:0;background:#07080a;overflow:hidden}
+.tw canvas{display:block;outline:none}
+.tw .msg{position:absolute;inset:0;display:grid;place-items:center;color:#b9bdc3;font-size:13px;pointer-events:none}
+.tw .chips3{position:absolute;inset:0;pointer-events:none}
+.chip3{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;font:600 11.5px var(--m);color:#eceef0;
+  background:rgba(14,16,20,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:2px 7px;display:flex;gap:5px;align-items:center}
+.chip3 i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.chip3 small{font:400 11px var(--m);color:#c3c7cc}
+.chip3.sel{border-color:#8fb3ee;box-shadow:0 0 0 1px #8fb3ee}
+.chip3.alert{border-color:#ff6a5a;color:#ffd9d4}
+.chip3[hidden],.play[hidden]{display:none}
+.twbar{position:absolute;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.twbar .seg{display:flex;pointer-events:auto;background:rgba(14,16,20,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.16);border-radius:7px;overflow:hidden}
+.twbar .seg button{border:0;background:transparent;color:#c3c7cc;padding:3px 9px;font-size:12px}
+.twbar .seg button.on{background:rgba(143,179,238,.22);color:#fff}
+.twbar .sp{flex:1}
+.twleg{position:absolute;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:3px 10px;max-width:calc(100% - 16px);font-size:11.5px;color:#d5d8dc;background:rgba(14,16,20,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:4px 9px}
+.twleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.twleg .ill{color:#9aa0a8}
+.bench svg{width:100%;display:block}
+.bench text{font:11px var(--m);fill:var(--muted)} .bench text.lb{font:600 11.5px var(--f);fill:var(--ink2)}
+tr.cur td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.nav select{font:inherit;font-weight:600;font-size:13px;margin:4px 4px 4px 0;background:var(--panel2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:2px 6px}
+</style>
+</head>
+<body data-layout="A" data-tone="dark">
+
+<div class="review">
+  <b>Bản thiết kế duyệt v2</b>
+  <span>Bố cục:</span>
+  <button class="vbtn" data-lay="A">A · Bàn điều độ (ADMS)</button>
+  <button class="vbtn" data-lay="B">B · Tường màn hình</button>
+  <button class="vbtn" data-lay="C0">C · HMI ISA-101 (12 lưới, đi sâu từng tầng, 3D)</button>
+  <button class="vbtn" id="tone">Sáng / Tối</button>
+  <span class="sp"></span>
+  <span>Sự cố:</span><select id="inc"></select>
+</div>
+
+<div id="app">
+  <header class="hdr" id="hdr"></header>
+  <div class="banner" id="banner"></div>
+  <nav class="nav" id="nav"></nav>
+  <main class="grid" id="grid"></main>
+  <footer class="play">
+    <button class="p" id="playb">▶ Phát</button>
+    <button id="nextb">Sự kiện tiếp ⏭</button>
+    <span class="clock" id="clock">T+0</span>
+    <input type="range" id="t" min="0" max="1000" step="1" value="0" aria-label="time">
+    <select id="speed" aria-label="speed"><option value="1">chậm</option><option value="3" selected>vừa</option><option value="10">nhanh</option></select>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- the panels; each layout moves them into its own regions -->
+<template id="panels">
+  <section class="pn" data-p="map"><div class="ph"><h2>Sơ đồ lưới</h2><small id="map-sub"></small><span class="sp"></span><span class="src">Mô phỏng</span></div>
+    <div class="mapwrap"><svg id="map" role="img" aria-label="Feeder map"></svg>
+      <div class="mapbtn"><button data-ml="state" class="on">Trạng thái</button><button data-ml="zone">Vùng</button><button data-ml="dI">Dòng ΔI</button></div>
+      <div class="mapleg"><span><i style="background:var(--closed)"></i>dao đóng</span><span><i style="background:var(--open);outline:1px solid var(--rule)"></i>dao mở</span><span><i style="background:var(--live)"></i>có điện</span><span><i style="background:var(--dead)"></i>mất điện</span><span><i style="background:var(--alarm)"></i>vùng sự cố</span></div></div></section>
+  <section class="pn" data-p="alarms"><div class="ph"><h2>Cảnh báo</h2><small id="al-sub"></small><span class="sp"></span><button class="abtn" id="ackall">Xác nhận tất cả</button></div><div class="pb" id="b-alarms"></div></section>
+  <section class="pn" data-p="events"><div class="ph"><h2>Nhật ký sự kiện (SOE)</h2><span class="sp"></span><span class="src">theo thời gian</span></div><div class="pb" id="b-events"></div></section>
+  <section class="pn" data-p="face"><div class="ph"><h2 id="face-h">Thiết bị</h2><span class="sp"></span><span class="src">Mô phỏng</span></div><div class="pb" id="b-face"></div></section>
+  <section class="pn" data-p="flisr"><div class="ph"><h2>FLISR · định vị và khôi phục</h2><span class="sp"></span><span class="src mod">Mô hình</span></div><div class="pb" id="b-flisr"></div></section>
+  <section class="pn" data-p="switch"><div class="ph"><h2>Lệnh thao tác</h2><small>chọn → thực hiện</small><span class="sp"></span><span class="src">Phương án</span></div><div class="pb" id="b-switch"></div></section>
+  <section class="pn" data-p="trend"><div class="ph"><h2>Tải mất điện theo thời gian</h2><span class="sp"></span><span class="src">Mô phỏng · giả định thời gian</span></div><div class="pb" id="b-trend" style="padding:4px"></div></section>
+  <section class="pn" data-p="volt"><div class="ph"><h2>Điện áp dọc đường cấp</h2><small>trước và trong sự cố</small><span class="sp"></span><span class="src">Mô phỏng</span></div><div class="pb" id="b-volt" style="padding:4px"></div></section>
+  <section class="pn" data-p="zones"><div class="ph"><h2>Trạng thái 10 vùng</h2><span class="sp"></span><span class="src">Mô phỏng</span></div><div class="pb" id="b-zones"></div></section>
+  <section class="pn" data-p="devices"><div class="ph"><h2>Bảng điểm đo 10 dao</h2><span class="sp"></span><span class="src">Mô phỏng</span></div><div class="pb" id="b-devices"></div></section>
+  <section class="pn" data-p="crew"><div class="ph"><h2>Đội hiện trường</h2><span class="sp"></span><span class="src">Giả định thời gian</span></div><div class="pb" id="b-crew"></div></section>
+  <section class="pn" data-p="kpi"><div class="ph"><h2>Chỉ số vận hành</h2><span class="sp"></span><span class="src">Suy ra</span></div><div class="pb" id="b-kpi"></div></section>
+  <section class="pn" data-p="queue"><div class="ph"><h2>Hàng đợi sự cố</h2><small id="q-sub"></small></div><div class="pb queue" id="b-queue"></div></section>
+  <section class="pn" data-p="trust"><div class="ph"><h2>Độ tin cậy của mô hình</h2><span class="sp"></span><span class="src mod">Kết quả nghiên cứu</span></div><div class="pb" id="b-trust"></div></section>
+  <!-- every test feeder: 3D view, fleet table, benchmark, feeder facts, zones, one zone -->
+  <section class="pn" data-p="t3d"><div class="ph"><h2>Lưới 3D</h2><small id="tw-sub"></small><span class="sp"></span><span class="src">Lưới mẫu · cảnh là minh họa</span></div>
+    <div class="tw" id="tw-box"><div class="chips3" id="tw-chips"></div><div class="msg" id="tw-msg"></div>
+      <div class="twbar"><div class="seg" id="tw-theme"><button data-th="night" class="on">Đêm</button><button data-th="day">Ngày</button><button data-th="blueprint">Bản vẽ</button></div>
+        <div class="seg" id="tw-layer"><button data-tl="state" class="on">Trạng thái</button><button data-tl="zone">Vùng</button></div><span class="sp"></span>
+        <div class="seg"><button id="tw-home">Toàn cảnh</button><button id="tw-top">Nhìn từ trên</button></div></div>
+      <div class="twleg" id="tw-leg"></div></div></section>
+  <section class="pn" data-p="fleet"><div class="ph"><h2>Tất cả lưới thử</h2><small id="fl-sub"></small><span class="sp"></span><span class="src">Lưới mẫu · Mô hình</span></div><div class="pb" id="b-fleet"></div></section>
+  <section class="pn" data-p="fbench"><div class="ph"><h2>Độ chính xác định vị vùng trên từng lưới</h2><span class="sp"></span><span class="src mod">Mô hình</span></div><div class="pb bench" id="b-fbench"></div></section>
+  <section class="pn" data-p="finfo"><div class="ph"><h2 id="fi-h">Lưới</h2><span class="sp"></span><span class="src">Lưới mẫu</span></div><div class="pb" id="b-finfo"></div></section>
+  <section class="pn" data-p="fbench1"><div class="ph"><h2>Mô hình trên lưới này</h2><span class="sp"></span><span class="src mod">Mô hình</span></div><div class="pb bench" id="b-fbench1"></div></section>
+  <section class="pn" data-p="fzones"><div class="ph"><h2 id="fz-h">Các vùng</h2><span class="sp"></span><span class="src">Lưới mẫu</span></div><div class="pb" id="b-fzones"></div></section>
+  <section class="pn" data-p="fzone"><div class="ph"><h2 id="fz1-h">Vùng</h2><span class="sp"></span><span class="src">Lưới mẫu</span></div><div class="pb" id="b-fzone"></div></section>
+</template>
+
+<script src="../study/data.js" defer></script>
+<script src="feeder3d.js?v=20261128d" defer></script>
+<script>
+window.addEventListener("DOMContentLoaded", async () => {
+  const [D, MAPS, DET] = await Promise.all(["data.json", "../study/feeder_maps.json", "../study/feeder_details.json"].map(u => fetch(u).then(r => r.json())));
+  const S = window.STUDY;
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const fmt = x => Math.round(x).toLocaleString("en-US"), pct = x => (100 * x).toFixed(1) + "%", f3 = x => (+x).toFixed(3);
+  const G = D.geo, YF = 4300, TM = D.timing;
+  const ZC = Object.fromEntries(G.zones.map(z => [z.name, z.color]));
+  const ZI = Object.fromEntries(D.zones.map(z => [z.zone, z]));
+  const PARENT = Object.fromEntries(D.zones.map(z => [z.zone, z.parent_zone || null]));
+  const ZONES = D.zones.map(z => z.zone), DEV = G.devices.map(d => d[0]), TIES = G.ties.map(t => t[0]);
+  const ROLE_LBL = { disp: "Điều độ", eng: "Kỹ sư", crew: "Đội", mgr: "Quản lý" };
+
+  /* panels into a pool */
+  // every panel stays in the document (unused ones in a hidden holder), so each render can find its body by id
+  const hold = document.createElement("div"); hold.hidden = true; document.body.appendChild(hold);
+  const pool = {}; [...$("panels").content.querySelectorAll(".pn")].forEach(p => { pool[p.dataset.p] = p; hold.appendChild(p); });
+
+  /* ---------- layouts: regions (grid areas) and which panels go in each; tab regions show one panel at a time ---------- */
+  const LAYOUTS = {
+    A: { nav: "ws", cols: "260px minmax(0,1fr) 390px", rows: "minmax(0,1fr) 290px", areas: '"q m s" "q d s"',
+      regions: { q: ["queue", "kpi"], m: ["map"], s: ["flisr", "face"], d: { tabs: ["alarms", "events", "switch", "trend", "volt", "zones", "devices", "crew", "trust"] } } },
+    B: { nav: "none", cols: "repeat(4,minmax(0,1fr))", rows: "repeat(4,minmax(0,1fr))",
+      areas: '"m m m k" "m m m f" "a z v w" "t c s x"',
+      regions: { m: ["map"], k: ["kpi"], f: ["flisr"], a: ["alarms"], z: ["zones"], v: ["volt"], w: ["trust"], t: ["trend"], c: ["crew"], s: ["switch"], x: ["devices"] } },
+    C1: { nav: "isa", cols: "repeat(3,minmax(0,1fr))", rows: "auto minmax(0,1fr) minmax(0,1fr)", areas: '"k k k" "a z t" "a z r"',
+      regions: { k: ["kpi"], a: ["alarms"], z: ["zones"], t: ["trend"], r: ["trust"] } },
+    C2: { nav: "isa", cols: "minmax(0,2fr) minmax(0,1fr)", rows: "minmax(0,1.3fr) minmax(0,1fr)", areas: '"m d" "m s"',
+      regions: { m: { tabs: ["t3d", "map"] }, d: ["devices"], s: ["switch"] } },
+    C3: { nav: "isa", cols: "minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)", rows: "minmax(0,1fr) minmax(0,1fr)", areas: '"f v e" "f l e"',
+      regions: { f: ["face"], v: ["volt"], l: ["flisr"], e: ["events"] } },
+    // level 0: every test feeder (same for all); X1-X3: levels 1-3 of a feeder that has no replay incidents
+    C0: { nav: "isa", cols: "minmax(0,1.25fr) minmax(0,1fr)", rows: "minmax(0,1.15fr) minmax(0,1fr)", areas: '"f g" "b g"',
+      regions: { f: ["fleet"], b: ["fbench"], g: ["t3d"] } },
+    X1: { nav: "isa", cols: "minmax(0,1fr) minmax(0,1.35fr)", rows: "minmax(0,1fr) minmax(0,1fr)", areas: '"i z" "b z"',
+      regions: { i: ["finfo"], b: ["fbench1"], z: ["fzones"] } },
+    X2: { nav: "isa", cols: "minmax(0,2fr) minmax(0,1fr)", rows: "minmax(0,1.2fr) minmax(0,1fr)", areas: '"m d" "m s"',
+      regions: { m: ["t3d"], d: ["fzones"], s: ["finfo"] } },
+    X3: { nav: "isa", cols: "minmax(0,1fr) minmax(0,1.6fr)", rows: "minmax(0,1fr)", areas: '"z m"',
+      regions: { z: ["fzone"], m: ["t3d"] } },
+  };
+  const QS = new URLSearchParams(location.search);
+  let LAY = QS.get("v") || "A"; if (LAY === "C") LAY = "C0"; if (!LAYOUTS[LAY] || LAY[0] === "X") LAY = "A";
+  /* every test feeder: drawing data (feeder_maps.json), parts (feeder_details.json), benchmark (data.js extensions.multi_feeder) */
+  const BENCH = Object.fromEntries(((S && S.extensions && S.extensions.multi_feeder && S.extensions.multi_feeder.feeders) || []).map(f => [f.feeder, f]));
+  const FEEDS = Object.keys(MAPS.feeders);
+  const REPLAY = "ieee123";                       // the only feeder with replay incidents (data.json)
+  let FEED = FEEDS.includes(QS.get("f")) ? QS.get("f") : REPLAY, selZone = null;
+  const layoutFor = k => (k === "C0" || k[0] !== "C" || FEED === REPLAY) ? LAYOUTS[k] : LAYOUTS["X" + k[1]];
+  const dockTab = {};
+  function applyLayout() {
+    const L = layoutFor(LAY), grid = $("grid");
+    document.body.dataset.layout = LAY;
+    document.querySelector(".play").hidden = LAY[0] === "C" && LAY !== "C0" && FEED !== REPLAY;
+    document.querySelectorAll(".review .vbtn[data-lay]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lay === LAY || (b.dataset.lay === "C0" && LAY[0] === "C"))));
+    Object.values(pool).forEach(p => { hold.appendChild(p); p.hidden = false; });
+    grid.innerHTML = ""; grid.style.gridTemplateColumns = L.cols; grid.style.gridTemplateRows = L.rows; grid.style.gridTemplateAreas = L.areas;
+    Object.entries(L.regions).forEach(([area, spec]) => {
+      const r = document.createElement("div"); r.className = "region"; r.style.gridArea = area; grid.appendChild(r);
+      if (Array.isArray(spec)) spec.forEach(k => r.appendChild(pool[k]));
+      else {
+        r.classList.add("tabs"); const bar = document.createElement("div"); bar.className = "tbar"; r.appendChild(bar);
+        const cur = dockTab[area] || spec.tabs[0];
+        const SHORT = { alarms: "Cảnh báo", events: "Nhật ký", switch: "Lệnh thao tác", trend: "Xu hướng", volt: "Điện áp", zones: "Vùng", devices: "Điểm đo", crew: "Đội", trust: "Độ tin cậy", t3d: "3D", map: "Sơ đồ 2D" };
+        spec.tabs.forEach(k => { const b = document.createElement("button"); b.textContent = SHORT[k] || pool[k].querySelector("h2").textContent; b.className = k === cur ? "on" : "";
+          b.addEventListener("click", () => { dockTab[area] = k; applyLayout(); }); bar.appendChild(b); r.appendChild(pool[k]); pool[k].hidden = k !== cur; });
+      }
+    });
+    renderNav(); drawMap(); paint(); ensure3D();
+  }
+  function renderNav() {
+    const L = layoutFor(LAY), nav = $("nav");
+    if (L.nav === "none") { nav.style.display = "none"; return; }
+    nav.style.display = "";
+    if (L.nav === "ws") nav.innerHTML = ["Vận hành", "Mạng lưới", "Cảnh báo", "Báo cáo"].map((x, i) => `<button class="${i === 0 ? "on" : ""}" title="Không gian làm việc (minh họa)">${x}</button>`).join("");
+    else {
+      const third = FEED === REPLAY ? "3 · Thiết bị " + selDev : "3 · Vùng " + (selZone || "");
+      const lv = [["C1", "1 · Tổng quan"], ["C2", "2 · Khu vực"], ["C3", third]];
+      const html = `<button data-lv="C0" class="${LAY === "C0" ? "on" : ""}">0 · Tất cả lưới</button><span class="crumb">›</span>`
+        + `<select id="feedsel" aria-label="Lưới">${FEEDS.map(k => `<option value="${k}" ${k === FEED ? "selected" : ""}>${MAPS.feeders[k].label}</option>`).join("")}</select>`
+        + lv.map(([k, x], i) => `${i ? '<span class="crumb">›</span>' : ""}<button data-lv="${k}" class="${k === LAY ? "on" : ""}">${x}</button>`).join("");
+      if (nav.dataset.h === html) return;                 // unchanged: keep the open feeder list during playback
+      nav.dataset.h = html; nav.innerHTML = html;
+      nav.querySelectorAll("[data-lv]").forEach(b => b.addEventListener("click", () => { LAY = b.dataset.lv; applyLayout(); }));
+      $("feedsel").addEventListener("change", e => setFeed(e.target.value, LAY === "C0" ? "C0" : LAY));
+    }
+  }
+  function setFeed(k, lay) {
+    if (!MAPS.feeders[k]) return;
+    if (k !== FEED) { FEED = k; selZone = MAPS.feeders[k].zones[0] ? MAPS.feeders[k].zones[0].name : null; }
+    if (lay) LAY = lay; applyLayout();
+  }
+  document.querySelectorAll(".review .vbtn[data-lay]").forEach(b => b.addEventListener("click", () => { LAY = b.dataset.lay; applyLayout(); }));
+  $("tone").addEventListener("click", () => { document.body.dataset.tone = document.body.dataset.tone === "dark" ? "light" : "dark"; drawMap(); paint(); });
+
+  /* ---------- incident model and time ---------- */
+  let K = 0, it, pz, rest, out, iso, ties, dark, tEnd, t = 0, events, selDev = "Sw1", mapLayer = "state", acked = new Set(), shown = new Set(), stepDone = new Set(), role = "disp", qFilter = "all";
+  const sel = $("inc");
+  sel.innerHTML = D.incidents.map((x, k) => `<option value="${k}">${x.id} · bus ${x.bus} · ${x.ftype} · ${x.r_ohm} Ω · vùng thật ${x.zone}</option>`).join("");
+  K = Math.max(0, D.incidents.findIndex(x => x.ml_top[0].zone !== x.zone)); sel.value = K;
+  sel.addEventListener("change", () => load(+sel.value));
+  function load(k) {
+    K = k; sel.value = k; it = D.incidents[k]; pz = it.ml_top[0].zone;
+    rest = D.restoration.find(r => r.fault_zone === pz); out = D.outage[pz];
+    const orders = D.orders[pz] || [];
+    iso = ((orders.find(o => /^Isolate: open/.test(o)) || "").replace(/^Isolate: open\s*/, "").replace(/\.$/, "").split(/,\s*/)).filter(Boolean);
+    ties = rest && rest.ties_closed !== "-" ? rest.ties_closed.split(/\s+/) : [];
+    dark = new Set(out.dark_until_repair);
+    tEnd = out.steps_automated[out.steps_automated.length - 1][0];
+    const ta = TM.automated_min, flagged = it.fpi_flagged;
+    events = [{ t: 0, p: 1, tag: "Sw1", msg: "Recloser đầu tuyến khóa (lockout) sau chu trình tự đóng lại. Toàn tuyến mất điện.", src: "Quy tắc" }];
+    flagged.forEach(d => events.push({ t: 0, p: 2, tag: d, msg: `Chỉ báo dòng sự cố (FPI) bật: vượt ngưỡng ${fmt(D.pickups[d][0])} A pha / ${fmt(D.pickups[d][1])} A đất.`, src: "Mô phỏng" }));
+    if (!flagged.length) events.push({ t: 0, p: 2, tag: "FPI", msg: "Không dao nào bật cờ: dòng sự cố dưới mọi ngưỡng.", src: "Mô phỏng" });
+    events.push({ t: 0, p: it.ml_top[0].p < 0.9 ? 2 : 3, tag: "FLISR", msg: `Mô hình định vị vùng ${pz} (p = ${f3(it.ml_top[0].p)}); FPI chọn ${it.fpi}.${it.ml_top[0].p < 0.9 ? " Dưới ngưỡng tự động, cần kỹ sư duyệt." : ""}`, src: "Mô hình" });
+    orders.forEach((o, i) => events.push({ t: ta, p: 3, tag: "SW" + (i + 1), msg: o, src: "Phương án" }));
+    if (rest) events.push({ t: ta, p: 3, tag: "PF", msg: `Trào lưu: ${rest.power_flow_checks} lần, loại ${rest.power_flow_rejected}; V ${f3(rest.final_vmin_pu)}–${f3(rest.final_vmax_pu)} pu; hình tia ${rest.radial === "True" ? "đạt" : "không"}.`, src: "Mô phỏng" });
+    events.push({ t: tEnd, p: 3, tag: "CREW", msg: `Đội báo sửa xong vùng ${pz}; trả lệnh công tác, về kết lưới bình thường.`, src: "Giả định" });
+    events.forEach((e, i) => e.id = i);
+    acked = new Set(); shown = new Set(events.filter(e => e.t <= t).map(e => e.id)); stepDone = new Set(); t = 0; selDev = "Sw1";
+    $("t").max = tEnd; drawMap(); paint();
+  }
+
+  const stage = () => t < TM.automated_min ? 0 : t < tEnd ? 1 : 2;
+  const devState = d => { const s = stage(); if (TIES.includes(d)) return s === 1 && ties.includes(d) ? "closed" : "open"; if (s === 0) return d === "Sw1" ? "open" : "closed"; if (s === 1) return iso.includes(d) ? "open" : "closed"; return "closed"; };
+  const zoneState = z => { const s = stage(); if (s === 0) return "dark"; if (s === 2) return "live"; if (z === pz) return "iso"; if (rest && rest.restored_by_tie.split(/\s+/).includes(z)) return "tie"; return dark.has(z) ? "dark" : "live"; };
+  const ZS = { live: ["Có điện", "var(--live)"], dark: ["Mất điện", "var(--dead)"], iso: ["Cô lập", "var(--alarm)"], tie: ["Cấp qua dao liên lạc", "var(--open)"] };
+  const stepAt = (steps, tt) => { let k = steps[0][1]; for (const [x, y] of steps) if (tt >= x) k = y; return k; };
+  const ancestors = z => { const a = [z]; let p = PARENT[z]; while (p) { a.unshift(p); p = PARENT[p]; } return a; };
+
+  /* ---------- map ---------- */
+  let M = null;
+  function drawMap() {
+    const svg = $("map"); if (!svg || !it) return; svg.innerHTML = ""; M = { edges: [], devs: {}, ties: {} };
+    svg.setAttribute("viewBox", "-160 170 6420 4140");
+    const P = b => { const c = G.buses[b]; return c ? [c[0], YF - c[1]] : null; };
+    const SRC = [G.source[1] - 40, YF - G.source[2]];
+    const PB = b => (b === "150" || b === "150r") ? SRC : (P(b) || P(String(b).replace(/[rs]$/, "")) || SRC);
+    const gE = el("g", {}, svg), gT = el("g", {}, svg), gO = el("g", {}, svg), gD = el("g", {}, svg), gZ = el("g", {}, svg); M.gO = gO;
+    G.edges.forEach(([u, v, z, ph]) => { const a = PB(u), b = PB(v); const ln = el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], "stroke-linecap": "round", "stroke-width": ph === 3 ? 26 : ph === 2 ? 17 : 10 }, gE); ln._z = z; M.edges.push(ln); });
+    G.ties.forEach(([n, b1, b2]) => { const a = P(b1), b = b2 ? P(b2) : [5960, YF - 2100]; if (!a) return;
+      M.ties[n] = el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], "stroke-width": 16, "stroke-dasharray": "50 40" }, gT);
+      const g = el("g", { class: "dev" }, gD), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      el("rect", { x: mx - 55, y: my - 55, width: 110, height: 110, rx: 55, stroke: "var(--ink2)", "stroke-width": 12 }, g);
+      el("text", { x: mx + 80, y: my - 60, class: "dl" }, g).textContent = n; M.devs[n] = g; g.addEventListener("click", () => pick(n)); });
+    el("rect", { x: SRC[0] - 90, y: SRC[1] - 90, width: 180, height: 180, fill: "var(--live)" }, gD);
+    G.devices.forEach(([n, , x, y]) => { const X = x, Y = YF - y, g = el("g", { class: "dev" }, gD);
+      el("rect", { x: X - 62, y: Y - 62, width: 124, height: 124, stroke: "var(--ink2)", "stroke-width": 12 }, g);
+      el("text", { x: X + 85, y: Y - 62, class: "dl" }, g).textContent = n; M.devs[n] = g; g.addEventListener("click", () => pick(n)); });
+    G.zones.forEach(z => { const tx = el("text", { x: z.label[0], y: YF - z.label[1], class: "zl", fill: z.color, "text-anchor": "middle" }, gZ); tx.textContent = `${z.name} · ${fmt(+ZI[z.name].kW)} kW`; });
+    const fb = PB(it.bus); M.fault = el("g", {}, gZ); el("circle", { cx: fb[0], cy: fb[1], r: 105, fill: "var(--p1)", stroke: "var(--map)", "stroke-width": 20 }, M.fault);
+    el("text", { x: fb[0], y: fb[1] + 35, "text-anchor": "middle", "font-size": 110, "font-weight": 700, fill: "#fff" }, M.fault).textContent = "!";
+    M.PB = PB;
+  }
+  function pick(d) { selDev = d; if (LAY === "C2") { LAY = "C3"; applyLayout(); return; } paint(); }
+
+  /* ---------- paint everything for time t ---------- */
+  const srcTag = s => `<span class="src ${s === "Mô hình" ? "mod" : ""}">${s}</span>`;
+  function paint() {
+    if (!it || !M) return;
+    fleet(); fbench();
+    if (LAY[0] === "C" && LAY !== "C0" && FEED !== REPLAY) { paintFeeder(); paint3d(); renderNav(); return; }
+    const s = stage(), kwOut = stepAt(out.steps_automated, t), kwTot = out.kw_total;
+    const lpOut = ZONES.filter(z => zoneState(z) !== "live" && zoneState(z) !== "tie").reduce((a, z) => a + +ZI[z].load_points, 0);
+    const vis = events.filter(e => e.t <= t);
+    vis.forEach(e => { if (!shown.has(e.id)) { shown.add(e.id); if (e.p <= 2) toast(e); } });
+    const unack = vis.filter(e => !acked.has(e.id));
+    const cnt = p => unack.filter(e => e.p === p).length;
+    $("hdr").innerHTML = `
+      <div><span class="ttl">Feeder Monitor</span><span class="k">IEEE 123-bus · 4.16 kV · ${ZONES.length} vùng · ${DEV.length} dao</span></div>
+      <div><span class="mode">PHÁT LẠI MÔ PHỎNG</span><span class="k">${it.id} · không nối SCADA thật</span></div>
+      <div><span class="k">Đồng hồ sự cố</span><span class="v">T+${t < 10 ? t.toFixed(1) : Math.round(t)} phút</span></div>
+      <div><span class="k">Có điện / mất điện</span><span class="v">${fmt(kwTot - kwOut)} / <span style="color:var(--p1)">${fmt(kwOut)}</span> kW</span></div>
+      <div><span class="k">Điểm tải mất điện</span><span class="v">${lpOut}</span></div>
+      <div><span class="k">Cảnh báo chưa xác nhận</span><span class="sev"><span class="sevb p1 ${cnt(1) ? "blink" : ""}">P1 ${cnt(1)}</span><span class="sevb p2">P2 ${cnt(2)}</span><span class="sevb p3">P3 ${cnt(3)}</span></span></div>
+      <div class="role">${Object.entries(ROLE_LBL).map(([k, v]) => `<button data-role="${k}" class="${k === role ? "on" : ""}">${v}</button>`).join("")}</div>`;
+    if (LAY === "C0") $("hdr").innerHTML = fleetHdr(cnt);
+    $("hdr").querySelectorAll("[data-role]").forEach(b => b.addEventListener("click", () => { role = b.dataset.role; paint(); }));
+    const top = unack.slice().sort((a, b) => a.p - b.p || b.t - a.t)[0];
+    $("banner").className = "banner " + (top ? "p" + Math.min(top.p, 2) : "ok");
+    $("banner").innerHTML = top ? `<span class="pr p${top.p}">P${top.p}</span><span class="bt">T+${top.t}</span><b>${top.tag}</b><span class="bm">${top.msg}</span><button id="ack1">Xác nhận</button><span class="bt">${unack.length} chưa xác nhận</span>`
+      : `<span class="bt">Không có cảnh báo chưa xác nhận.</span>`;
+    if (top) $("ack1").addEventListener("click", () => { acked.add(top.id); paint(); });
+
+    // map colours
+    M.edges.forEach(ln => { const z = ln._z, zs = z ? zoneState(z) : (s === 0 ? "dark" : "live");
+      let c = ZS[zs][1]; if (mapLayer === "zone" && z) c = ZC[z];
+      if (mapLayer === "dI" && z) { const m = it.meas[z]; const v = m ? Math.max(Math.abs(m.dIa), Math.abs(m.dIb), Math.abs(m.dIc)) : 0; const mx = Math.max(...DEV.map(d => { const q = it.meas[d]; return q ? Math.max(Math.abs(q.dIa), Math.abs(q.dIb), Math.abs(q.dIc)) : 0; })) || 1; c = `color-mix(in srgb, var(--p1) ${Math.round(100 * v / mx)}%, var(--dead))`; }
+      ln.setAttribute("stroke", c); });
+    Object.entries(M.ties).forEach(([n, ln]) => ln.setAttribute("stroke", devState(n) === "closed" ? "var(--closed)" : "var(--muted)"));
+    Object.entries(M.devs).forEach(([n, g]) => { g.querySelector("rect").setAttribute("fill", devState(n) === "closed" ? "var(--closed)" : "var(--open)"); g.classList.toggle("sel", n === selDev); });
+    M.fault.style.display = s < 2 ? "" : "none";
+    $("map-sub").textContent = `${it.id} · bus ${it.bus}`;
+
+    // alarms table
+    const pf = $("b-alarms").dataset.f || "all";
+    const rows = vis.filter(e => pf === "all" || String(e.p) === pf).slice().reverse();
+    $("b-alarms").innerHTML = `<div class="chips">${[["all", "Tất cả"], ["1", "P1 khẩn"], ["2", "P2 quan trọng"], ["3", "P3 thông tin"]].map(([k, v]) => `<button data-af="${k}" class="${pf === k ? "on" : ""}">${v}</button>`).join("")}</div>
+      <table><thead><tr><th>Ưu tiên</th><th>Thời điểm</th><th>Điểm</th><th>Nội dung</th><th>Nguồn</th><th></th></tr></thead><tbody>${rows.map(e => `<tr class="${acked.has(e.id) ? "" : "unack"}"><td><span class="pr p${e.p}">${e.p}</span></td><td class="r">T+${e.t}</td><td class="mono">${e.tag}</td><td style="white-space:normal">${e.msg}</td><td>${srcTag(e.src)}</td><td>${acked.has(e.id) ? '<span class="st" style="color:var(--muted)">đã xác nhận</span>' : `<button class="abtn" data-ack="${e.id}">Xác nhận</button>`}</td></tr>`).join("") || '<tr><td colspan="6" style="color:var(--muted)">Chưa có cảnh báo ở thời điểm này.</td></tr>'}</tbody></table>`;
+    $("b-alarms").querySelectorAll("[data-af]").forEach(b => b.addEventListener("click", () => { $("b-alarms").dataset.f = b.dataset.af; paint(); }));
+    $("b-alarms").querySelectorAll("[data-ack]").forEach(b => b.addEventListener("click", () => { acked.add(+b.dataset.ack); paint(); }));
+    $("al-sub").textContent = `${unack.length} chưa xác nhận / ${vis.length}`;
+
+    // events (all, future greyed)
+    $("b-events").innerHTML = `<table><thead><tr><th>T+</th><th>Điểm</th><th>Sự kiện</th></tr></thead><tbody>${events.map(e => `<tr class="${e.t > t ? "future" : ""}"><td class="r">${e.t}</td><td class="mono">${e.tag}</td><td style="white-space:normal">${e.msg}</td></tr>`).join("")}</tbody></table>`;
+
+    face(); flisr(); switching(); trend(kwOut); volt(); zones(); devices(); crew(); kpi(kwOut); queue(); trust();
+    $("clock").textContent = `T+${t < 10 ? t.toFixed(1) : Math.round(t)} phút`; $("t").value = t;
+    if (layoutFor(LAY).nav === "isa") renderNav();
+    paint3d();
+  }
+
+  function face() {
+    const d = selDev, m = it.meas[d], st = devState(d), pk = D.pickups[d];
+    $("face-h").textContent = `Thiết bị ${d}`;
+    let h = `<div class="kv"><span>Loại</span><span>${TIES.includes(d) ? "Dao liên lạc" : (ZI[d] ? ZI[d].fed_by.split("(")[0] : "")}</span><span>Trạng thái</span><span style="color:${st === "closed" ? "var(--closed)" : "var(--open)"};font-weight:600">${st === "closed" ? "ĐÓNG" : "MỞ"}</span>${pk ? `<span>Ngưỡng pha / đất</span><span>${fmt(pk[0])} / ${fmt(pk[1])} A</span><span>Cờ FPI</span><span>${it.fpi_flagged.includes(d) ? "BẬT" : "tắt"}</span>` : ""}</div>`;
+    if (m) {
+      const imax = Math.max(m.Ia, m.Ib, m.Ic), sc = Math.max(imax, pk[0], 3 * m.I0, pk[1]) * 1.1;
+      const mt = (l, v, lim) => `<div class="meter"><span>${l}</span><span class="tr"><i class="${v > lim ? "over" : ""}" style="width:${(100 * v / sc).toFixed(1)}%"></i><b style="left:${(100 * lim / sc).toFixed(1)}%"></b></span><span class="val">${fmt(v)} A</span></div>`;
+      h += `<div class="sec">Dòng trong sự cố (vạch vàng: ngưỡng FPI)</div>${mt("Ia", m.Ia, pk[0])}${mt("Ib", m.Ib, pk[0])}${mt("Ic", m.Ic, pk[0])}${mt("3I0", 3 * m.I0, pk[1])}`;
+      h += `<div class="sec">Trước → trong sự cố</div><table><thead><tr><th></th><th class="r">a</th><th class="r">b</th><th class="r">c</th></tr></thead><tbody>
+        <tr><td>I trước (A)</td><td class="r">${fmt(m.Ia - m.dIa)}</td><td class="r">${fmt(m.Ib - m.dIb)}</td><td class="r">${fmt(m.Ic - m.dIc)}</td></tr>
+        <tr><td>I trong (A)</td><td class="r">${fmt(m.Ia)}</td><td class="r">${fmt(m.Ib)}</td><td class="r">${fmt(m.Ic)}</td></tr>
+        <tr><td>V trước (pu)</td><td class="r">${f3(m.Vapre)}</td><td class="r">${f3(m.Vbpre)}</td><td class="r">${f3(m.Vcpre)}</td></tr>
+        <tr><td>V trong (pu)</td><td class="r">${f3(m.Va)}</td><td class="r">${f3(m.Vb)}</td><td class="r">${f3(m.Vc)}</td></tr></tbody></table>
+        <p class="note">I trước = I trong − ΔI (Suy ra).</p>`;
+    } else h += `<p class="note">Dao liên lạc không có bản ghi số đo; trạng thái theo phương án khôi phục.</p>`;
+    h += `<div class="ctl"><button class="${role === "disp" ? "arm" : ""}" disabled>Chọn</button><button disabled>Mở</button><button disabled>Đóng</button><button disabled>Gắn thẻ khóa</button></div><p class="note">Thao tác hai bước (chọn rồi mới thực hiện) như SCADA thật; ở bản demo chỉ để minh họa, lệnh chạy theo phương án có sẵn.</p>`;
+    $("b-face").innerHTML = h;
+  }
+
+  function flisr() {
+    const top = it.ml_top[0], thr = 0.9, row = S && S.errors.defer_low_confidence.find(r => r.threshold === thr);
+    const ang = Math.PI * (1 - top.p), x = 55 + 45 * Math.cos(ang), y = 58 - 45 * Math.sin(ang), ta = Math.PI * (1 - thr);
+    let h = `<div class="gauge"><svg viewBox="0 0 110 64"><path d="M10 58 A45 45 0 0 1 100 58" fill="none" stroke="var(--panel2)" stroke-width="9"/><path d="M10 58 A45 45 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${top.p < thr ? "var(--p2)" : "var(--accent)"}" stroke-width="9"/><line x1="${(55 + 36 * Math.cos(ta)).toFixed(1)}" y1="${(58 - 36 * Math.sin(ta)).toFixed(1)}" x2="${(55 + 52 * Math.cos(ta)).toFixed(1)}" y2="${(58 - 52 * Math.sin(ta)).toFixed(1)}" stroke="var(--ink)" stroke-width="2"/><text x="55" y="56" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" font-family="var(--m)">${f3(top.p)}</text></svg>
+      <div><div style="font-size:12px;color:var(--muted)">Vùng mô hình chọn</div><div style="font:700 22px var(--m)">${pz}</div><div style="font-size:12px">${top.p < thr ? '<span class="flag warn">dưới ngưỡng 0.90 · cần duyệt</span>' : '<span class="flag" style="color:var(--open)">trên ngưỡng · tự động</span>'}</div></div></div>`;
+    h += `<div class="sec">Ba vùng khả năng cao nhất</div><div class="bars">${it.ml_top.map(z => `<div class="row"><span class="mono">${z.zone}</span><span class="tr"><i style="width:${(100 * z.p).toFixed(1)}%"></i></span><span class="mono" style="text-align:right">${pct(z.p)}</span></div>`).join("")}</div>`;
+    h += `<div class="kv" style="margin-top:6px"><span>FPI chọn</span><span>${it.fpi}</span><span>Mô hình và FPI</span><span>${it.fpi === pz ? "khớp" : "không khớp"}</span><span>Vùng thật (đáp án mô phỏng)</span><span>${it.zone} ${it.zone === pz ? "✓" : "✗"}</span></div>`;
+    if (rest) h += `<div class="sec">Phương án khôi phục cho vùng ${pz}</div><div class="kv"><span>Cô lập</span><span>${iso.join(", ")}</span><span>Dao liên lạc đóng</span><span>${rest.ties_closed}</span><span>Tải lành cấp lại qua tie</span><span>${fmt(+rest.kW_restored_by_tie)} / ${fmt(+rest.kW_downstream_healthy)} kW</span><span>Điện áp sau cùng</span><span>${f3(rest.final_vmin_pu)}–${f3(rest.final_vmax_pu)} pu</span><span>Trào lưu chạy / bị loại</span><span>${rest.power_flow_checks} / ${rest.power_flow_rejected}</span><span>Quá tải / hình tia</span><span>${rest.final_overloads} / ${rest.radial === "True" ? "đạt" : "không"}</span></div>`;
+    $("b-flisr").innerHTML = h;
+  }
+
+  function switching() {
+    const orders = D.orders[pz] || [], ta = TM.automated_min;
+    $("b-switch").innerHTML = `<ol class="steps">${orders.map((o, i) => { const done = t >= ta || stepDone.has(i); return `<li class="${done ? "done" : ""}"><span class="k">${done ? "✓" : i + 1}</span><span style="white-space:normal">${o}</span>${done ? `<span class="mono" style="color:var(--muted)">T+${ta}</span>` : `<span style="display:flex;gap:4px"><button class="abtn" disabled>Chọn</button><button class="abtn" data-step="${i}">Thực hiện</button></span>`}</li>`; }).join("")}</ol>
+      <p class="note">Mọi lần đóng dao liên lạc trong phương án đã qua kiểm tra trào lưu (điện áp ${S ? S.config.v_min_pu.toFixed(2) : ""}–${S ? S.config.v_max_pu.toFixed(2) : ""} pu, dòng ≤ ${S ? Math.round(100 * S.config.emergency_factor) : ""}% định mức, hình tia).</p>`;
+    $("b-switch").querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { stepDone.add(+b.dataset.step); paint(); }));
+  }
+
+  function trend(kwOut) {
+    const box = $("b-trend"); const W = Math.max(300, box.clientWidth - 8), H = Math.max(130, box.clientHeight - 8), L = 46, R = 10, Tp = 10, Bt = 22;
+    const xs = v => L + (W - L - R) * Math.log1p(v) / Math.log1p(tEnd), ys = k => Tp + (H - Tp - Bt) * (1 - k / out.kw_total);
+    const path = st => { let p = `M${xs(0)} ${ys(st[0][1])}`; for (let i = 1; i < st.length; i++) p += ` H${xs(st[i][0])} V${ys(st[i][1])}`; return p + ` H${xs(tEnd)}`; };
+    const ticks = [0, TM.automated_min, TM.manual_min, tEnd];
+    box.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" style="height:${H}px">
+      ${[0, .5, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${ys(f * out.kw_total)}" y2="${ys(f * out.kw_total)}" stroke="var(--rule)"/><text x="${L - 5}" y="${ys(f * out.kw_total) + 4}" text-anchor="end">${fmt(f * out.kw_total)}</text>`).join("")}
+      ${ticks.map(v => `<text x="${xs(v)}" y="${H - 6}" text-anchor="middle">${v}</text>`).join("")}
+      <path d="${path(out.steps_conventional)}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>
+      <path d="${path(out.steps_automated)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+      <line x1="${xs(t)}" x2="${xs(t)}" y1="${Tp}" y2="${H - Bt}" stroke="var(--alarm)" stroke-width="2"/>
+      <text x="${W - R}" y="${Tp + 10}" text-anchor="end">— tự động · - - thủ công (${TM.manual_min} phút) · trục log, phút</text></svg>`;
+  }
+
+  function volt() {
+    const box = $("b-volt"), path = ancestors(pz).filter(d => it.meas[d]);
+    const W = Math.max(300, box.clientWidth - 8), H = Math.max(130, box.clientHeight - 8), L = 42, R = 12, Tp = 10, Bt = 22;
+    const vals = path.flatMap(d => { const m = it.meas[d]; return [Math.min(m.Va, m.Vb, m.Vc), Math.min(m.Vapre, m.Vbpre, m.Vcpre)]; });
+    const lo = Math.min(0.9, ...vals) - 0.02, hi = Math.max(1.06, ...vals);
+    const xs = i => L + (W - L - R) * (path.length > 1 ? i / (path.length - 1) : 0.5), ys = v => Tp + (H - Tp - Bt) * (hi - v) / (hi - lo);
+    const line = key => path.map((d, i) => { const m = it.meas[d]; const v = key === "pre" ? Math.min(m.Vapre, m.Vbpre, m.Vcpre) : Math.min(m.Va, m.Vb, m.Vc); return `${i ? "L" : "M"}${xs(i).toFixed(1)} ${ys(v).toFixed(1)}`; }).join(" ");
+    const vmin = S ? S.config.v_min_pu : 0.95, vmax = S ? S.config.v_max_pu : 1.05;
+    box.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" style="height:${H}px">
+      <rect x="${L}" y="${ys(vmax)}" width="${W - L - R}" height="${ys(vmin) - ys(vmax)}" fill="color-mix(in srgb, var(--open) 14%, transparent)"/>
+      <text x="${L - 4}" y="${ys(vmax) + 4}" text-anchor="end">${vmax.toFixed(2)}</text><text x="${L - 4}" y="${ys(vmin) + 4}" text-anchor="end">${vmin.toFixed(2)}</text>
+      <path d="${line("pre")}" fill="none" stroke="var(--muted)" stroke-width="2"/><path d="${line("dur")}" fill="none" stroke="var(--p1)" stroke-width="2.5"/>
+      ${path.map((d, i) => `<text x="${xs(i)}" y="${H - 6}" text-anchor="middle">${d}</text>`).join("")}
+      <text x="${W - R}" y="${Tp + 10}" text-anchor="end">pha thấp nhất · xám: trước · đỏ: trong sự cố · dải xanh: giới hạn</text></svg>`;
+  }
+
+  function zones() {
+    const pzR = S && S.per_zone_ml;
+    $("b-zones").innerHTML = `<table><thead><tr><th>Vùng</th><th>Trạng thái</th><th class="r">kW</th><th class="r">Điểm tải</th><th class="r">Dây kft</th><th>Vùng cha</th></tr></thead><tbody>${ZONES.map(z => { const zs = zoneState(z);
+      return `<tr class="click ${z === pz ? "sel" : ""}" data-z="${z}"><td class="mono"><span class="st"><i style="background:${ZC[z]}"></i>${z}</span></td><td><span class="st"><i style="background:${ZS[zs][1]}"></i>${ZS[zs][0]}</span></td><td class="r">${fmt(+ZI[z].kW)}</td><td class="r">${ZI[z].load_points}</td><td class="r">${(+ZI[z].line_kft).toFixed(2)}</td><td class="mono">${PARENT[z] || "trạm"}</td></tr>`; }).join("")}</tbody></table>`;
+    $("b-zones").querySelectorAll("[data-z]").forEach(r => r.addEventListener("click", () => pick(r.dataset.z)));
+  }
+
+  function devices() {
+    $("b-devices").innerHTML = `<table><thead><tr><th>Dao</th><th>TT</th><th class="r">I max A</th><th class="r">ΔI max A</th><th class="r">3I0 A</th><th class="r">V min pu</th><th>FPI</th></tr></thead><tbody>${DEV.map(d => { const m = it.meas[d], st = devState(d);
+      return `<tr class="click ${d === selDev ? "sel" : ""}" data-d="${d}"><td class="mono">${d}</td><td><span class="st"><i style="background:${st === "closed" ? "var(--closed)" : "var(--open)"};outline:1px solid var(--rule)"></i>${st === "closed" ? "Đóng" : "Mở"}</span></td><td class="r">${fmt(Math.max(m.Ia, m.Ib, m.Ic))}</td><td class="r">${fmt(Math.max(Math.abs(m.dIa), Math.abs(m.dIb), Math.abs(m.dIc)))}</td><td class="r">${fmt(3 * m.I0)}</td><td class="r">${f3(Math.min(m.Va, m.Vb, m.Vc))}</td><td>${it.fpi_flagged.includes(d) ? '<span class="flag warn">BẬT</span>' : ""}</td></tr>`; }).join("")}</tbody></table>`;
+    $("b-devices").querySelectorAll("[data-d]").forEach(r => r.addEventListener("click", () => pick(r.dataset.d)));
+  }
+
+  function crew() {
+    const ta = TM.automated_min, s = stage(), z = ZI[pz];
+    const status = s === 0 ? "Chờ định vị và cô lập" : s === 1 ? "Đã điều tới vùng " + pz + ", đang tuần tra và sửa chữa" : "Đã trả lệnh công tác";
+    $("b-crew").innerHTML = `<div class="kv"><span>Trạng thái</span><span style="font-family:var(--f);text-align:right">${status}</span><span>Vùng giao việc</span><span>${pz}</span><span>Quãng tuần tra (dây trong vùng)</span><span>${(+z.line_kft).toFixed(2)} kft</span><span>Điểm cô lập (khóa, gắn thẻ)</span><span>${iso.join(", ")}</span><span>Điều đội lúc</span><span>T+${ta}</span><span>Dự kiến xong (giả định)</span><span>T+${tEnd}</span></div>
+      <div class="sec">Bus trong vùng</div><p class="note mono" style="white-space:normal">${z.buses}</p>
+      ${pz !== it.zone ? `<p class="note" style="color:var(--p1)">Mô hình chọn sai vùng: đội tuần tra hết vùng ${pz} sẽ không thấy chỗ hỏng; sự cố thật ở bus ${it.bus}, vùng ${it.zone}.</p>` : ""}`;
+  }
+
+  function kpi(kwOut) {
+    const kwTot = out.kw_total, back = rest ? +rest.kW_restored_by_tie : 0, healthy = rest ? +rest.kW_downstream_healthy : 0;
+    const restoreAt = out.steps_automated[1] ? out.steps_automated[1][0] : null;
+    const box = (k, v, sub, frac) => `<div><div class="k">${k}</div><div class="v">${v}</div><div class="k">${sub}</div>${frac != null ? `<div class="bb"><i style="width:${(100 * frac).toFixed(1)}%"></i></div>` : ""}</div>`;
+    $("b-kpi").innerHTML = `<div class="kpi">
+      ${box("Tải đang mất điện", fmt(kwOut) + " kW", "trên " + fmt(kwTot) + " kW", kwOut / kwTot)}
+      ${box("Thời gian cấp lại phần lành", restoreAt != null ? "T+" + restoreAt + " phút" : "—", "tự động; thủ công " + TM.manual_min + " phút (giả định)")}
+      ${box("Tải lành cấp qua dao liên lạc", healthy ? pct(back / healthy) : "—", fmt(back) + " / " + fmt(healthy) + " kW", healthy ? back / healthy : null)}
+      ${box("kW·phút mất điện", fmt(out.kWmin_automated), "thủ công " + fmt(out.kWmin_conventional) + " (−" + pct(1 - out.kWmin_automated / out.kWmin_conventional) + ")", out.kWmin_automated / out.kWmin_conventional)}
+    </div>`;
+  }
+
+  function queue() {
+    const F = { all: () => true, wrong: x => x.ml_top[0].zone !== x.zone, low: x => x.ml_top[0].p < 0.9, nofpi: x => x.fpi === "none", hif: x => x.ftype === "SLG" && x.r_ohm >= 100 };
+    const list = D.incidents.map((x, k) => [x, k]).filter(([x]) => F[qFilter](x));
+    $("q-sub").textContent = `${list.length} / ${D.incidents.length}`;
+    $("b-queue").innerHTML = `<div class="chips">${[["all", "Tất cả"], ["wrong", "Mô hình sai"], ["low", "Kém tự tin"], ["nofpi", "FPI không bật"], ["hif", "Điện trở cao"]].map(([k, v]) => `<button data-qf="${k}" class="${qFilter === k ? "on" : ""}">${v}</button>`).join("")}</div>
+      ${list.map(([x, k]) => `<div class="qi ${k === K ? "on" : ""}" data-k="${k}"><b class="mono">${x.id}</b><span>${x.ml_top[0].zone !== x.zone ? '<span class="flag bad">sai</span> ' : ""}${x.ml_top[0].p < 0.9 ? '<span class="flag warn">duyệt</span>' : ""}</span><small>bus ${x.bus} · ${x.ftype} · ${x.r_ohm} Ω · mô hình ${x.ml_top[0].zone} (${f3(x.ml_top[0].p)})</small></div>`).join("")}`;
+    $("b-queue").querySelectorAll("[data-qf]").forEach(b => b.addEventListener("click", () => { qFilter = b.dataset.qf; paint(); }));
+    $("b-queue").querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => load(+b.dataset.k)));
+  }
+
+  function trust() {
+    if (!S) { $("b-trust").innerHTML = '<p class="note">Thiếu ../study/data.js</p>'; return; }
+    const zr = S.per_zone_ml.find(r => r.zone === pz), row = S.errors.defer_low_confidence.find(r => r.threshold === 0.9);
+    const conf = Object.entries(S.errors.ml_top_confusions).filter(([k]) => k.split(" -> ").includes(pz));
+    $("b-trust").innerHTML = `<div class="kv"><span>Độ chính xác toàn bộ (bus chưa thấy)</span><span>${pct(S.metrics.fault_location.ml_full.accuracy)}</span>
+      ${zr ? `<span>Vùng ${pz}: độ nhạy (recall)</span><span>${pct(zr.recall)}</span><span>Vùng ${pz}: độ chính xác (precision)</span><span>${pct(zr.precision)}</span>` : ""}
+      ${row ? `<span>Ngưỡng 0.90: tự xử lý</span><span>${pct(row.coverage)}</span><span>Ngưỡng 0.90: đúng trong số đó</span><span>${pct(row.accuracy_on_kept)}</span>` : ""}
+      <span>Xác suất trung vị khi đúng / sai</span><span>${f3(S.errors.ml_median_confidence.correct)} / ${f3(S.errors.ml_median_confidence.wrong)}</span></div>
+      ${conf.length ? `<div class="sec">Vùng ${pz} hay bị nhầm (thật → đoán, số ca)</div><div class="kv">${conf.map(([k, v]) => `<span class="mono">${k}</span><span>${v}</span>`).join("")}</div>` : ""}
+      <p class="note">Số lấy từ toàn bộ ${fmt(S.metrics.dataset.rows)} sự cố mô phỏng, không phải riêng sự cố này.</p>`;
+  }
+
+  /* ---------- every test feeder ---------- */
+  const VERD = { "Pass": "Đạt", "Partial (phase only)": "Một phần (chỉ pha)", "Train CV": "Lưới học (kiểm định chéo)" };
+  const ROLE = { train_cv: "Lưới học", reference_unseen: "Chưa thấy khi học", new_unseen: "Chưa thấy khi học" };
+  const fd = k => ({ m: MAPS.feeders[k], b: BENCH[k] || {}, dt: (DET.feeders || {})[k] || {} });
+  const kindCount = (dt, ch, zi, m) => { const s = dt.edge_kind || ""; let n = 0; for (let i = 0; i < s.length; i++) if (s[i] === ch && (zi == null || m.edges[i][2] === zi)) n++; return n; };
+  const verdTag = v => v === "Pass" ? VERD[v] : v === "Train CV" ? `<span style="color:var(--muted)">${VERD[v]}</span>` : `<span class="flag warn">${VERD[v] || v}</span>`;
+  function benchSvg(rows, W, LW) {
+    const nb = Math.max(...rows.map(r => r.vals.length)), rh = 10 + 7 * nb, H = 22 + rows.length * rh, R = 52;
+    const x = v => LW + (W - LW - R) * v;
+    let s = `<svg viewBox="0 0 ${W} ${H}" style="height:${H}px">`;
+    [0, 0.5, 1].forEach(f => { s += `<line x1="${x(f)}" x2="${x(f)}" y1="16" y2="${H}" stroke="var(--rule)"/><text x="${x(f)}" y="11" text-anchor="middle">${100 * f}%</text>`; });
+    rows.forEach((r, i) => { const y0 = 20 + i * rh;
+      if (r.cur) s += `<rect x="0" y="${y0 - 3}" width="${W}" height="${rh}" fill="color-mix(in srgb,var(--accent) 12%,transparent)"/>`;
+      s += `<g ${r.key ? `data-fk="${r.key}" style="cursor:pointer"` : ""}><rect x="0" y="${y0 - 3}" width="${W}" height="${rh}" fill="transparent"/><text class="lb" x="4" y="${y0 + 3.5 * nb + 2}">${r.label}</text>`;
+      r.vals.forEach((q, j) => { if (q.v == null) return; s += `<rect x="${x(0)}" y="${y0 + 7 * j}" width="${Math.max(0, x(q.v) - x(0)).toFixed(1)}" height="5" rx="1" fill="${q.c}"><title>${q.n}: ${pct(q.v)}</title></rect>`; });
+      if (r.chance != null) s += `<line x1="${x(r.chance)}" x2="${x(r.chance)}" y1="${y0 - 2}" y2="${y0 + 7 * nb - 1}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+      const main = r.vals.find(q => q.main && q.v != null); if (main) s += `<text x="${W - 4}" y="${y0 + 3.5 * nb + 2}" text-anchor="end" style="fill:var(--accent)">${pct(main.v)}</text>`;
+      s += `</g>`; });
+    return s + `</svg>`;
+  }
+  const BCOL = { fpi: "var(--muted)", gbdt: "var(--accent)", gnn: "var(--ink2)" };
+  const benchLegend = `<div class="chips" style="margin:2px 0 4px;gap:10px;font-size:11.5px;color:var(--muted)"><span><i style="display:inline-block;width:14px;height:5px;background:${BCOL.fpi};vertical-align:2px"></i> FPI (quy tắc)</span><span><i style="display:inline-block;width:14px;height:5px;background:${BCOL.gbdt};vertical-align:2px"></i> GBDT (số bên phải)</span><span><i style="display:inline-block;width:14px;height:5px;background:${BCOL.gnn};vertical-align:2px"></i> GNN</span><span>┆ đoán ngẫu nhiên (1 / số vùng)</span></div>`;
+
+  function fleet() {
+    const unseen = FEEDS.filter(k => fd(k).b.role && fd(k).b.role !== "train_cv");
+    $("fl-sub").textContent = `${FEEDS.length} lưới · ${unseen.length} chưa thấy khi học`;
+    $("b-fleet").innerHTML = `<table><thead><tr><th>Lưới</th><th>Vai trò</th><th class="r">kV</th><th class="r">Hz</th><th class="r">Vùng</th><th class="r">Bus vẽ</th><th class="r">Tải kW</th><th class="r">Sự cố mô phỏng</th><th class="r">FPI</th><th class="r">GBDT</th><th class="r">GNN</th><th>Kết luận</th><th>Phát lại</th><th></th></tr></thead><tbody>${FEEDS.map(k => { const { m, b } = fd(k);
+      return `<tr class="click ${k === FEED ? "cur" : ""}" data-fk="${k}"><td><b>${m.label}</b></td><td>${ROLE[b.role] || ""}${/semi_looped/.test(b.status || "") ? " · bán mạch vòng" : ""}</td><td class="r">${b.head_kv_ll}</td><td class="r">${b.freq_hz}</td><td class="r">${b.zones}</td><td class="r">${fmt(m.buses_drawn)}</td><td class="r">${fmt(b.nominal_kw)}</td><td class="r">${fmt(b.events)}</td><td class="r">${pct(b.fpi_acc)}</td><td class="r" style="color:var(--accent)">${pct(b.gbdt_acc)}</td><td class="r">${pct(b.gnn_acc)}</td><td>${verdTag(b.verdict)}</td><td>${k === REPLAY ? `<span class="flag bad">${D.incidents.length} sự cố</span>` : '<span style="color:var(--muted)">không có</span>'}</td><td><button class="abtn" data-open="${k}">Mở ›</button></td></tr>`; }).join("")}</tbody></table>
+      <p class="note">${MAPS.feeders[REPLAY].label} là lưới học (kiểm định chéo 5 lần, bus thử không có trong lần học). Lưới khác: mô hình học trên ${MAPS.feeders[REPLAY].label} được áp thẳng sang, không học thêm. Chỉ ${MAPS.feeders[REPLAY].label} có sự cố phát lại; lưới khác chỉ xem cấu trúc và kết quả đánh giá. Bấm một dòng để xem 3D, "Mở" để đi sâu.</p>`;
+    $("b-fleet").querySelectorAll("tr[data-fk]").forEach(r => r.addEventListener("click", () => setFeed(r.dataset.fk, "C0")));
+    $("b-fleet").querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); setFeed(b.dataset.open, "C1"); }));
+  }
+  let fbMetric = "all";
+  const METRIC = { all: ["Mọi sự cố", "fpi_acc", "gbdt_acc", "gnn_acc"], slg400: ["Chạm đất 400 Ω", "fpi_slg400", "gbdt_slg400", "gnn_slg400"], miss: ["Thiếu 1 cảm biến", null, "gbdt_miss", "gnn_miss"] };
+  function fbench() {
+    const box = $("b-fbench"), W = Math.max(320, box.clientWidth - 20), M3 = METRIC[fbMetric];
+    const rows = FEEDS.map(k => { const { m, b } = fd(k); return { key: k, cur: k === FEED, label: m.label, chance: b.chance,
+      vals: [{ n: "FPI", v: M3[1] ? b[M3[1]] : null, c: BCOL.fpi }, { n: "GBDT", v: b[M3[2]], c: BCOL.gbdt, main: true }, { n: "GNN", v: b[M3[3]], c: BCOL.gnn }] }; });
+    box.innerHTML = `<div class="chips">${Object.entries(METRIC).map(([k, v]) => `<button data-fm="${k}" class="${k === fbMetric ? "on" : ""}">${v[0]}</button>`).join("")}</div>${benchLegend}${benchSvg(rows, W, 128)}
+      <p class="note">Tỉ lệ sự cố mô phỏng định vị đúng vùng. FPI không có số ở cột "Thiếu 1 cảm biến" vì nghiên cứu chỉ đo hai mô hình khi mất một điểm đo.</p>`;
+    box.querySelectorAll("[data-fm]").forEach(b => b.addEventListener("click", () => { fbMetric = b.dataset.fm; fbench(); }));
+    box.querySelectorAll("g[data-fk]").forEach(g => g.addEventListener("click", () => setFeed(g.dataset.fk, LAY === "C0" ? "C0" : LAY)));
+  }
+  function finfo() {
+    const { m, b, dt } = fd(FEED);
+    $("fi-h").textContent = m.label;
+    $("b-finfo").innerHTML = `<div class="kv"><span>Họ lưới thử</span><span>${b.family || ""}</span><span>Vai trò trong nghiên cứu</span><span>${ROLE[b.role] || ""}</span>
+      <span>Điện áp đầu tuyến</span><span>${b.head_kv_ll} kV</span><span>Điện áp nguồn (bus ${m.root})</span><span>${m.root_kv_ll} kV</span><span>Tần số</span><span>${b.freq_hz} Hz</span>
+      <span>Bus trong mô hình / được vẽ</span><span>${fmt(m.buses_in_model)} / ${fmt(m.buses_drawn)}</span><span>Bus có tọa độ trong dữ liệu</span><span>${pct(m.coord_share)}</span>
+      <span>Đoạn nối được vẽ</span><span>${fmt(m.edges.length)}</span><span>Dao / điều áp / máy biến áp</span><span>${kindCount(dt, "S")} / ${kindCount(dt, "R")} / ${kindCount(dt, "T")}</span>
+      <span>Tụ bù / điểm tải</span><span>${(dt.caps || []).length} / ${fmt((dt.loads || []).length)}</span><span>Tải danh định</span><span>${fmt(b.nominal_kw)} kW</span>
+      <span>Vùng / thiết bị đo</span><span>${b.zones} / ${b.devices}</span>${b.placement ? `<span>Cách đặt thiết bị đo</span><span style="white-space:normal">${b.placement}</span>` : ""}</div>
+      ${m.coord_share < 1 ? `<p class="note">Bus không có tọa độ trong dữ liệu được vẽ tại bus phía trên gần nhất, nên trong 3D nhiều bus chồng lên nhau.</p>` : ""}`;
+  }
+  function fbench1() {
+    const { m, b } = fd(FEED), box = $("b-fbench1"), W = Math.max(300, box.clientWidth - 20);
+    const rows = [["Mọi sự cố", "fpi_acc", "gbdt_acc", "gnn_acc"], ["Chạm đất một pha", null, "gbdt_slg", "gnn_slg"], ["Chạm đất 400 Ω", "fpi_slg400", "gbdt_slg400", "gnn_slg400"], ["Thiếu 1 cảm biến", null, "gbdt_miss", "gnn_miss"]]
+      .map(([l, a, g, n]) => ({ label: l, chance: b.chance, vals: [{ n: "FPI", v: a ? b[a] : null, c: BCOL.fpi }, { n: "GBDT", v: b[g], c: BCOL.gbdt, main: true }, { n: "GNN", v: b[n], c: BCOL.gnn }] }));
+    box.innerHTML = `${benchLegend}${benchSvg(rows, W, 118)}<div class="kv" style="margin-top:6px"><span>Kết luận của nghiên cứu</span><span>${verdTag(b.verdict)}</span>
+      <span>Sự cố mô phỏng / bus đặt sự cố</span><span>${fmt(b.events)} / ${fmt(b.fault_buses)}</span><span>Dòng chạm đất 400 Ω so với dòng tải đầu tuyến</span><span>${pct(b.slg400_share)}</span></div>
+      <p class="note">${FEED === REPLAY ? "Lưới học: số là kiểm định chéo 5 lần theo bus." : `Mô hình học trên ${MAPS.feeders[REPLAY].label}, áp thẳng sang ${m.label} không học thêm.`} Mọi sự cố là mô phỏng OpenDSS.</p>`;
+  }
+  function zoneStats(m, dt, zi) {
+    const loads = (dt.loads || []).filter(l => m.buses[l[0]] && m.buses[l[0]][3] === zi), caps = (dt.caps || []).filter(c => m.buses[c[0]] && m.buses[c[0]][3] === zi);
+    return { loads, caps, S: kindCount(dt, "S", zi, m), R: kindCount(dt, "R", zi, m), T: kindCount(dt, "T", zi, m) };
+  }
+  function fzones() {
+    const { m, dt } = fd(FEED);
+    $("fz-h").textContent = `${m.zones.length} vùng · ${m.label}`;
+    $("b-fzones").innerHTML = `<table><thead><tr><th>Vùng</th><th>Vùng cha</th><th class="r">kV</th><th class="r">kW</th><th class="r">Bus</th><th class="r">Điểm tải</th><th class="r">Dao · ĐA · MBA</th></tr></thead><tbody>${m.zones.map((z, zi) => { const q = zoneStats(m, dt, zi);
+      return `<tr class="click ${z.name === selZone ? "sel" : ""}" data-zn="${z.name}"><td class="mono">${z.name}</td><td class="mono">${z.parent || "trạm"}</td><td class="r">${z.kv_ll}</td><td class="r">${fmt(z.kw)}</td><td class="r">${fmt(z.buses)}</td><td class="r">${fmt(q.loads.length)}</td><td class="r">${q.S} · ${q.R} · ${q.T}</td></tr>`; }).join("")}</tbody></table>
+      <p class="note">Vùng là đoạn lưới giữa các thiết bị đo theo cách đặt của nghiên cứu. Bấm một vùng để bay tới trong 3D; ở tầng 2 sẽ mở tầng 3.</p>`;
+    $("b-fzones").querySelectorAll("[data-zn]").forEach(r => r.addEventListener("click", () => pickZone(r.dataset.zn)));
+  }
+  function fzone() {
+    const { m, dt } = fd(FEED), zi = m.zones.findIndex(z => z.name === selZone), z = m.zones[zi];
+    if (!z) { $("b-fzone").innerHTML = ""; return; }
+    const q = zoneStats(m, dt, zi), path = []; let p = z; while (p) { path.unshift(p.name); p = m.zones.find(x => x.name === p.parent); }
+    const kids = m.zones.filter(x => x.parent === z.name).map(x => x.name), ph = [1, 2, 3].map(n => (dt.edge_phases || []).filter((v, i) => v === n && m.edges[i] && m.edges[i][2] === zi).length);
+    const top = q.loads.slice().sort((a, c) => c[1] - a[1]).slice(0, 8);
+    $("fz1-h").textContent = `Vùng ${z.name} · ${m.label}`;
+    $("b-fzone").innerHTML = `<div class="kv"><span>Đường cấp từ trạm</span><span>${path.join(" › ")}</span><span>Vùng con</span><span>${kids.join(", ") || "không có"}</span>
+      <span>Phần tử cấp vào vùng</span><span>${z.line}</span><span>Bus đầu vùng</span><span>${m.buses[z.start] ? m.buses[z.start][0] : ""}</span>
+      <span>Điện áp</span><span>${z.kv_ll} kV</span><span>Tải trong vùng</span><span>${fmt(z.kw)} kW</span><span>Bus / điểm tải</span><span>${fmt(z.buses)} / ${fmt(q.loads.length)}</span>
+      <span>Đoạn 1 / 2 / 3 pha</span><span>${ph.join(" / ")}</span><span>Dao / điều áp / máy biến áp</span><span>${q.S} / ${q.R} / ${q.T}</span>
+      <span>Tụ bù</span><span>${q.caps.map(c => `${m.buses[c[0]][0]} (${fmt(c[1])} kvar)`).join(", ") || "không có"}</span></div>
+      ${top.length ? `<div class="sec">Điểm tải lớn nhất trong vùng</div><table><thead><tr><th>Bus</th><th class="r">kW</th></tr></thead><tbody>${top.map(l => `<tr><td class="mono">${m.buses[l[0]][0]}</td><td class="r">${fmt(l[1])}</td></tr>`).join("")}</tbody></table>` : ""}
+      <p class="note">Lưới này không có bản ghi sự cố phát lại; tầng 3 chỉ hiện cấu trúc vùng theo dữ liệu lưới mẫu.</p>`;
+  }
+  function pickZone(z) { selZone = z; if (tw) tw.flyTo(z); if (LAY === "C2") { LAY = "C3"; applyLayout(); } else paint(); }
+  function paintFeeder() {
+    const { m, b } = fd(FEED), r = MAPS.feeders[REPLAY].label;
+    $("hdr").innerHTML = `<div><span class="ttl">Feeder Monitor</span><span class="k">${m.label} · ${b.head_kv_ll} kV · ${b.freq_hz} Hz · ${m.zones.length} vùng · ${b.devices} thiết bị đo</span></div>
+      <div><span class="mode" style="color:var(--ink2)">XEM CẤU TRÚC</span><span class="k">không có sự cố phát lại cho lưới này</span></div>
+      <div><span class="k">Tải danh định</span><span class="v">${fmt(b.nominal_kw)} kW</span></div>
+      <div><span class="k">Đúng vùng: GBDT / GNN / FPI</span><span class="v">${pct(b.gbdt_acc)} / ${pct(b.gnn_acc)} / ${pct(b.fpi_acc)}</span></div>
+      <div><span class="k">Kết luận</span><span class="v" style="font-family:var(--f)">${VERD[b.verdict] || b.verdict}</span></div>`;
+    $("banner").className = "banner ok";
+    $("banner").innerHTML = `<span class="bt">Chỉ ${r} có ${D.incidents.length} sự cố phát lại. Lưới này hiện cấu trúc lưới và kết quả mô hình trên ${fmt(b.events)} sự cố mô phỏng.</span><span class="sp" style="flex:1"></span><button id="go-rep">Xem sự cố trên ${r}</button>`;
+    $("go-rep").addEventListener("click", () => setFeed(REPLAY, "C1"));
+    finfo(); fbench1(); fzones(); fzone();
+  }
+  function fleetHdr(cnt) {
+    const kv = FEEDS.map(k => fd(k).b.head_kv_ll).filter(v => v != null), uns = FEEDS.filter(k => fd(k).b.role && fd(k).b.role !== "train_cv");
+    return `<div><span class="ttl">Feeder Monitor</span><span class="k">${FEEDS.length} lưới thử · ${Math.min(...kv)}–${Math.max(...kv)} kV đầu tuyến</span></div>
+      <div><span class="mode">PHÁT LẠI MÔ PHỎNG</span><span class="k">${it.id} trên ${MAPS.feeders[REPLAY].label} · không nối SCADA thật</span></div>
+      <div><span class="k">Đồng hồ sự cố</span><span class="v">T+${t < 10 ? t.toFixed(1) : Math.round(t)} phút</span></div>
+      <div><span class="k">Lưới chưa thấy khi học đạt</span><span class="v">${uns.filter(k => fd(k).b.verdict === "Pass").length} / ${uns.length}</span></div>
+      <div><span class="k">Cảnh báo chưa xác nhận</span><span class="sev"><span class="sevb p1 ${cnt(1) ? "blink" : ""}">P1 ${cnt(1)}</span><span class="sevb p2">P2 ${cnt(2)}</span><span class="sevb p3">P3 ${cnt(3)}</span></span></div>`;
+  }
+
+  /* ---------- 3D (feeder3d.js): one scene at a time, rebuilt when the feeder or scene style changes ---------- */
+  let tw = null, twKey = "", twTheme = ["night", "day", "blueprint"].includes(QS.get("scene")) ? QS.get("scene") : "night", twLayer = "state";
+  const hex = n => "#" + (n >>> 0).toString(16).padStart(6, "0");
+  async function ensure3D() {
+    if (!pool.t3d.offsetParent || !window.Feeder3D) return;           // only when the 3D panel is on screen
+    const key = FEED + "|" + twTheme; if (twKey === key) return;
+    twKey = key; if (tw) { tw.dispose(); tw = null; }
+    $("tw-chips").innerHTML = ""; $("tw-leg").innerHTML = ""; $("tw-msg").textContent = "Đang dựng lưới 3D…";
+    const { m, dt } = fd(FEED); let api;
+    try { api = await Feeder3D.create($("tw-box"), { feeder: m, details: dt, theme: twTheme, reduceMotion: matchMedia("(prefers-reduced-motion: reduce)").matches, onPick: pick3d, onFrame: placeChips }); }
+    catch (e) { $("tw-msg").textContent = "Không dựng được 3D (" + (e && e.message ? e.message : "lỗi tải thư viện") + ")."; twKey = ""; return; }
+    if (twKey !== key) { api.dispose(); return; }
+    tw = api; tw.feed = FEED; $("tw-msg").textContent = "";
+    if (LAY === "C3" && FEED !== REPLAY && selZone) tw.flyTo(selZone);
+    $("tw-chips").innerHTML = m.zones.map(z => `<div class="chip3" data-z="${z.name}"><i></i><span>${z.name}</span><small></small></div>`).join("") + `<div class="chip3 alert" data-z="alert" hidden><span>Sự cố</span><small></small></div>`;
+    $("tw-chips").querySelectorAll(".chip3").forEach(c => c.addEventListener("click", () => pick3d(c.dataset.z)));
+    paint3d();
+  }
+  function placeChips(api) {
+    $("tw-chips").querySelectorAll(".chip3").forEach(c => { const k = c.dataset.z; if (k === "alert" && c.dataset.on !== "1") { c.hidden = true; return; }
+      const [x, y, v] = api.project(k); c.hidden = !v; if (v) c.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-100%)`; });
+  }
+  function pick3d(k) {
+    if (!k) return;
+    if (k === "alert") { if (FEED === REPLAY) { selDev = pz; LAY = "C3"; applyLayout(); } return; }
+    if (FEED === REPLAY) { if (tw) tw.flyTo(k); pick(k); } else pickZone(k);
+  }
+  function paint3d() {
+    if (!tw || tw.feed !== FEED) return;              // the scene of the previous feeder is about to be replaced
+    const { m } = fd(FEED), rep = FEED === REPLAY && it, P = tw.PAL, c = tw.counts;
+    const ZST = { live: [ZS.live[0], hex(P.live)], dark: [ZS.dark[0], hex(P.dark)], iso: [ZS.iso[0], hex(P.iso)], tie: [ZS.tie[0], hex(P.tie)] };
+    tw.setZones(rep ? (z => zoneState(z)) : null, twLayer);
+    tw.setAlert(rep && stage() < 2 ? String(it.bus) : null);
+    tw.setSelected(rep ? (ZONES.includes(selDev) ? selDev : pz) : selZone);
+    $("tw-chips").querySelectorAll(".chip3").forEach(ch => { const k = ch.dataset.z;
+      if (k === "alert") { ch.dataset.on = rep && stage() < 2 ? "1" : "0"; ch.querySelector("small").textContent = rep ? `bus ${it.bus} · ${it.ftype} · ${it.r_ohm} Ω` : ""; return; }
+      const z = m.zones.find(q => q.name === k), st = rep ? zoneState(k) : "live";
+      ch.querySelector("i").style.background = ZST[st][1]; ch.querySelector("small").textContent = rep ? ZST[st][0] : `${fmt(z.kw)} kW`;
+      ch.classList.toggle("sel", rep ? k === (ZONES.includes(selDev) ? selDev : pz) : k === selZone); });
+    const dot = (col, txt) => `<span><i style="background:${col}"></i>${txt}</span>`;
+    $("tw-leg").innerHTML = (rep && twLayer === "state" ? Object.values(ZST).map(([t1, col]) => dot(col, t1)).join("") : twLayer === "zone" ? "<span>Màu dây theo vùng</span>" : "<span>Mọi vùng có điện (không có sự cố phát lại)</span>")
+      + dot(hex(P.sw), `dao ${c.switches}`) + dot(hex(P.reg), `điều áp ${c.regulators}`) + dot(hex(P.xf), `máy biến áp ${c.transformers}`) + dot(hex(P.cap), `tụ ${c.caps}`)
+      + `<span>nhà = điểm tải ${fmt(c.buildings)}</span><span class="ill">Nhà, đồi, cây, chim là minh họa; lưới mẫu không có vị trí thật</span>`;
+    $("tw-sub").textContent = `${m.label} · ${fmt(c.lines)} đoạn nối · ${m.zones.length} vùng`;
+  }
+  pool.t3d.querySelectorAll("[data-th]").forEach(b => b.addEventListener("click", () => { twTheme = b.dataset.th; pool.t3d.querySelectorAll("[data-th]").forEach(x => x.classList.toggle("on", x === b)); ensure3D(); }));
+  pool.t3d.querySelectorAll("[data-tl]").forEach(b => b.addEventListener("click", () => { twLayer = b.dataset.tl; pool.t3d.querySelectorAll("[data-tl]").forEach(x => x.classList.toggle("on", x === b)); paint3d(); }));
+  pool.t3d.querySelectorAll("[data-th]").forEach(x => x.classList.toggle("on", x.dataset.th === twTheme));
+  $("tw-home").addEventListener("click", () => tw && tw.home());
+  $("tw-top").addEventListener("click", () => tw && tw.topDown());
+
+  function toast(e) {
+    const d = document.createElement("div"); d.className = "p" + e.p; d.innerHTML = `<b>P${e.p} · ${e.tag}</b> ${e.msg}`; $("toast").appendChild(d);
+    setTimeout(() => d.remove(), 4500); while ($("toast").children.length > 3) $("toast").firstChild.remove();
+  }
+
+  /* ---------- playback ---------- */
+  let playing = null;
+  const marks = () => [...new Set(events.map(e => e.t))].sort((a, b) => a - b);
+  $("t").addEventListener("input", e => { t = +e.target.value; paint(); });
+  $("nextb").addEventListener("click", () => { const n = marks().find(m => m > t + 1e-6); t = n === undefined ? 0 : n; if (t === 0) shown = new Set(); paint(); });
+  $("playb").addEventListener("click", () => {
+    if (playing) { clearInterval(playing); playing = null; $("playb").textContent = "▶ Phát"; return; }
+    if (t >= tEnd) { t = 0; shown = new Set(); acked = new Set(); }
+    $("playb").textContent = "❚❚ Dừng";
+    // time runs on a log scale (the switching happens in the first minute, the repair takes hours); ×1 ≈ 60 s overall
+    let u = Math.log1p(t) / Math.log1p(tEnd);
+    playing = setInterval(() => { u = Math.min(1, u + 0.1 * (+$("speed").value) / 60); t = Math.expm1(u * Math.log1p(tEnd)); paint(); if (u >= 1) { clearInterval(playing); playing = null; $("playb").textContent = "▶ Phát"; } }, 100);
+  });
+  $("ackall").addEventListener("click", () => { events.filter(e => e.t <= t).forEach(e => acked.add(e.id)); paint(); });
+  pool.map.querySelectorAll("[data-ml]").forEach(b => b.addEventListener("click", () => { mapLayer = b.dataset.ml; pool.map.querySelectorAll("[data-ml]").forEach(x => x.classList.toggle("on", x === b)); paint(); }));
+  window.addEventListener("resize", () => paint());
+
+  selZone = MAPS.feeders[FEED].zones[0] ? MAPS.feeders[FEED].zones[0].name : null;
+  it = D.incidents[K]; load(K); applyLayout();
+});
+</script>
+</body>
+</html>

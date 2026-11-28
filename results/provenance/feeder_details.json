@@ -1,0 +1,11 @@
+{
+  "producer": "feeder_details",
+  "command": "export_feeder_details.py",
+  "written_utc": "2026-11-27T17:18:21+00:00",
+  "git_commit": "07c0244352525db87aa3b8654a0f31fb1847b027",
+  "source_clean": false,
+  "python": "3.13.2",
+  "files": {
+    "results/feeders/feeder_details.json": "7e1f453d788d9d6d6e5ab3592cf6560c01039aaca86b1f8fedf627040e2c185b"
+  }
+}

@@ -94,6 +94,9 @@ def main() -> None:
         meas = {d: {key: round(float(r[f"{d}_{key}"]), 4 if key.startswith(("V", "dV")) else 1)
                     for key in ("Ia", "Ib", "Ic", "I0", "dIa", "dIb", "dIc", "Va", "Vb", "Vc", "dVa", "dVb", "dVc")}
                 for d in DEVICES}
+        for d in DEVICES:   # pre-fault voltage magnitude: dV = |V_fault| - |V_pre|, so |V_pre| = |V_fault| - dV
+            for ph in "abc":
+                meas[d][f"V{ph}pre"] = round(float(r[f"{d}_V{ph}"] - r[f"{d}_dV{ph}"]), 4)
         incidents.append({
             "id": f"INC-{1001 + k}",
             "bus": r.bus, "zone": r.zone, "ftype": r.ftype, "phases": str(r.phases),
@@ -115,6 +118,26 @@ def main() -> None:
         if m and cur:
             orders[cur].append(m.group(1))
 
+    # outage over time for each fault zone, with the same rule as shf.restoration.kw_minutes: the fault zone
+    # and the healthy zones no tie can carry stay dark until repair (manual + repair minutes); every other zone
+    # is back after the automated (or, conventionally, the manual) switching time. Checked against restoration.csv.
+    zkw = {z["zone"]: float(z["kW"]) for z in zones}
+    total = sum(zkw.values())
+    t_auto, t_man, t_rep = config.T_AUTOMATED_MIN, config.T_MANUAL_MIN, config.T_REPAIR_MIN
+    outage = {}
+    for row in rcsv(RES / "restoration.csv"):
+        dark = [row["fault_zone"]] + [z for z in row["unserved_healthy"].split() if z in zkw]   # "-" means none
+        kw_dark = sum(zkw[z] for z in dark)
+        e_auto = kw_dark * (t_man + t_rep) + (total - kw_dark) * t_auto
+        e_conv = kw_dark * (t_man + t_rep) + (total - kw_dark) * t_man
+        assert abs(e_auto - float(row["kWmin_automated"])) < 1 and abs(e_conv - float(row["kWmin_conventional"])) < 1, row
+        outage[row["fault_zone"]] = {
+            "dark_until_repair": dark, "kw_dark_until_repair": kw_dark, "kw_total": total,
+            "steps_automated": [[0, total], [t_auto, kw_dark], [t_man + t_rep, 0]],
+            "steps_conventional": [[0, total], [t_man, kw_dark], [t_man + t_rep, 0]],
+            "kWmin_automated": e_auto, "kWmin_conventional": e_conv,
+        }
+
     data = {
         "note": "Simulated incidents from the IEEE 123-bus fault sweep. ML predictions come from a model "
                 "trained without the incident buses (unseen-bus test).",
@@ -131,6 +154,8 @@ def main() -> None:
             "timing_min": metrics["restoration"]["timing_assumption_min"],
             "total_kw": metrics["base_case"]["total_kW"],
         },
+        "outage": outage,
+        "timing": {"automated_min": t_auto, "manual_min": t_man, "repair_min": t_rep},
         "incidents": incidents,
     }
     OUT.parent.mkdir(exist_ok=True)

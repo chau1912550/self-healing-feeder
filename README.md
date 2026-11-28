@@ -54,7 +54,7 @@ flowchart LR
 Every number in this repository is computed programmatically from [`results/`](results/) and checked by [`harness/facts.toml`](harness/facts.toml). Verify every SHA-256 hash, prose number, link, secret guard, and unit test locally:
 
 ```bash
-python -m shf.provenance          # verifies all 26 SHA-256 manifests / 60 result files (0 changed, 0 missing, 0 unrecorded)
+python -m shf.provenance          # verifies all 28 SHA-256 manifests / 68 result files (0 changed, 0 missing, 0 unrecorded)
 python harness/check.py --tests   # recomputes every prose number from results/, checks links, secrets, provenance & pytest
 ```
 

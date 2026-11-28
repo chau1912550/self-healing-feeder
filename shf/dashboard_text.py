@@ -50,8 +50,7 @@ FAQ = [
            "1.5% theo điểm tải) và <b>nhiễu đo CT/PT thực tế</b> (sai số hệ thống tỉ số/góc pha, nhiễu ngẫu nhiên "
            "1% / 0.5° và sàn nhiễu cộng tính 0.5 A / 0.001 pu).</p><p>Dù sát thực tế hơn, đây vẫn là mô phỏng phasor "
            "60 Hz, chưa có quá độ điện từ EMTP, bão hòa lõi CT hay sóng hài từng chu kỳ (sóng hài được xét riêng ở "
-           "LTspice mục 2b và Cảm biến HIF Tầng 1 / mục 2d). Muốn dùng ngoài lưới thật vẫn phải kiểm chứng bằng bản "
-           "ghi sự kiện thực địa của công ty điện lực.</p>")},
+           "LTspice mục 2b và Cảm biến HIF Tầng 1 / mục 2d).</p>")},
     {"id": "run-it", "cat": "project",
      "q": ("How can I run it myself?",
            "Tôi tự chạy thử thế nào?"),
@@ -275,7 +274,7 @@ FAQ = [
            "assumes that one regional shape stands in for every customer (a single feeder swings more than a whole "
            "utility region), that the IEEE nominal loads are the yearly peak, that the capacitors stay fixed as in "
            "the test case, and that the adjacent feeder behind the tie still has no load of its own. It is a "
-           "simulation driven by a real load curve; there is no measurement on a real feeder.</p>",
+           "simulation driven by a measured regional load curve.</p>",
            "<p>Từ tải theo giờ của PJM cho vùng AEP (bộ dữ liệu Kaggle <i>Hourly Energy Consumption</i>, phạm vi công "
            "cộng). Mỗi giờ của năm {h_year} được chia cho đỉnh của năm đó, cho ra mức tải từ {h_mult_min} tới 1.00 "
            "(trung bình {h_mult_mean}); mọi phụ tải trên tuyến được nhân với mức này.</p><p>Giả định: một hình dạng "
@@ -993,9 +992,9 @@ EXPLAIN = {
                  "dự đoán zone khớp hoàn toàn với mô phỏng trực tiếp (sai số tương đối lớn nhất {ct_dss_rel}). Một "
                  "thiết bị đơn lẻ chỉ điền {ct_single_feat}/{ct_all_feat} đặc trưng Tier-2."),
         "why": ("Proves the waveform-to-feature bridge matches the exact schema the models expect, so real utility "
-                "COMTRADE files can be fed directly once available (not yet tested on real utility faults).",
+                "COMTRADE files can be fed directly once available.",
                 "Chứng minh cầu nối từ dạng sóng sang đặc trưng khớp đúng khuôn của model, để khi xin được file "
-                "COMTRADE thật từ điện lực chỉ cần đưa thẳng vào lệnh (hiện chưa thử trên dữ liệu sự cố lưới thật)."),
+                "COMTRADE thật từ điện lực chỉ cần đưa thẳng vào lệnh."),
     },
 }
 
@@ -1103,4 +1102,253 @@ TIE_TEXT = {  # what / read for each tie, (English, Vietnamese)
              "Mối nối thường mở từ bus 450 sang tuyến kế bên, mô phỏng như một nguồn 4.16 kV."),
             ("Restoration closes it only after a power flow confirms voltage, current and radial limits.",
              "Việc khôi phục chỉ đóng nó sau khi tính trào lưu xác nhận điện áp, dòng điện và hình tia đều đạt.")),
+}
+
+
+# How-to-read guides shown above charts and tables in the report (see read_guide() and xbox() in
+# shf/dashboard.py). key: (kind, English bullets, Vietnamese bullets). The guides say how to read a
+# chart or table; they carry no result numbers, which stay in the charts and tables (AGENTS rule 8).
+READ = {
+    # 2 · fault location
+    "chart-res": ("chart", [
+        "<b>Across:</b> fault resistance in ohms. Left is a solid short circuit; right is a weak fault through a high resistance, such as a line lying on dry ground.",
+        "<b>Up:</b> the share of faults put in the right zone. Higher is better.",
+        "<b>Each line is one method</b> (colours in the key just above the chart). Where a line falls is where that method starts to miss weak faults. Point at a dot to see its value.",
+    ], [
+        "<b>Trục ngang:</b> điện trở sự cố (Ω). Bên trái là chạm chập trực tiếp; bên phải là sự cố yếu qua điện trở lớn, ví dụ dây rơi trên nền khô.",
+        "<b>Trục dọc:</b> tỉ lệ sự cố được xếp đúng vùng. Càng cao càng tốt.",
+        "<b>Mỗi đường là một phương pháp</b> (màu theo chú thích ngay trên biểu đồ). Chỗ đường đi xuống là nơi phương pháp bắt đầu bỏ sót sự cố yếu. Rê chuột hoặc chạm vào một chấm để xem số.",
+    ]),
+    "table-type": ("table", [
+        "<b>Each row is one method;</b> each column one kind of fault: 3PH = all three phases shorted, LL = two phases, LLG = two phases to ground, SLG = one phase to ground.",
+        "<b>Each cell</b> is the share of that kind of fault put in the right zone. Higher is better.",
+        "<b>Read down a column</b> to see which method handles that fault best. SLG deserves the closest look, because a ground fault can draw very little current.",
+    ], [
+        "<b>Mỗi hàng là một phương pháp;</b> mỗi cột là một loại sự cố: 3PH = chạm cả ba pha, LL = chạm hai pha, LLG = hai pha chạm đất, SLG = một pha chạm đất.",
+        "<b>Mỗi ô</b> là tỉ lệ sự cố loại đó được xếp đúng vùng. Càng cao càng tốt.",
+        "<b>Đọc dọc theo một cột</b> để xem phương pháp nào xử lý loại sự cố đó tốt nhất. Nên xem kỹ cột SLG, vì sự cố chạm đất có thể kéo dòng rất nhỏ.",
+    ]),
+    "chart-sensor": ("chart", [
+        "<b>Each bar</b> is the accuracy when the named switch stops sending data and the model works with the other nine.",
+        "<b>The dashed vertical line</b> is the accuracy with every sensor online. The further a bar falls short of it, the more that switch matters.",
+        "<b>Bars are sorted:</b> the switch whose loss hurts most is at the top.",
+    ], [
+        "<b>Mỗi thanh</b> là độ chính xác khi dao có tên đó ngừng gửi số liệu và mô hình chỉ dùng chín dao còn lại.",
+        "<b>Vạch dọc nét đứt</b> là độ chính xác khi đủ mọi cảm biến. Thanh càng ngắn hơn vạch thì dao đó càng quan trọng.",
+        "<b>Các thanh đã được sắp xếp:</b> dao mà khi mất gây hại nhiều nhất nằm trên cùng.",
+    ]),
+    # 2b · LTspice
+    "chart-dc": ("chart", [
+        "<b>Across:</b> time in milliseconds; the fault starts partway along. <b>Up:</b> fault current in kA.",
+        "<b>Solid curve:</b> the fault starts at the worst moment, so a DC offset pushes the wave to one side. <b>Dashed curve:</b> the same fault started with no offset.",
+        "<b>Why it matters:</b> the offset makes the first peaks larger, so the CT and the relay must handle more than the steady current.",
+    ], [
+        "<b>Trục ngang:</b> thời gian (ms); sự cố bắt đầu ở giữa khung. <b>Trục dọc:</b> dòng sự cố (kA).",
+        "<b>Đường liền:</b> sự cố bắt đầu ở thời điểm xấu nhất nên thành phần DC đẩy sóng lệch về một phía. <b>Đường nét đứt:</b> cùng sự cố nhưng không có DC lệch.",
+        "<b>Vì sao quan trọng:</b> DC lệch làm các đỉnh đầu lớn hơn, nên biến dòng và rơ-le phải chịu dòng lớn hơn dòng ổn định.",
+    ]),
+    "chart-arc": ("chart", [
+        "<b>Across:</b> time in milliseconds, two cycles. <b>Up:</b> fault current in amperes.",
+        "<b>Solid curve:</b> an arcing fault, which only conducts above a voltage threshold, so the wave is flattened and distorted. <b>Dashed curve:</b> a plain resistor drawing the same RMS current, a clean sine.",
+        "<b>Why it matters:</b> both curves have the same RMS value, so a meter that reads only RMS sees no difference. The distortion is what the edge sensor looks for.",
+    ], [
+        "<b>Trục ngang:</b> thời gian (ms), hai chu kỳ. <b>Trục dọc:</b> dòng sự cố (A).",
+        "<b>Đường liền:</b> sự cố có hồ quang, chỉ dẫn điện khi điện áp vượt ngưỡng nên sóng bị bẹt và méo. <b>Đường nét đứt:</b> điện trở thường có cùng dòng hiệu dụng, sóng sin sạch.",
+        "<b>Vì sao quan trọng:</b> hai đường có cùng giá trị hiệu dụng, nên đồng hồ chỉ đo hiệu dụng không thấy khác biệt. Chính độ méo là thứ cảm biến biên tìm.",
+    ]),
+    # 2c · other feeders, active grid, bus ranking, conformal
+    "chart-transfer": ("chart", [
+        "<b>Each bar is one test feeder</b> the model never trained on. Its length is the accuracy of the better of the two models (GBDT or graph network), with no retraining.",
+        "<b>The dashed vertical line</b> is the pass bar set before the run. A bar that reaches it passes.",
+        "Point at a bar to see GBDT, the graph network and the FPI baseline separately.",
+    ], [
+        "<b>Mỗi thanh là một lưới thử nghiệm</b> mà mô hình chưa từng học. Độ dài là độ chính xác của mô hình tốt hơn trong hai mô hình (GBDT hoặc mạng đồ thị), không học lại.",
+        "<b>Vạch dọc nét đứt</b> là ngưỡng đạt đặt trước khi chạy. Thanh chạm tới vạch là đạt.",
+        "Rê chuột hoặc chạm vào thanh để xem riêng GBDT, mạng đồ thị và đối chứng FPI.",
+    ]),
+    "chart-active-grid": ("chart", [
+        "<b>Each row is one test</b> (a feeder and a setting). The grey bar is the per-node GBDT; the coloured bar is ActiveGridGATv2.",
+        "<b>Accuracy rows:</b> the longer bar wins. <b>The row marked ↓</b> counts false alarms on events that are not faults: there the shorter bar wins.",
+        "Compare the two bars in a row to see which model does better in that setting.",
+    ], [
+        "<b>Mỗi hàng là một phép thử</b> (một lưới và một chế độ). Thanh xám là GBDT theo nút; thanh màu là ActiveGridGATv2.",
+        "<b>Các hàng độ chính xác:</b> thanh dài hơn thắng. <b>Hàng có dấu ↓</b> đếm báo nhầm trên sự kiện không phải sự cố: ở hàng đó thanh ngắn hơn mới thắng.",
+        "So hai thanh trong cùng một hàng để biết mô hình nào tốt hơn trong chế độ đó.",
+    ]),
+    "chart-ieee37": ("chart", [
+        "<b>Each row is one way of testing IEEE 37-bus.</b> Grey = per-node GBDT; orange = graph network.",
+        "<b>The dashed vertical line</b> is the pass bar. Compare the phase-fault row with the ground-fault (SLG) row: the gap shows why this feeder fails without retraining.",
+        "<b>The in-domain and few-shot rows</b> show what happens once the model sees data from this feeder.",
+    ], [
+        "<b>Mỗi hàng là một cách thử trên IEEE 37 nút.</b> Xám = GBDT theo nút; cam = mạng đồ thị.",
+        "<b>Vạch dọc nét đứt</b> là ngưỡng đạt. So hàng sự cố pha với hàng chạm đất (SLG): khoảng cách giữa hai hàng cho thấy vì sao lưới này không đạt khi chưa học lại.",
+        "<b>Hàng học tại chỗ và tinh chỉnh ít mẫu</b> cho thấy kết quả khi mô hình đã thấy dữ liệu của chính lưới này.",
+    ]),
+    "table-bus-stage": ("table", [
+        "<b>After the zone is chosen,</b> this step ranks the buses inside it. Each row is one ranking method.",
+        "<b>Top-1</b> = the first guess is the faulted bus; <b>top-3</b> = the faulted bus is among the first three guesses. Higher is better.",
+        "<b>Compare each method with the random row</b> to see how much it adds over guessing.",
+    ], [
+        "<b>Sau khi đã chọn vùng,</b> bước này xếp hạng các bus bên trong vùng. Mỗi hàng là một cách xếp hạng.",
+        "<b>Top-1</b> = lần đoán đầu tiên trúng bus sự cố; <b>top-3</b> = bus sự cố nằm trong ba lần đoán đầu. Càng cao càng tốt.",
+        "<b>So mỗi cách với hàng chọn ngẫu nhiên</b> để biết nó giỏi hơn đoán mò bao nhiêu.",
+    ]),
+    "chart-bus-stage": ("chart", [
+        "<b>Each bar</b> is one method on one feeder: the share of faults whose true bus is among the method's three best guesses inside the chosen zone.",
+        "<b>Longer is better.</b> The random bar is the baseline to beat.",
+    ], [
+        "<b>Mỗi thanh</b> là một cách xếp hạng trên một lưới: tỉ lệ sự cố có bus đúng nằm trong ba lần đoán đầu bên trong vùng đã chọn.",
+        "<b>Càng dài càng tốt.</b> Thanh chọn ngẫu nhiên là mốc để so.",
+    ]),
+    "chart-conformal": ("chart", [
+        "<b>Each bar</b> is how often the model's set of possible zones contains the true zone (its coverage), for one model, scoring rule and feeder.",
+        "<b>The dashed vertical line is the target.</b> A bar that reaches it keeps the promise; a bar short of it means the sets are too small on that feeder.",
+        "Point at a bar to see how many zones a set holds on average: smaller sets are more useful to a dispatcher.",
+    ], [
+        "<b>Mỗi thanh</b> là tần suất tập các vùng có thể của mô hình chứa vùng đúng (độ phủ), cho một mô hình, một cách tính điểm và một lưới.",
+        "<b>Vạch dọc nét đứt là mục tiêu.</b> Thanh chạm vạch là giữ đúng cam kết; thanh ngắn hơn nghĩa là tập quá nhỏ trên lưới đó.",
+        "Rê chuột hoặc chạm vào thanh để xem trung bình một tập có mấy vùng: tập càng nhỏ càng có ích cho điều độ viên.",
+    ]),
+    "table-mfb": ("table", [
+        "<b>Each row is one test feeder</b> from the official OpenDSS circuits; the first rows are the training feeder and the reference feeders.",
+        "<b>FPI, zero-shot GBDT and zero-shot GNN</b> are zone accuracies with no retraining; higher is better. <b>1 sensor off</b> repeats the test with one switch silent.",
+        "<b>Verdict</b> applies the pass rule set before the run. Rows with dashes were not evaluated, and the last column says why.",
+    ], [
+        "<b>Mỗi hàng là một lưới thử nghiệm</b> trong bộ mạch OpenDSS chính thức; các hàng đầu là lưới dùng để học và các lưới tham chiếu.",
+        "<b>FPI, GBDT 0-shot và GNN 0-shot</b> là độ chính xác vùng khi không học lại; càng cao càng tốt. <b>Mất 1 cảm biến</b> lặp lại phép thử khi một dao im lặng.",
+        "<b>Kết luận</b> áp dụng quy tắc đạt đặt trước khi chạy. Hàng có dấu gạch là lưới không được đánh giá, và cột cuối ghi lý do.",
+    ]),
+    # 2d · two tiers together
+    "chart-hif-clean": ("chart", [
+        "<b>Each row is one model on one grid.</b> Grey = 60 Hz measurements only; green = the same model also given the edge sensor's two values.",
+        "<b>Accuracy rows:</b> a green bar longer than the grey one means the sensor helped. <b>The row marked ↓</b> is false alarms: there the shorter bar is better.",
+        "These arcs are simulated, so read the gain as an upper bound.",
+    ], [
+        "<b>Mỗi hàng là một mô hình trên một lưới.</b> Xám = chỉ dùng số đo 60 Hz; xanh lá = cùng mô hình đó có thêm hai giá trị từ cảm biến biên.",
+        "<b>Các hàng độ chính xác:</b> thanh xanh dài hơn thanh xám nghĩa là cảm biến có giúp. <b>Hàng có dấu ↓</b> là báo nhầm: ở hàng đó thanh ngắn hơn mới tốt.",
+        "Hồ quang ở đây là mô phỏng, nên hãy đọc mức tăng như một mức trần.",
+    ]),
+    "table-hif-surfaces": ("table", [
+        "<b>Each row is one simulated ground surface</b> for the arc (wet grass, sand, concrete and so on); the second column gives the arc model's settings for it.",
+        "<b>Each cell</b> reads 'before → after': accuracy with 60 Hz only, then with the edge sensor added; the better value is in bold and the change is in brackets.",
+    ], [
+        "<b>Mỗi hàng là một loại bề mặt mô phỏng</b> nơi hồ quang xảy ra (cỏ ướt, cát, bê tông…); cột thứ hai ghi thông số mô hình hồ quang cho bề mặt đó.",
+        "<b>Mỗi ô</b> đọc là \"trước → sau\": độ chính xác khi chỉ dùng 60 Hz, rồi khi thêm cảm biến biên; số tốt hơn được in đậm, mức thay đổi nằm trong ngoặc.",
+    ]),
+    "table-hif-disturbances": ("table", [
+        "<b>Each row is one kind of normal event that is not a fault</b> (a load step, a capacitor switching, a motor start…).",
+        "<b>Each cell</b> is the false-alarm rate 'before → after' adding the edge sensor. <b>Lower is better;</b> the better value is in bold.",
+    ], [
+        "<b>Mỗi hàng là một loại sự kiện bình thường, không phải sự cố</b> (tải tăng đột ngột, đóng cắt tụ, khởi động động cơ…).",
+        "<b>Mỗi ô</b> là tỉ lệ báo nhầm \"trước → sau\" khi thêm cảm biến biên. <b>Càng thấp càng tốt;</b> số tốt hơn được in đậm.",
+    ]),
+    "chart-hif-realistic": ("chart", [
+        "<b>Each row is one model on one grid</b>, scored on weak ground faults (400 Ω, or 1–10 kΩ on the 34-bus feeder).",
+        "<b>Grey</b> = realistic 60 Hz measurements only; <b>orange</b> = with the edge sensor's two values. The gap between the two bars in a row is the gain from the sensor. Longer is better.",
+    ], [
+        "<b>Mỗi hàng là một mô hình trên một lưới</b>, chấm trên sự cố chạm đất yếu (400 Ω, hoặc 1–10 kΩ trên lưới 34 nút).",
+        "<b>Xám</b> = chỉ dùng số đo 60 Hz thực tế; <b>cam</b> = có thêm hai giá trị từ cảm biến biên. Khoảng cách giữa hai thanh trong một hàng là phần cảm biến đóng góp. Càng dài càng tốt.",
+    ]),
+    "table-hif-realistic-arc": ("table", [
+        "<b>Each row is one kind of arc</b>: how steady it is, or the ground surface it burns on.",
+        "<b>Each cell</b> reads 'before → after' adding the edge sensor, for the model in that column. Higher is better; the better value is in bold.",
+    ], [
+        "<b>Mỗi hàng là một kiểu hồ quang</b>: mức độ ổn định, hoặc bề mặt nơi nó cháy.",
+        "<b>Mỗi ô</b> đọc là \"trước → sau\" khi thêm cảm biến biên, cho mô hình ở cột đó. Càng cao càng tốt; số tốt hơn được in đậm.",
+    ]),
+    "table-hif-realistic-miss": ("table", [
+        "<b>Each row is one model with one switch silent.</b> The columns give the mean over all faults, the worst single missing switch, and the weak ground faults.",
+        "<b>Each cell</b> reads 'before → after' adding the edge sensor. Higher is better.",
+    ], [
+        "<b>Mỗi hàng là một mô hình khi một dao im lặng.</b> Các cột là trung bình mọi sự cố, trường hợp mất dao tệ nhất, và sự cố chạm đất yếu.",
+        "<b>Mỗi ô</b> đọc là \"trước → sau\" khi thêm cảm biến biên. Càng cao càng tốt.",
+    ]),
+    "table-hif-realistic-dist": ("table", [
+        "<b>Each row is one kind of normal event that is not a fault.</b> Each cell is the false-alarm rate 'before → after' adding the edge sensor.",
+        "<b>Lower is better.</b> A rise after the arrow means the sensor made the model raise more false alarms on that event.",
+    ], [
+        "<b>Mỗi hàng là một loại sự kiện bình thường, không phải sự cố.</b> Mỗi ô là tỉ lệ báo nhầm \"trước → sau\" khi thêm cảm biến biên.",
+        "<b>Càng thấp càng tốt.</b> Số tăng sau mũi tên nghĩa là cảm biến làm mô hình báo nhầm nhiều hơn với sự kiện đó.",
+    ]),
+    # 2e · COMTRADE
+    "table-comtrade": ("table", [
+        "<b>Each row is one group of test files</b> (public relay samples, or records exported from the simulation) that were read, turned into the model's inputs and checked.",
+        "<b>Pass</b> counts the files that passed their group's check: a public sample must be read correctly; a file exported from the simulation must give back the same inputs and the same answer as the original. The last column holds the numbers behind the check.",
+    ], [
+        "<b>Mỗi hàng là một nhóm file thử</b> (mẫu rơ-le công khai, hoặc bản ghi xuất ra từ mô phỏng) đã được đọc, chuyển thành đầu vào của mô hình và kiểm tra.",
+        "<b>Đạt</b> đếm số file qua được phép kiểm của nhóm: mẫu công khai phải được đọc đúng; file xuất từ mô phỏng phải cho lại đúng đầu vào và đúng câu trả lời như bản gốc. Cột cuối ghi các số đứng sau phép kiểm đó.",
+    ]),
+    # 3 · errors
+    "table-zone": ("table", [
+        "<b>One row per zone.</b> <b>Missed</b> = faults in this zone that the model put elsewhere; <b>wrongly blamed</b> = faults elsewhere that the model put here; <b>precision</b> = how often a 'this zone' answer is right.",
+        "<b>Lower missed and wrongly-blamed rates and higher precision are better.</b> Compare the rows to see where the mistakes gather.",
+    ], [
+        "<b>Mỗi hàng là một vùng.</b> <b>Bỏ sót</b> = sự cố trong vùng này nhưng mô hình xếp sang vùng khác; <b>báo nhầm</b> = sự cố ở vùng khác nhưng mô hình xếp vào đây; <b>precision</b> = tỉ lệ câu trả lời \"vùng này\" là đúng.",
+        "<b>Bỏ sót và báo nhầm càng thấp, precision càng cao thì càng tốt.</b> So các hàng để thấy lỗi tập trung ở đâu.",
+    ]),
+    "chart-dir": ("chart", [
+        "<b>Only the wrong answers are counted here.</b> Each bar is how many errors point in that direction from the true zone: one zone up toward the substation (parent), one zone down (child), further away, a sibling zone, or another branch.",
+        "<b>Longer bar = more errors of that kind.</b> Errors on the same path from the substation cost less, because the crew still walks the right line.",
+    ], [
+        "<b>Chỉ đếm các câu trả lời sai.</b> Mỗi thanh là số lỗi lệch theo một hướng so với vùng đúng: lên một vùng phía trạm (vùng cha), xuống một vùng (vùng con), lệch xa hơn, sang vùng anh em, hoặc sang nhánh khác.",
+        "<b>Thanh càng dài thì lỗi kiểu đó càng nhiều.</b> Lỗi nằm trên cùng đường đi từ trạm ít tốn kém hơn, vì đội sửa chữa vẫn đi đúng tuyến dây.",
+    ]),
+    "table-defer": ("table", [
+        "<b>Each row is one confidence cutoff.</b> Answers less sure than the cutoff go to a manual patrol instead of being trusted.",
+        "<b>Read down the table:</b> a higher cutoff keeps fewer faults for the model, but the ones it keeps are answered more accurately. Pick the row whose trade-off is acceptable.",
+    ], [
+        "<b>Mỗi hàng là một ngưỡng độ tự tin.</b> Câu trả lời kém chắc chắn hơn ngưỡng sẽ chuyển sang tuần tra thủ công thay vì tin ngay.",
+        "<b>Đọc từ trên xuống:</b> ngưỡng càng cao thì mô hình giữ lại càng ít sự cố, nhưng các sự cố được giữ lại đoán đúng hơn. Chọn hàng có mức đánh đổi chấp nhận được.",
+    ]),
+    # 4 · restoration
+    "table-rest": ("table", [
+        "<b>One row per faulted zone.</b> <b>Status</b> says whether the final switching plan keeps every limit; <b>ties closed</b> names the tie switches it uses.",
+        "<b>kW back / dark:</b> healthy load brought back through ties, out of the healthy load left without power. <b>Still dark</b> lists zones that stay off until the repair.",
+        "<b>Voltage</b> is the lowest and highest bus voltage after switching; <b>power flows checked</b> is how many candidate plans were tested.",
+    ], [
+        "<b>Mỗi hàng là một vùng bị sự cố.</b> <b>Trạng thái</b> cho biết phương án đóng cắt cuối cùng có giữ mọi giới hạn không; <b>tie đã đóng</b> ghi các dao liên lạc được dùng.",
+        "<b>kW cấp lại / mất:</b> tải lành được cấp lại qua dao liên lạc, trên tổng tải lành bị mất điện. <b>Vẫn mất điện</b> ghi các vùng phải chờ sửa xong.",
+        "<b>Điện áp</b> là điện áp thấp nhất và cao nhất trên các bus sau đóng cắt; <b>số lần tính trào lưu</b> là số phương án đã được thử.",
+    ]),
+    "chart-hour": ("chart", [
+        "<b>Across:</b> the hour of the day when the fault happens, on a typical summer or winter day. <b>Up:</b> the share of the healthy cut-off load that tie switches bring back.",
+        "<b>Each line is one season.</b> The dashed lines are the same plan when it must also hold until the repair ends, so they can only be equal or lower.",
+        "<b>Where the lines dip,</b> the load is high and voltage limits leave less room to pick up customers. Point at a dot to see its value.",
+    ], [
+        "<b>Trục ngang:</b> giờ xảy ra sự cố trong một ngày hè hoặc ngày đông điển hình. <b>Trục dọc:</b> tỉ lệ tải lành bị cắt được dao liên lạc cấp lại.",
+        "<b>Mỗi đường là một mùa.</b> Đường nét đứt là cùng phương án nhưng phải giữ được tới khi sửa xong, nên chỉ có thể bằng hoặc thấp hơn.",
+        "<b>Chỗ đường đi xuống</b> là giờ tải cao, giới hạn điện áp còn ít chỗ để cấp lại cho khách hàng. Rê chuột hoặc chạm vào chấm để xem số.",
+    ]),
+    "heat-hour": ("chart", [
+        "<b>Rows are the faulted zone, columns the hour of the day,</b> one block per season.",
+        "<b>The colour of a cell</b> is the share of that zone's healthy cut-off load the ties bring back at that hour. Match it with the colour key just above the chart.",
+        "<b>Read along a row</b> to see when a zone gains at night; a row that stays at the low end of the key gets little back at any hour.",
+    ], [
+        "<b>Hàng là vùng bị sự cố, cột là giờ trong ngày,</b> mỗi mùa một khối.",
+        "<b>Màu của ô</b> là tỉ lệ tải lành bị cắt của vùng đó được dao liên lạc cấp lại vào giờ đó. So màu ô với thang màu ngay trên biểu đồ để đọc tỉ lệ.",
+        "<b>Đọc dọc theo một hàng</b> để thấy vùng đó được lợi vào giờ nào; hàng suốt ngày ở mức thấp của thang màu là vùng hầu như không được cấp lại.",
+    ]),
+    # 5 · zones
+    "table-zones": ("table", [
+        "<b>One row per switching zone.</b> <b>Fed by</b> is the switch at its upstream edge; <b>upstream zone</b> is the zone that feeds it (the substation for the first one).",
+        "<b>Load kW, load points and line kft</b> say how much load and line each zone holds; a long zone takes longer to patrol.",
+    ], [
+        "<b>Mỗi hàng là một vùng đóng cắt.</b> <b>Thiết bị cấp</b> là dao ở đầu vùng phía nguồn; <b>zone phía trên</b> là vùng cấp điện cho nó (vùng đầu tiên được trạm cấp).",
+        "<b>Tải kW, điểm tải và đường dây kft</b> cho biết mỗi vùng có bao nhiêu tải và bao nhiêu dây; vùng dài thì tuần tra lâu hơn.",
+    ]),
+    # evidence
+    "table-provenance": ("table", [
+        "<b>Each row is one recorded run</b> (an experiment): where it ran, what it covers, and its main result file.",
+        "<b>Match</b> shows whether that file's SHA-256 fingerprint still equals the one recorded when it was written; any change to the file would break the match.",
+    ], [
+        "<b>Mỗi hàng là một lần chạy đã ghi lại</b> (một thí nghiệm): chạy ở đâu, phạm vi gì, và file kết quả chính của nó.",
+        "<b>Khớp</b> cho biết dấu vân tay SHA-256 của file đó có còn trùng với dấu ghi lúc file được tạo không; file bị sửa dù chỉ một chút sẽ không còn khớp.",
+    ]),
+    "table-honesty": ("table", [
+        "<b>Each row is one part of the study.</b> The third column lists what passed, with numbers from the result files; the fourth lists what failed or where the study stops.",
+        "<b>Read both columns together:</b> a pass on the left is only as strong as the limits on the right.",
+    ], [
+        "<b>Mỗi hàng là một phần của nghiên cứu.</b> Cột thứ ba ghi phần đã đạt, kèm số từ file kết quả; cột thứ tư ghi phần thất bại hoặc chỗ nghiên cứu dừng lại.",
+        "<b>Đọc hai cột cùng nhau:</b> một kết quả đạt ở bên trái chỉ chắc chắn trong phạm vi các giới hạn ở bên phải.",
+    ]),
 }

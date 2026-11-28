@@ -407,3 +407,14 @@ from = "cad/oneline_epri_m1.dxf"
 source = "cad/oneline_epri_m1.dwg"
 export = "exports/oneline_epri_m1.pdf"
 supports = "EPRI M1: A3 zone-level one-line diagram (PDF)"
+
+# Feeder lab scenery: mech/fusion/lab_assets.py runs inside Autodesk Fusion (Scripts and Add-Ins, or the local
+# Fusion MCP server) and builds generic poles, buildings and trees, saves mech/fusion/lab_assets.f3d and writes one
+# STL per part role plus docs/models/lab/manifest.json for docs/lab/scene3d.js. Illustrative parts, no study numbers.
+[[asset]]
+id = "fusion-lab-assets"
+tool = "Autodesk Fusion"
+from = "mech/fusion/lab_assets.py"
+source = "mech/fusion/lab_assets.f3d"
+export = "docs/models/lab/manifest.json"
+supports = "Feeder lab 3D view: poles, buildings (one per load point) and trees (STL per role, sizes in the manifest)"

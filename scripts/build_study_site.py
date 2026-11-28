@@ -1060,6 +1060,43 @@ def build_extensions(built_from: list[str]) -> dict:
             },
         }
 
+    # 6b. Study #12: the same v2 run with real VeHIF arc shapes (research/hif-fusion-realistic/PLAN.md, Appendix V).
+    # V1/V2 are scored here once, with the thresholds written in the plan before the run.
+    vp123 = _load("results/hif_fusion_vehif/passive_ieee123.json")
+    va123 = _load("results/hif_fusion_vehif/active_ieee123.json")
+    vsum = _load("results/hif_fusion_vehif/summary.json")
+    if vp123 and va123 and vsum and rp123:
+        V1_MIN_GAIN, V2_MAX_ACC_DROP, V2_MAX_FPR_RISE = 0.15, 0.005, 0.01   # Appendix V (pre-registered)
+        pas = {m: _hf_pair(vp123.get("ablations") or {}, m, _hf_pass) for m in ("ml_full", "per_node_gbdt", "zone_tree_gnn")}
+        act = {m: _hf_pair(va123.get("ablations") or {}, m, _hf_act) for m in ("active_per_node_gbdt", "active_grid_gatv2")}
+        v2em = {m: _hf_pair(rp123.get("ablations") or {}, m, _hf_pass) for m in pas}
+        gain = {m: p["edge"]["slg_400"] - p["base"]["slg_400"] for m, p in pas.items()}
+        kept = {m: gain[m] / (v2em[m]["edge"]["slg_400"] - v2em[m]["base"]["slg_400"]) for m in pas}
+        acc_drop = {m: p["edge"]["accuracy"] - p["base"]["accuracy"] for m, p in pas.items()}
+        fpr_rise = {m: a["edge"]["nofault_fpr"] - a["base"]["nofault_fpr"] for m, a in act.items()}
+        best = max(gain, key=gain.get)
+        ext["hif_fusion_vehif"] = {
+            "available": True,
+            "simulation_only": True,
+            "arc_source": vsum.get("arc_source"),
+            "arc_bank_recordings": vsum.get("arc_bank_recordings"),
+            "runtime_s": vsum.get("runtime_s"),
+            "events": vp123.get("events"),
+            "arcing_events": vp123.get("arcing_events"),
+            "passive_123": pas,
+            "active_123": act,
+            "emanuel_v2_edge_slg_400": {m: v2em[m]["edge"]["slg_400"] for m in pas},
+            "gain_slg_400": gain,
+            "kept_share": kept,
+            "best_model": best,
+            "criteria": {"v1_min_gain": V1_MIN_GAIN, "v2_max_acc_drop": V2_MAX_ACC_DROP, "v2_max_fpr_rise": V2_MAX_FPR_RISE},
+            "verdicts": {
+                "V1": "PASS" if gain[best] >= V1_MIN_GAIN else "FAIL",
+                "V2": "PASS" if (all(d >= -V2_MAX_ACC_DROP for d in acc_drop.values())
+                                 and all(d <= V2_MAX_FPR_RISE for d in fpr_rise.values())) else "FAIL",
+            },
+        }
+
     # 7. 8,760-hour PJM AEP 2017 seasonal restoration study
     hr = _load("results/hourly/hourly.json")
     ls_info = _load("results/hourly/load_shape_info.json")
@@ -1275,10 +1312,11 @@ def build_extensions(built_from: list[str]) -> dict:
 
 def copy_feeder_maps(built_from: list[str]) -> None:
     """Publish the feeder drawing data next to the page (results/feeders/feeder_maps.json)."""
-    src = ROOT / "results" / "feeders" / "feeder_maps.json"
-    if src.exists():
-        (ROOT / "docs" / "study" / "feeder_maps.json").write_bytes(src.read_bytes())
-        built_from.append("results/feeders/feeder_maps.json")
+    for fname in ("feeder_maps.json", "feeder_details.json"):   # details: equipment for the 3D view
+        src = ROOT / "results" / "feeders" / fname
+        if src.exists():
+            (ROOT / "docs" / "study" / fname).write_bytes(src.read_bytes())
+            built_from.append(f"results/feeders/{fname}")
 
 
 def main() -> None:
@@ -1390,6 +1428,9 @@ def main() -> None:
                                 if k not in ("unrelated branch", "sibling (same parent)")),
         "i_fault_at_max_r": kv * 1000 / math.sqrt(3) / max(config.SLG_RESISTANCES),
         "max_r": max(config.SLG_RESISTANCES),
+        # upper bound V_LN / R_f of a ground-fault current, one per simulated resistance (keys match
+        # metrics.json slg_by_resistance); the model page shows it under the resistance slider
+        "i_fault_bound_by_r": {str(float(r)): kv * 1000 / math.sqrt(3) / r for r in config.SLG_RESISTANCES},
         "min_ground_pickup": min(p[1] for p in pick.values()),
         "max_ground_pickup": max(p[1] for p in pick.values()),
         "final_vmax_max": max(r["final_vmax_pu"] for r in rest),

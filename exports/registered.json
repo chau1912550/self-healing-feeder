@@ -71,6 +71,12 @@
     "registered": "2026-11-20",
     "from_sha256": "ef17d9f3aee7816ec3f1d452096b66aced2e3e4aeb8314d19de161dfc9959ec0"
   },
+  "fusion-lab-assets": {
+    "source_sha256": "0dc258d73ea7dd86789b9e2cc8dcb80e12922075ae6c5e2f3ba5b17c15ccec2a",
+    "export_sha256": "5eceef47cc872516c3810f9b338077eb7a3723f833b9b78714b16cb5e81eeac7",
+    "registered": "2026-11-27",
+    "from_sha256": "dcba5620b2830b6d76ee1713242199457061169c7a46f639fe3af00c05299eb2"
+  },
   "mech-auto-switch-glb": {
     "source_sha256": "4afcda7a4b9aaab496d87b0b8fbcc36049a576035a36ddb39a7475488bd8310b",
     "export_sha256": "ffbcac773cfc07dc23342a9a1210a608cc1ab8f3d9deed2a1da4f4bfac7075bb",

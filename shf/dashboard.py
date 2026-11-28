@@ -24,7 +24,7 @@ import shutil
 import numpy as np
 
 from . import config, hif_edge, provenance
-from .dashboard_text import CATEGORIES, EXPLAIN, FAQ, GLOSSARY, MODEL, TIE_TEXT
+from .dashboard_text import CATEGORIES, EXPLAIN, FAQ, GLOSSARY, MODEL, READ, TIE_TEXT
 from .model import DROPOUT_RATE
 
 OUT = config.ROOT / "docs" / "index.html"
@@ -123,6 +123,11 @@ def load() -> dict:
     }
     d["hif_real"] = {k: (json.loads(p.read_text(encoding="utf-8")) if p.exists() else None)
                      for k, p in hif_real_files.items()}
+    # study #12: the same run with real VeHIF arc shapes (research/hif-fusion-realistic/PLAN.md, Appendix V)
+    d["hif_vehif"] = {k: (json.loads(p.read_text(encoding="utf-8")) if p.exists() else None)
+                      for k, p in {"p123": r / "hif_fusion_vehif" / "passive_ieee123.json",
+                                   "a123": r / "hif_fusion_vehif" / "active_ieee123.json",
+                                   "summary": r / "hif_fusion_vehif" / "summary.json"}.items()}
     ct = r / "comtrade" / "summary.json"   # scripts/comtrade_ingest.py --verify-samples
     d["comtrade"] = json.loads(ct.read_text(encoding="utf-8")) if ct.exists() else None
     d["prov_ledger"] = provenance.ledger()
@@ -410,13 +415,27 @@ def tile(label: str, value: str, sub: str, x: str) -> str:
             f'<div class="ts">{emph(sub)}</div></div>')
 
 
+READ_TITLES = {"chart": ("How to read this chart", "Cách đọc biểu đồ"),
+               "table": ("How to read this table", "Cách đọc bảng")}
+
+
+def read_guide(key: str) -> str:
+    """The visible 'How to read' box for a chart or table (READ[key] in dashboard_text.py), or ''."""
+    g = READ.get(key)
+    if not g:
+        return ""
+    kind, en, vi = g
+    return howread_box(en, vi, *READ_TITLES[kind])
+
+
 def xbox(key: str, inner: str, cls: str = "") -> str:
-    """Wrap a chart or table so the guide buddy can point at it and explain it (EXPLAIN[key])."""
-    return f'<div class="xbox {cls}" data-x="{key}">{inner}</div>'
+    """Wrap a chart or table so the guide buddy can point at it and explain it (EXPLAIN[key]); a
+    'How to read' box (READ[key]) goes right above it when one is written."""
+    return f'{read_guide(key)}<div class="xbox {cls}" data-x="{key}">{inner}</div>'
 
 
 def deep_box(title_en: str, title_vi: str, sub_en: str, sub_vi: str,
-             inner: str, badge: str = "", id_: str = "") -> str:
+             inner: str, badge: str = "", id_: str = "", open_: bool = False) -> str:
     """Collapsible deep-dive panel so first-time readers scan the page in 30 seconds while reviewers
     can open every table, chart, and SHA-256 hash in one click (or expand all at once)."""
     if not inner or not inner.strip():
@@ -424,7 +443,7 @@ def deep_box(title_en: str, title_vi: str, sub_en: str, sub_vi: str,
     id_attr = f' id="{id_}"' if id_ else ""
     b_html = f'<span class="deep-badge">{badge}</span>' if badge else ""
     return (
-        f'<details class="deep"{id_attr}>'
+        f'<details class="deep"{id_attr}{" open" if open_ else ""}>'
         f'<summary class="deep-sum">'
         f'<span class="deep-t"><b>{T(title_en, title_vi)}</b>'
         f'<small>{T(sub_en, sub_vi)}</small></span>'
@@ -1087,7 +1106,7 @@ def data_section(v: dict, files: list) -> str:
             + TB("‹dev› is one of the 10 measuring devices (Sw1 … L77), so each fault has 10 × 15 = 150 measurement columns.",
                  "‹dev› là một trong 10 thiết bị đo (Sw1 … L77), nên mỗi sự cố có 10 × 15 = 150 cột số đo.", "p", "note")
             + cols,
-            id_="deep-method",
+            id_="deep-method", open_=True,
         ))
 
 
@@ -1870,7 +1889,7 @@ def transfer_block(d: dict, v: dict) -> str:
             "Ô vuông là thiết bị đóng cắt, chấm đỏ là nguồn. 3D nâng mỗi vùng theo độ sâu trong cây vùng "
             "(kéo để xoay, cuộn để phóng). Sơ đồ một sợi: nguồn ở trên, mỗi vùng một dòng kèm tải, số nút và điện áp. "
             "Nguồn: results/feeders/feeder_maps.json (scripts/export_feeder_maps.py).") + '</figcaption>'
-        + '</figure><script src="study/feeders.js" defer></script>'
+        + '</figure><script src="study/feeders.js?v=20261127e" defer></script>'
         + _feeder_oneline_links()
         + f'<h4>{T("Stage 2: from predicted zone down to individual bus", "Stage 2: từ zone dự đoán xuống tới từng bus")}</h4>'
         + xbox("table-bus-stage", t_bus)
@@ -2004,7 +2023,7 @@ def _multi_feeder_block(mfb: dict | None) -> str:
     n_unseen = c.get("total_unseen_evaluated", 0)
     return (
         f'<h4>{T("Multi-feeder zero-shot evidence table (15 official IEEE & EPRI OpenDSS feeders, Kaggle 3-VM run)", "Bảng bằng chứng chuyển giao đa lưới (15 lưới chuẩn IEEE & EPRI OpenDSS, chạy 3 phiên Kaggle)")}</h4>'
-        + t_mfb
+        + read_guide("table-mfb") + t_mfb
         + TB(emph(f'<b>Broader generalization proof (simulation only):</b> Using the exact frozen IEEE 123-bus models '
                   f'(zero retraining) across <b>{n_unseen} unseen OpenDSS feeders</b> spanning 0.416–34.5 kV, 50 Hz & 60 Hz, '
                   f'and up to 6,058 buses / 18 zones, <b>{n_pass} of {n_unseen} unseen feeders pass zero-shot</b> — '
@@ -2799,6 +2818,7 @@ def _hif_real_block(d: dict, v: dict) -> str:
             rdist_rows.append(row)
         real_dist_html = (
             f'<h5>{T("NO_FAULT false-alarm rate across 7 disturbances (Branch 10 realistic active grid)", "Tỉ lệ báo động giả (NO_FAULT) trên 7 nhiễu nền (lưới chủ động Nhánh 10)")}</h5>'
+            + read_guide("table-hif-realistic-dist")
             + table(rdist_head, rdist_rows, set(range(1, len(rdist_head))))
         )
 
@@ -2882,6 +2902,23 @@ def _hif_real_block(d: dict, v: dict) -> str:
             )
         )
 
+    # study #12 (real VeHIF arc shapes): what is left of the 400 Ω gain, read from results/hif_fusion_vehif/
+    vh = d.get("hif_vehif") or {}
+    veh_en = veh_vi = ""
+    if vh.get("p123") and vh.get("summary"):
+        vab = vh["p123"].get("ablations") or {}
+        vb = ((vab.get("60Hz_only") or {}).get("ml_full") or {}).get("slg_by_resistance", {}).get("400.0")
+        ve = ((vab.get("60Hz_plus_edge") or {}).get("ml_full") or {}).get("slg_by_resistance", {}).get("400.0")
+        nrec = vh["summary"].get("arc_bank_recordings")
+        if vb is not None and ve is not None and nrec:
+            veh_en = (f'<li><b>Real arc shapes (study #12):</b> re-run with the arc waveforms of {nrec} real VeHIF '
+                      f'fault recordings (<code>results/hif_fusion_vehif/</code>, criteria written before the run), '
+                      f'<code>ml_full</code> at 400 Ω goes from <b>{pct(vb)}</b> to <b>{pct(ve)}</b>. Amplitudes, feeder '
+                      f'and CT/PT stay simulated.</li>')
+            veh_vi = (f'<li><b>Dạng sóng hồ quang thật (nghiên cứu #12):</b> chạy lại với dạng sóng của {nrec} bản ghi '
+                      f'sự cố thật VeHIF (<code>results/hif_fusion_vehif/</code>, tiêu chí viết trước khi chạy), '
+                      f'<code>ml_full</code> ở 400 Ω đi từ <b>{pct(vb)}</b> lên <b>{pct(ve)}</b>. Biên độ, lưới và CT/PT '
+                      f'vẫn là mô phỏng.</li>')
     honest_box = (
         '<div class="hif-honest">'
         + TB(
@@ -2895,7 +2932,7 @@ def _hif_real_block(d: dict, v: dict) -> str:
             '<li><b>Real-world domain gap:</b> on real 22 kV, 50 Hz VeHIF vegetation recordings '
             '(<code>hif_sensor/results/real_vehif.json</code>), the same frozen 504 B <code>int8</code> detector drops '
             'from <b>94.7%</b> (simulated Emanuel) to <b>56.0%</b> zero-shot (0.0% background FA) — simulated recovery '
-            'is an upper bound; field proof is still missing.</li></ul>',
+            'is an upper bound; field proof is still missing.</li>' + veh_en + '</ul>',
             '<p class="kt-h"><b>Ghi chú trung thực (HIF-Fusion thực tế Nhánh 10)</b></p><ul class="kt">'
             '<li><b>Mô phỏng 100% dạng sóng &amp; nhiễu:</b> hồ quang hai diode Emanuel (5 bề mặt, chu kỳ dẫn chập chờn '
             '<code>arc_duty</code>), tải nền, trôi tải theo zone và sai số CT/PT đều là <b>mô phỏng 100%</b> — không phải dao động '
@@ -2906,7 +2943,7 @@ def _hif_real_block(d: dict, v: dict) -> str:
             '<li><b>Khoảng cách thực tế VeHIF:</b> trên 250 bản ghi sự cố chạm cây 22 kV, 50 Hz thật '
             '(<code>hif_sensor/results/real_vehif.json</code>), chính bộ phát hiện 504 B <code>int8</code> đóng băng '
             'này tụt từ <b>94.7%</b> (Emanuel mô phỏng) xuống <b>56.0%</b> zero-shot (0.0% báo giả nền) — hồi phục mô '
-            'phỏng chỉ là cận trên, chưa chứng minh thực địa.</li></ul>',
+            'phỏng chỉ là cận trên, chưa chứng minh thực địa.</li>' + veh_vi + '</ul>',
             "div",
         )
         + '</div>'
@@ -4283,11 +4320,9 @@ def about_block(d: dict) -> str:
              f'một tuyến phân phối: khi có sự cố, <b>sự cố nằm ở zone đóng cắt nào</b>, và <b>có thể cấp điện lại cho '
              f'bao nhiêu phụ tải còn lành</b> mà không vượt giới hạn điện áp và dòng điện?', "p")
         + TB(f'The models are tested on buses they never saw in training{other_en}. Every result comes from '
-             f'{term("opendss")} simulation of IEEE and EPRI test feeders; no utility field data is used, so the '
-             f'results show what works in simulation and say nothing yet about a real feeder.',
+             f'{term("opendss")} simulation of IEEE and EPRI test feeders.',
              f'Model được kiểm tra trên các nút chưa từng thấy khi huấn luyện{other_vi}. Mọi kết quả đến từ mô phỏng '
-             f'{term("opendss")} trên các lưới thử nghiệm IEEE và EPRI; không dùng dữ liệu thực địa của điện lực, nên '
-             f'kết quả chỉ cho thấy điều gì đúng trong mô phỏng, chưa nói được gì về lưới thật.', "p")
+             f'{term("opendss")} trên các lưới thử nghiệm IEEE và EPRI.', "p")
         + '</div><div class="about-read">'
         + f'<h3>{T("Where to start", "Nên đọc gì trước")}</h3><ol class="about-paths">{items}</ol>'
         + '</div></div></section>'
@@ -5046,10 +5081,9 @@ ul.kt { margin: 0 0 10px; padding-left: 18px; font-size: 14px; line-height: 1.5;
 ul.kt li { margin: 4px 0; } ul.kt li b { font-weight: 650; }
 .kt-link { font-size: 13.5px; margin: 4px 0 12px; }
 .chart-h { font-size: 13.5px; font-weight: 600; margin: 12px 0 4px; }
-.howread { margin: 8px 0 12px; padding: 10px 13px; border: 1px solid var(--border); border-left: 3px solid var(--s1);
-  border-radius: 0 9px 9px 0; background: var(--page); font-size: 13px; color: var(--ink2); }
-.howread .hr-h { margin: 0 0 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
-  color: var(--s1); }
+.howread { margin: 8px 0 12px; padding: 10px 14px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--page); font-size: 14px; color: var(--ink2); max-width: 860px; }
+.howread .hr-h { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--ink); }
 .howread ul { margin: 0; padding-left: 17px; line-height: 1.5; }
 .howread li { margin: 3px 0; }
 .howread b { color: var(--ink); font-weight: 650; }
@@ -5543,6 +5577,7 @@ header h1 { font-size: clamp(28px, 4vw, 42px); }
   <nav class="bar-nav" aria-label="Project pages">
     <a href="index.html" aria-current="page"><span data-l="en">Report</span><span data-l="vi">Báo cáo</span></a>
     <a href="model/"><span data-l="en">Model</span><span data-l="vi">Mô hình</span></a>
+    <a href="lab/"><span data-l="en">Lab</span><span data-l="vi">Thực hành</span></a>
     <a href="study/"><span data-l="en">Paper</span><span data-l="vi">Bài báo</span></a>
     <a href="summary/"><span data-l="en">Summary</span><span data-l="vi">Tóm tắt</span></a>
     <a href="hif-sensor/"><span data-l="en">HIF sensor</span><span data-l="vi">Cảm biến HIF</span></a>
@@ -7055,7 +7090,7 @@ header h1 { font-size: clamp(28px, 4vw, 42px); }
 
   const asked = params.get("lang");
   const lang = asked === "vi" || asked === "en" ? asked
-    : (store.get("shf-lang") || ((navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en"));
+    : (store.get("shf-lang") || "en");
   setLang(lang, false);
   openHash();
   // ?explain=<key> opens the guide on one component (shareable links, README screenshots);

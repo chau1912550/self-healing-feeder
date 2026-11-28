@@ -178,6 +178,50 @@ footer p { margin: 4px 0; max-width: 80ch; }
 .tie { stroke-dasharray: 60 50; stroke-width: 16; stroke: var(--muted); fill: none; }
 .tie.on { stroke: var(--ok); stroke-dasharray: none; stroke-width: 26; }
 
+/* the maths: one quiet box per step, typeset by KaTeX (plain text shows until it loads) */
+.mathbox { margin: 16px 0 6px; border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px 12px; background: var(--surface); }
+.mathbox h4 { font: 650 15.5px/1.3 var(--serif); margin: 0 0 8px; color: var(--fg); }
+.mb-rows { display: grid; gap: 9px; }
+.mb-l { display: block; font-size: 13px; color: var(--muted); margin-bottom: 1px; }
+.tex-d { overflow-x: auto; overflow-y: hidden; padding-block: 2px; }
+.tex-d .katex-display { margin: 0; text-align: left; }
+.tex-d .katex-display > .katex { text-align: left; }
+.mathbox .katex { font-size: 1.06em; }
+.tex:not(.katex-done) { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; }
+.mb-where { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; font-size: 14px; align-items: baseline; }
+.mb-where dt { white-space: nowrap; }
+.mb-where dd { margin: 0; color: var(--fg2); }
+.mb-plug { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--rule2); font-size: 14px; display: grid; gap: 6px; }
+.mb-k { font-weight: 650; color: var(--fg); font-size: 14px; }
+.mb-plug .note { margin: 0; }
+
+/* playing the five steps */
+.chipbtn.play { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chipbtn.play:hover { color: var(--bg); opacity: .9; }
+.chipbtn.play[aria-pressed="true"] { background: var(--surface); color: var(--fg); border-color: var(--fg); }
+.progress { height: 3px; background: var(--track); border-radius: 2px; overflow: hidden; margin: -6px 0 12px; }
+.progress i { display: block; height: 100%; width: 0; background: var(--accent); }
+@keyframes pulse { from { transform: scale(.55); opacity: .95; } to { transform: scale(2.5); opacity: 0; } }
+.bolt .ring { transform-box: fill-box; transform-origin: center; animation: pulse 1.6s ease-out infinite; }
+.flow { fill: none; stroke: var(--bad); stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 34 86; opacity: .95; animation: flow 1.1s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -120; } }
+@keyframes grow { from { transform: scale(0); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes flagIn { from { fill: var(--surface); stroke: var(--fg); } }
+@keyframes barIn { from { width: 0; } }
+.mag { transform-box: fill-box; transform-origin: center; animation: grow .6s ease-out backwards; animation-delay: var(--d, 0s); }
+.magtxt { animation: fade .4s ease-out backwards; animation-delay: calc(var(--d, 0s) + .35s); }
+.dev.flag rect, .dev.pred rect { animation: flagIn .4s ease-out backwards; animation-delay: var(--d, 0s); }
+.dev.open rect { fill: var(--surface); stroke: var(--bad); stroke-width: 28; }
+.dev.trip rect { fill: var(--bad); stroke: var(--bad); }
+.bars.anim .bfill { animation: barIn .8s ease-out backwards; animation-delay: var(--d, 0s); }
+.trees.anim > * { animation: fade .3s ease-out backwards; }
+.trees.anim > :nth-child(2) { animation-delay: .15s; } .trees.anim > :nth-child(3) { animation-delay: .3s; }
+.trees.anim > :nth-child(4) { animation-delay: .45s; } .trees.anim > :nth-child(5) { animation-delay: .6s; }
+.trees.anim > :nth-child(6) { animation-delay: .75s; } .trees.anim > :nth-child(7) { animation-delay: .9s; }
+ol.orders.play li { opacity: .4; transition: opacity .3s; }
+ol.orders.play li.done { opacity: 1; }
+
 @media (max-width: 900px) {
   .explorer, .lab { grid-template-columns: 1fr; }
   .mapbox { position: static; }
@@ -189,7 +233,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
   .bar-nav { display: none; }
   .brow { grid-template-columns: minmax(64px, 0.8fr) minmax(0, 1.6fr) 64px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* project bar on a phone: links on their own line, scrolling sideways (same on every page) */
 @media (max-width: 760px) {
@@ -205,11 +249,11 @@ footer p { margin: 4px 0; max-width: 80ch; }
     var g = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     var t = q.get("theme") || g("shf-theme");
     if (t === "light" || t === "dark") r.dataset.theme = t;
-    var l = q.get("lang") || g("shf-lang") || ((navigator.language || "").toLowerCase().indexOf("vi") === 0 ? "vi" : "en");
+    var l = q.get("lang") || g("shf-lang") || "en";
     r.lang = l === "vi" ? "vi" : "en";
   })();
 </script>
-<script src="../study/data.js" defer></script>
+<script src="../study/data.js?v=20261127f" defer></script>
 </head>
 <body>
 <a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="vi">Bỏ qua thanh trên</span></a>
@@ -220,6 +264,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
     <nav class="bar-nav" aria-label="Project pages">
       <a href="../index.html"><span data-l="en">Report</span><span data-l="vi">Báo cáo</span></a>
       <a href="./" aria-current="page"><span data-l="en">Model</span><span data-l="vi">Mô hình</span></a>
+      <a href="../lab/"><span data-l="en">Lab</span><span data-l="vi">Thực hành</span></a>
       <a href="../study/"><span data-l="en">Paper</span><span data-l="vi">Bài báo</span></a>
       <a href="../summary/"><span data-l="en">Summary</span><span data-l="vi">Tóm tắt</span></a>
       <a href="../hif-sensor/"><span data-l="en">HIF sensor</span><span data-l="vi">Cảm biến HIF</span></a>
@@ -255,14 +300,15 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <!-- Follow one fault -->
   <section class="sec" id="follow" aria-labelledby="h-follow">
     <h2 id="h-follow"><span data-l="en">Follow one fault</span><span data-l="vi">Đi theo một sự cố</span></h2>
-    <p data-l="en">These are <span data-v="m:incidents.length|n"></span> faults from the simulated sweep, replayed with the model's real answers. The map colours each zone; squares are the switches that record.</p>
-    <p data-l="vi">Đây là <span data-v="m:incidents.length|n"></span> sự cố lấy từ đợt quét mô phỏng, phát lại cùng câu trả lời thật của mô hình. Bản đồ tô màu từng vùng; ô vuông là các dao có ghi số đo.</p>
+    <p data-l="en">These are <span data-v="m:incidents.length|n"></span> faults from the simulated sweep, replayed with the model's real answers. The map colours each zone; squares are the switches that record. Press <b>Play all five steps</b> to watch one fault go from the spark to the switching, or step through by hand. Each step ends with its formula, filled in with that fault's numbers.</p>
+    <p data-l="vi">Đây là <span data-v="m:incidents.length|n"></span> sự cố lấy từ đợt quét mô phỏng, phát lại cùng câu trả lời thật của mô hình. Bản đồ tô màu từng vùng; ô vuông là các dao có ghi số đo. Bấm <b>Tự chạy cả 5 bước</b> để xem một sự cố đi từ lúc phát sinh tới lúc đóng cắt, hoặc tự bấm từng bước. Cuối mỗi bước có công thức của bước đó, thay bằng số của chính sự cố đang chọn.</p>
     <div class="picker">
       <label for="inc-sel"><span data-l="en">Fault</span><span data-l="vi">Sự cố</span></label>
       <select id="inc-sel"></select>
       <button type="button" class="chipbtn" id="pick-rand"><span data-l="en">Random fault</span><span data-l="vi">Sự cố ngẫu nhiên</span></button>
       <button type="button" class="chipbtn" id="pick-miss"><span data-l="en">One the model got wrong</span><span data-l="vi">Một sự cố mô hình đoán sai</span></button>
       <button type="button" class="chipbtn" id="pick-hif"><span data-l="en">A weak, high-resistance fault</span><span data-l="vi">Một sự cố yếu, điện trở cao</span></button>
+      <button type="button" class="chipbtn play" id="play" aria-pressed="false"><span data-l="en">Play all five steps</span><span data-l="vi">Tự chạy cả 5 bước</span></button>
     </div>
     <div class="explorer">
       <div class="mapbox">
@@ -271,6 +317,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
       </div>
       <div class="panel" aria-live="polite">
         <div class="steps" id="steps" role="tablist"></div>
+        <div class="progress" id="prog" hidden><i></i></div>
         <div id="panel"></div>
         <div class="stepnav">
           <button type="button" class="chipbtn" id="prev"><span data-l="en">← Back</span><span data-l="vi">← Lùi</span></button>
@@ -296,6 +343,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
           <div class="brow"><span class="blab">FPI</span><span class="btrack"><span class="bfill base" data-bar="s:metrics/fault_location/fpi_baseline/accuracy"></span></span><span class="bval" data-v="s:metrics/fault_location/fpi_baseline/accuracy|pct"></span></div>
         </div>
         <p class="note"><span data-l="en">Share of the <span data-v="s:metrics/dataset/rows|n"></span> simulated faults placed in the right zone. "Magnitudes only" is the same model without the before/after change inputs.</span><span data-l="vi">Tỉ lệ trong <span data-v="s:metrics/dataset/rows|n"></span> sự cố mô phỏng được xếp đúng vùng. "Chỉ biên độ" là cùng mô hình nhưng bỏ các đầu vào thay đổi trước/sau.</span></p>
+        <div id="mb-test"></div>
       </div>
       <div class="foldmap"><svg id="foldmap" role="img" aria-label="Fault buses held out in the chosen round"></svg>
         <div class="maplegend"><span><i style="background:var(--accent)"></i><span data-l="en">test buses in this round</span><span data-l="vi">bus kiểm tra ở vòng này</span></span><span><i style="background:var(--base)"></i><span data-l="en">training buses</span><span data-l="vi">bus dùng để học</span></span></div>
@@ -315,6 +363,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
           <input type="range" id="r-slider" min="0" max="0" step="1" value="0">
           <div class="ticks" id="r-ticks"></div>
         </div>
+        <div id="mb-res"></div>
       </div>
       <div>
         <h3><span data-l="en">Share placed in the right zone</span><span data-l="vi">Tỉ lệ xếp đúng vùng</span></h3>
@@ -336,6 +385,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
           <input type="range" id="c-slider" min="0" max="0" step="1" value="0">
           <div class="ticks" id="c-ticks"></div>
         </div>
+        <div id="mb-conf"></div>
       </div>
       <div>
         <div class="bars" id="c-bars"></div>
@@ -363,8 +413,8 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <section class="sec" id="limits" aria-labelledby="h-lim">
     <h2 id="h-lim"><span data-l="en">What this page shows, and what it leaves open</span><span data-l="vi">Trang này cho thấy gì, và điều gì còn bỏ ngỏ</span></h2>
     <div class="col">
-      <p data-l="en">Everything above runs on a simulated IEEE 123-bus feeder with load drift, CT/PT error and measurement noise added. Unseen buses on a simulated feeder are still a simulated feeder: showing that the model works on a real one needs field records with confirmed fault locations, which this project does not have. The <a href="../study/">paper</a> explains the method and every limit, and the <a href="../index.html">report</a> lists every result file.</p>
-      <p data-l="vi">Mọi thứ ở trên chạy trên lưới IEEE 123 nút mô phỏng, có thêm trôi tải, sai số CT/PT và nhiễu đo. Bus chưa thấy trên lưới mô phỏng vẫn là lưới mô phỏng: muốn chứng minh mô hình chạy được trên lưới thật cần bản ghi sự cố thực tế có vị trí đã xác nhận, và dự án chưa có dữ liệu đó. <a href="../study/">Bài báo</a> giải thích phương pháp và mọi giới hạn, còn <a href="../index.html">báo cáo</a> liệt kê mọi file kết quả.</p>
+      <p data-l="en">Everything above runs on a simulated IEEE 123-bus feeder with load drift, CT/PT error and measurement noise added. The <a href="../study/">paper</a> explains the method and every limit, and the <a href="../index.html">report</a> lists every result file.</p>
+      <p data-l="vi">Mọi thứ ở trên chạy trên lưới IEEE 123 nút mô phỏng, có thêm trôi tải, sai số CT/PT và nhiễu đo. <a href="../study/">Bài báo</a> giải thích phương pháp và mọi giới hạn, còn <a href="../index.html">báo cáo</a> liệt kê mọi file kết quả.</p>
     </div>
   </section>
 
@@ -396,6 +446,38 @@ footer p { margin: 4px 0; max-width: 80ch; }
   };
   const fmtR = r => (r < 1 ? String(r) : F.n(r));
   let S = null, D = null;
+
+  /* motion: every timed effect goes through later(), so a new step or fault cancels the old one */
+  const reduce = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
+  let timers = [];
+  const later = (ms, f) => { if (reduce) f(); else timers.push(setTimeout(f, ms)); };
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+  /* maths: KaTeX from cdnjs typesets every [data-tex]; the plain form shows until it loads */
+  let katexP = null;
+  const loadKatex = () => katexP || (katexP = new Promise((res, rej) => {
+    const css = document.createElement("link"); css.rel = "stylesheet";
+    css.href = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"; document.head.appendChild(css);
+    const js = document.createElement("script"); js.src = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js";
+    js.onload = res; js.onerror = rej; document.head.appendChild(js);
+  }));
+  const typeset = box => { if (!box) return; loadKatex().then(() => box.querySelectorAll("[data-tex]:not(.katex-done)").forEach(e => {
+    try { window.katex.render(e.dataset.tex, e, { displayMode: e.classList.contains("tex-d"), throwOnError: false, strict: "ignore" }); e.classList.add("katex-done"); } catch (x) {}
+  })).catch(() => {}); };
+  const plainOf = t => t.replace(/\\dfrac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)").replace(/\\text\{([^{}]*)\}/g, "$1")
+    .replace(/\\(le|ge)\b/g, m => m === "\\le" ? "≤" : "≥").replace(/\\Delta/g, "Δ").replace(/\\Omega/g, "Ω").replace(/\\quad|\\;|\\,|\\ /g, " ")
+    .replace(/\\[a-zA-Z]+/g, "").replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
+  const tx = (src, d, plain) => `<${d ? "div" : "span"} class="tex${d ? " tex-d" : ""}" data-tex="${esc(src)}">${esc(plain || plainOf(src))}</${d ? "div" : "span"}>`;
+  const tn = s => String(s).replace(/,/g, "{,}");
+  const n1 = x => Number(x).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });          // keep 1,234 together in TeX
+  const tt = (en, v) => `\\text{${tr(en, v)}}`;             // words inside a formula follow the page language
+  function mathBox(title, rows, where, plug, plugLabel) {
+    return `<div class="mathbox"><h4>${title}</h4><div class="mb-rows">`
+      + rows.map(([l, src, plain]) => `<div><span class="mb-l">${l}</span>${tx(src, true, plain)}</div>`).join("") + `</div>`
+      + (where && where.length ? `<dl class="mb-where">${where.map(([src, d]) => `<dt>${tx(src, false)}</dt><dd>${d}</dd>`).join("")}</dl>` : "")
+      + (plug ? `<div class="mb-plug"><span class="mb-k">${plugLabel || B("With this fault", "Với sự cố này")}</span>${plug}</div>` : "")
+      + `</div>`;
+  }
 
   /* language and theme */
   const rerender = [];
@@ -451,6 +533,16 @@ footer p { margin: 4px 0; max-width: 80ch; }
     G.zones.forEach(z => { ZCOL[z.name] = z.color; ZONES.push(z.name); });
     D.zones.forEach(z => { ZI[z.zone] = z; PARENT[z.zone] = z.parent_zone || null; });
   };
+  let ADJ = null;
+  const pathTo = bus => {                     // the feeder is radial, so breadth-first search finds the one path
+    if (!ADJ) { ADJ = {}; G.edges.forEach(([u, v]) => { (ADJ[u] = ADJ[u] || []).push(v); (ADJ[v] = ADJ[v] || []).push(u); }); }
+    const prev = {}, q = ["150", "150r"].filter(b => ADJ[b]);
+    q.forEach(b => { prev[b] = null; });
+    while (q.length) { const b = q.shift(); if (b === bus) break; (ADJ[b] || []).forEach(n => { if (!(n in prev)) { prev[n] = b; q.push(n); } }); }
+    if (!(bus in prev)) return [];
+    const out = []; for (let b = bus; b != null; b = prev[b]) out.unshift(b);
+    return out;
+  };
   const VIEW = "-160 170 6420 4140";
   function drawBase(svg) {
     svg.setAttribute("viewBox", VIEW);
@@ -487,51 +579,73 @@ footer p { margin: 4px 0; max-width: 80ch; }
   const ancestors = z => { const out = []; let p = PARENT[z]; while (p) { out.push(p); p = PARENT[p]; } return out; };
 
   function paintMap() {
+    clearTimers();
     const it = inc();
     const pred = it.ml_top[0].zone;
     M.gO.innerHTML = ""; M.gTop.innerHTML = "";
-    Object.values(M.devs).forEach(d => d.g.setAttribute("class", "dev"));
+    Object.values(M.devs).forEach(d => { d.g.setAttribute("class", "dev"); d.g.style.removeProperty("--d"); });
     Object.values(M.ties).forEach(t => t.setAttribute("class", "tie"));
-    let focus = null, state = null;
-    if (step === 0) focus = new Set([it.zone]);
-    if (step === 2) { focus = new Set([it.fpi]); it.fpi_flagged.forEach(d => M.devs[d] && M.devs[d].g.setAttribute("class", "dev flag")); }
-    if (step === 3) { focus = new Set([pred]); M.devs[pred] && M.devs[pred].g.setAttribute("class", "dev pred"); }
-    if (step === 4) {
-      const r = D.restoration.find(x => x.fault_zone === pred);
-      if (r) {
-        const back = new Set(String(r.restored_by_tie || "").split(/\s+/).filter(Boolean));
-        const dark = new Set(String(r.unserved_healthy || "").split(/\s+/).filter(Boolean));
-        state = z => z === pred ? "fault" : back.has(z) ? "back" : dark.has(z) ? "dark" : "up";
-        String(r.ties_closed || "").split(/\s+/).filter(Boolean).forEach(t => M.ties[t] && M.ties[t].setAttribute("class", "tie on"));
-      }
-    }
-    M.edges.forEach(ln => {
-      const z = ln._z;
-      if (state) {
-        const s = z ? state(z) : "up";
-        ln.setAttribute("stroke", s === "fault" ? "var(--bad)" : s === "dark" ? "var(--wire)" : s === "back" ? "var(--ok)" : (z ? ZCOL[z] : "var(--wire)"));
-        ln.style.opacity = s === "dark" ? 0.55 : 1;
-      } else {
-        ln.setAttribute("stroke", z ? ZCOL[z] : "var(--wire)");
-        ln.style.opacity = focus && !focus.has(z) ? 0.22 : 1;
-      }
+    const colour = (z, st, states) => st === "fault" ? "var(--bad)" : st === "dark" ? "var(--wire)" : st === "back" ? "var(--ok)"
+      : states ? "var(--accent)" : (z ? ZCOL[z] : "var(--wire)");     // while switching, every zone with power is one colour
+    const paint = (stateOf, focus) => M.edges.forEach(ln => {
+      const z = ln._z, st = stateOf && z ? stateOf(z) : "up";
+      ln.setAttribute("stroke", colour(z, st, !!stateOf));
+      ln.style.opacity = st === "dark" ? 0.45 : (focus && !focus.has(z) ? 0.22 : 1);
     });
+    paint(null, step === 0 ? new Set([it.zone]) : null);
+    if (step <= 1) {                         // fault current runs from the substation to the fault
+      const pts = pathTo(String(it.bus)).map(PB).filter(Boolean);
+      if (pts.length > 1) el("polyline", { points: pts.map(q => q.join(",")).join(" "), class: "flow" }, M.gO);
+    }
     if (step === 1) {
       const vals = G.devices.map(([d]) => [d, qval(it.meas[d])]);
       const mx = Math.max(...vals.map(v => Math.abs(v[1])), 1e-9);
-      vals.forEach(([d, v]) => {
+      vals.forEach(([d, v], i) => {
         const dv = M.devs[d]; if (!dv) return;
         const r = 60 + 360 * Math.sqrt(Math.abs(v) / mx);
-        el("circle", { cx: dv.X, cy: dv.Y, r, class: "mag" }, M.gO);
-        el("text", { x: dv.X, y: dv.Y + r + 110, class: "magtxt", "text-anchor": "middle" }, M.gTop).textContent = qfmt(v);
+        el("circle", { cx: dv.X, cy: dv.Y, r, class: "mag", style: `--d:${(0.12 * i).toFixed(2)}s` }, M.gO);
+        el("text", { x: dv.X, y: dv.Y + r + 110, class: "magtxt", "text-anchor": "middle", style: `--d:${(0.12 * i).toFixed(2)}s` }, M.gTop).textContent = qfmt(v);
       });
     }
+    if (step === 2) {                        // flags light up from the substation outwards, then FPI names a zone
+      const fl = it.fpi_flagged.slice().sort((x, y) => ancestors(x).length - ancestors(y).length);
+      fl.forEach((d, i) => { const dv = M.devs[d]; if (!dv) return; dv.g.setAttribute("class", "dev flag"); dv.g.style.setProperty("--d", (0.2 + 0.45 * i).toFixed(2) + "s"); });
+      later(500 + 450 * fl.length, () => paint(null, new Set([it.fpi])));
+    }
+    if (step === 3) later(1100, () => { if (M.devs[pred]) M.devs[pred].g.setAttribute("class", "dev pred"); paint(null, new Set([pred])); });
+    if (step === 4) restoreTimeline(pred, paint);
     const p = PB(it.bus);
     if (p) {
       const g = el("g", { class: "bolt" }, M.gTop);
       el("circle", { cx: p[0], cy: p[1], r: 70 }, g);
       el("circle", { cx: p[0], cy: p[1], r: 150, class: "ring" }, g);
     }
+  }
+
+  /* step 5 replays the study's switching orders for the zone the model named, one order at a time */
+  function restoreTimeline(pred, paint) {
+    const ord = D.orders[pred] || [];
+    const st = {}; ZONES.forEach(z => { st[z] = "up"; });
+    const list = t => t.split(/,\s*/).map(x => x.trim()).filter(Boolean);
+    const mark = (d, cls) => { if (M.devs[d]) M.devs[d].g.setAttribute("class", ("dev " + cls).trim()); };
+    if (!ord.length) {                       // no written orders: show the end state from the restoration table
+      const r = D.restoration.find(x => x.fault_zone === pred);
+      if (!r) return;
+      const back = new Set(String(r.restored_by_tie || "").split(/\s+/).filter(Boolean));
+      const dark = new Set(String(r.unserved_healthy || "").split(/\s+/).filter(Boolean));
+      String(r.ties_closed || "").split(/\s+/).filter(Boolean).forEach(t => M.ties[t] && M.ties[t].setAttribute("class", "tie on"));
+      paint(z => z === pred ? "fault" : back.has(z) ? "back" : dark.has(z) ? "dark" : "up", null);
+      return;
+    }
+    ord.forEach((line, i) => later(400 + 1200 * i, () => {
+      let m;
+      if ((m = line.match(/recloser (\S+) trips/))) { ZONES.forEach(z => { st[z] = "dark"; }); mark(m[1], "trip"); }
+      else if ((m = line.match(/^Isolate: open (.+?)\.$/))) { list(m[1]).forEach(d => mark(d, "open")); st[pred] = "fault"; }
+      else if ((m = line.match(/^Re-close (\S+?): zones (.+?) restored/))) { mark(m[1], ""); list(m[2]).forEach(z => { if (z in st) st[z] = "up"; }); }
+      else if ((m = line.match(/^Close tie (\S+).*?zones (.+?) restored/))) { if (M.ties[m[1]]) M.ties[m[1]].setAttribute("class", "tie on"); list(m[2]).forEach(z => { if (z in st) st[z] = "back"; }); }
+      paint(z => st[z], null);
+      const li = document.querySelectorAll("#orders li")[i]; if (li) li.classList.add("done");
+    }));
   }
 
   const QTY = {
@@ -552,7 +666,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
     document.getElementById("next").disabled = step === 4;
   }
 
-  function panelHtml() {
+  function panelBody() {
     const it = inc(), pred = it.ml_top[0].zone, okML = pred === it.zone, okF = it.fpi === it.zone;
     const tn = typeName(it.ftype);
     if (step === 0) return `
@@ -611,13 +725,13 @@ footer p { margin: 4px 0; max-width: 80ch; }
     if (step === 3) {
       const pr = S.model.params;
       const tree = `<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="17" cy="5" r="3"/><circle cx="8" cy="17" r="3"/><circle cx="26" cy="17" r="3"/><circle cx="4" cy="29" r="3"/><circle cx="13" cy="29" r="3"/><path d="M15 7l-5 8M19 7l5 8M7 19l-2 7M9 19l3 7"/></svg>`;
-      const bars = it.ml_top.map(t => barRow(zoneSpan(t.zone), t.p, t.zone === it.zone ? "ok" : "base")).join("");
+      const bars = it.ml_top.map((t, i) => barRow(zoneSpan(t.zone), t.p, t.zone === it.zone ? "ok" : "base").replace('class="brow"', `class="brow" style="--d:${(0.3 + 0.25 * i).toFixed(2)}s"`)).join("");
       return `<h3>${B("The model: gradient-boosted trees", "Mô hình: cây tăng cường gradient")}</h3>
-        <p>${B(`A decision tree asks yes/no questions about the numbers ("is the current change at Sw3 above some value?"). One tree is weak, so the model builds up to ${pr.max_iter} trees with up to ${pr.max_leaf_nodes} leaves each, where every new tree fixes part of what the earlier ones got wrong (learning rate ${pr.learning_rate}). Their summed votes become a probability for each of the ${ZONES.length} zones.`,
-               `Một cây quyết định hỏi các câu có/không về số đo ("độ thay đổi dòng ở Sw3 có lớn hơn mức nào đó không?"). Một cây thì yếu, nên mô hình dựng tới ${pr.max_iter} cây, mỗi cây tối đa ${pr.max_leaf_nodes} lá; mỗi cây mới sửa một phần lỗi của các cây trước (tốc độ học ${pr.learning_rate}). Tổng phiếu của chúng thành xác suất cho từng vùng trong ${ZONES.length} vùng.`)}</p>
-        <div class="trees" aria-hidden="true">${tree}<span class="plus">+</span>${tree}<span class="plus">+</span>${tree}<span class="plus">+ …</span><span>→ ${B("probability per zone", "xác suất mỗi vùng")}</span></div>
+        <p>${B(`A decision tree asks yes/no questions about the numbers ("is the current change at Sw3 above some value?"). One tree is weak, so the model runs up to ${pr.max_iter} rounds, and each round adds one small tree per zone with up to ${pr.max_leaf_nodes} leaves. Every new tree fixes part of what the earlier ones got wrong (learning rate ${pr.learning_rate}). Their summed votes become a probability for each of the ${ZONES.length} zones.`,
+               `Một cây quyết định hỏi các câu có/không về số đo ("độ thay đổi dòng ở Sw3 có lớn hơn mức nào đó không?"). Một cây thì yếu, nên mô hình chạy tới ${pr.max_iter} vòng, mỗi vòng thêm một cây nhỏ cho mỗi vùng, mỗi cây tối đa ${pr.max_leaf_nodes} lá. Mỗi cây mới sửa một phần lỗi của các cây trước (tốc độ học ${pr.learning_rate}). Tổng phiếu của chúng thành xác suất cho từng vùng trong ${ZONES.length} vùng.`)}</p>
+        <div class="trees anim" aria-hidden="true">${tree}<span class="plus">+</span>${tree}<span class="plus">+</span>${tree}<span class="plus">+ …</span><span>→ ${B("probability per zone", "xác suất mỗi vùng")}</span></div>
         <h3 style="margin-top:12px">${B("Its three most likely zones", "Ba vùng mô hình cho là có khả năng nhất")}</h3>
-        <div class="bars">${bars}</div>
+        <div class="bars anim">${bars}</div>
         <dl class="kv"><dt>${B("Model answer", "Mô hình trả lời")}</dt><dd>${zoneSpan(pred)} <span class="verdict ${okML ? "ok" : "bad"}">${okML ? B("right", "đúng") : B("wrong", "sai")}</span></dd>
           <dt>${B("Real zone", "Vùng thật")}</dt><dd>${zoneSpan(it.zone)}</dd></dl>
         <p class="note">${okML ? B("The green bar is the real zone.", "Thanh xanh lá là vùng thật.")
@@ -633,16 +747,119 @@ footer p { margin: 4px 0; max-width: 80ch; }
         <dt>${B("Healthy load back via ties", "Tải lành cấp lại qua dao liên lạc")}</dt><dd>${F.n(+r.kW_restored_by_tie)} / ${F.n(+r.kW_downstream_healthy)} kW</dd>
         <dt>${B("Voltage after", "Điện áp sau khi đóng")}</dt><dd>${F.d3(+r.final_vmin_pu)}–${F.d3(+r.final_vmax_pu)} pu</dd>
         <dt>${B("Power flows tried / rejected", "Số lần tính trào lưu / bị loại")}</dt><dd>${esc(r.power_flow_checks)} / ${esc(r.power_flow_rejected)}</dd></dl>` : ""}
-      <div class="maplegend" style="padding:0"><span><i style="background:var(--bad)"></i>${B("isolated zone", "vùng bị cô lập")}</span><span><i style="background:var(--ok)"></i>${B("back on through a tie", "có điện lại qua dao liên lạc")}</span><span><i style="background:var(--wire)"></i>${B("dark until repair", "mất điện tới khi sửa")}</span></div>
+      <div class="maplegend" style="padding:0"><span><i style="background:var(--accent)"></i>${B("power on", "có điện")}</span><span><i style="background:var(--bad)"></i>${B("isolated zone", "vùng bị cô lập")}</span><span><i style="background:var(--ok)"></i>${B("back on through a tie", "có điện lại qua dao liên lạc")}</span><span><i style="background:var(--wire)"></i>${B("dark until repair", "mất điện tới khi sửa")}</span></div>
       <h3 style="margin-top:12px">${B("Switching orders", "Lệnh thao tác")}</h3>
-      <ol class="orders">${ord}</ol>
+      <ol class="orders play" id="orders">${ord}</ol>
       <p class="note">${B("The orders are the plan written by the study for this zone (log text in English).", "Các lệnh là phương án nghiên cứu viết cho vùng này (nhật ký gốc bằng tiếng Anh).")}
       ${okML ? "" : B(" The model's zone is wrong here, so in the field the crew would not find the fault in the isolated zone and would have to search further.", " Ở sự cố này mô hình chọn sai vùng, nên ngoài thực tế đội sửa chữa sẽ không thấy sự cố trong vùng bị cô lập và phải tìm tiếp.")}</p>`;
+  }
+
+
+  /* the formula behind each step, filled in with the chosen fault's own numbers */
+  function stepMath() {
+    const it = inc(), C = S.config, pred = it.ml_top[0].zone;
+    if (step === 0) {
+      const key = Object.keys(S.derived.i_fault_bound_by_r || {}).find(k => parseFloat(k) === it.r_ohm);
+      const hm = it.meas.Sw1, head = hm ? Math.max(hm.dIa, hm.dIb, hm.dIc) : null;
+      let plug = "";
+      if (it.ftype === "SLG" && key && it.r_ohm >= 1)
+        plug += tx(`I_f \\le \\dfrac{V_{LN}}{R_f} = \\dfrac{${tn(F.n(C.v_phase))}\\ \\text{V}}{${tn(fmtR(it.r_ohm))}\\ \\Omega} = ${tn(n1(S.derived.i_fault_bound_by_r[key]))}\\ \\text{A}`, true)
+          + `<p class="note">${B("An upper bound: the line impedance only lowers it.", "Đây là giới hạn trên: tổng trở đường dây chỉ làm nó nhỏ hơn.")}${it.r_ohm >= C.hif_arc_min_r ? B(` From ${F.n(C.hif_arc_min_r)} Ω up the study models an intermittent arc, which raises the effective resistance further (to at most ${F.n(C.hif_r_eff_max)} Ω).`, ` Từ ${F.n(C.hif_arc_min_r)} Ω trở lên nghiên cứu mô phỏng hồ quang chập chờn, làm điện trở hiệu dụng còn lớn hơn (tối đa ${F.n(C.hif_r_eff_max)} Ω).`) : ""}</p>`;
+      else if (it.r_ohm < 1)
+        plug += `<p class="note">${B(`R<sub>f</sub> is only ${fmtR(it.r_ohm)} Ω here, so the line impedance sets the current.`, `Ở đây R<sub>f</sub> chỉ ${fmtR(it.r_ohm)} Ω, nên tổng trở đường dây quyết định dòng.`)}</p>`;
+      if (head != null)
+        plug += tx(`\\Delta I_{\\max}^{\\,\\text{Sw1}} = ${tn(n1(head))}\\ \\text{A}`, true)
+          + `<p class="note">${B("Measured at the head recloser Sw1: the largest change among its three phases.", "Đo tại recloser đầu tuyến Sw1: mức thay đổi lớn nhất trong ba pha.")}</p>`;
+      return mathBox(B("How much current the fault draws", "Sự cố kéo bao nhiêu dòng"),
+        [[B("Fault current", "Dòng sự cố"), `I_f \\approx \\dfrac{V}{\\lvert Z_{\\text{loop}}\\rvert + R_f}`, "I_f ≈ V / (|Z_loop| + R_f)"]],
+        [["V", B(`driving voltage: ${F.n(C.v_phase)} V from phase to ground for a ground fault (${C.base_kv} kV ÷ √3), ${C.base_kv} kV between two phases`, `điện áp gây ra dòng: ${F.n(C.v_phase)} V pha – đất với sự cố chạm đất (${C.base_kv} kV ÷ √3), ${C.base_kv} kV giữa hai pha`)],
+         ["Z_{\\text{loop}}", B("impedance of the lines from the substation to the fault and back; larger far from the substation", "tổng trở đường dây từ trạm tới chỗ sự cố và quay về; càng xa trạm càng lớn")],
+         ["R_f", B("resistance at the fault itself: near zero for a bolted fault, hundreds of ohms through a tree or dry ground", "điện trở tại chỗ sự cố: gần 0 khi chạm trực tiếp, hàng trăm ohm khi qua cây hay đất khô")]],
+        plug);
+    }
+    if (step === 1) {
+      const d = selDev || it.zone, m = it.meas[d];
+      const nf = S.model.features_full.length, nd = S.model.devices.length;
+      const plug = m ? tx(`\\Delta I_a = ${tn(n1(m.dIa))},\\quad \\Delta I_b = ${tn(n1(m.dIb))},\\quad \\Delta I_c = ${tn(n1(m.dIc))}\\ \\text{A}`, true)
+        + tx(`I_0 = ${tn(n1(m.I0))}\\ \\text{A},\\quad \\Delta V_a = ${F.d3(m.dVa)},\\quad \\Delta V_b = ${F.d3(m.dVb)},\\quad \\Delta V_c = ${F.d3(m.dVc)}\\ \\text{pu}`, true)
+        + `<p class="note">${B("Pick another switch in the list above to see its numbers here.", "Chọn dao khác trong danh sách phía trên để xem số của nó ở đây.")}</p>` : "";
+      return mathBox(B("How each switch becomes numbers", "Mỗi dao thành con số thế nào"),
+        [[B("Change in current", "Thay đổi dòng"), `\\Delta I_\\phi = \\bigl\\lvert \\underline{I}_\\phi^{\\,\\text{fault}} - \\underline{I}_\\phi^{\\,\\text{pre}} \\bigr\\rvert`, "ΔI_φ = |I_φ,fault − I_φ,pre|"],
+         [B("Change in voltage", "Thay đổi điện áp"), `\\Delta V_\\phi = \\bigl\\lvert \\underline{V}_\\phi^{\\,\\text{fault}} \\bigr\\rvert - \\bigl\\lvert \\underline{V}_\\phi^{\\,\\text{pre}} \\bigr\\rvert`, "ΔV_φ = |V_φ,fault| − |V_φ,pre|"],
+         [B("Residual current", "Dòng thứ tự không"), `I_0 = \\tfrac{1}{3}\\,\\bigl\\lvert \\underline{I}_a + \\underline{I}_b + \\underline{I}_c \\bigr\\rvert`, "I_0 = |I_a + I_b + I_c| / 3"],
+         [B("What the model reads", "Mô hình đọc gì"), `\\mathbf{x} = \\bigl[\\, \\underbrace{I_a, \\dots, \\Delta V_c}_{${nf}\\ ${tt("per switch", "mỗi dao")}} \\,\\bigr]_{\\times ${nd}} \\in \\mathbb{R}^{${S.model.n_full}}`, `x = ${nf} numbers × ${nd} switches = ${S.model.n_full}`]],
+        [["\\phi", B("one of the three phases a, b, c", "một trong ba pha a, b, c")],
+         ["\\underline{I},\\ \\underline{V}", B("phasors: size and angle, so a shift in angle counts as change too", "phasor: có độ lớn và góc, nên góc lệch cũng tính là thay đổi")],
+         ["\\text{pre},\\ \\text{fault}", B("just before the fault, and during it", "ngay trước sự cố, và trong lúc sự cố")]],
+        plug, B(`At ${esc(d)}`, `Tại ${esc(d)}`));
+    }
+    if (step === 2) {
+      const d = it.fpi !== "none" ? it.fpi : "Sw1", m = it.meas[d], pk = D.pickups[d];
+      let plug = "";
+      if (m && pk) {
+        const imax = Math.max(m.Ia, m.Ib, m.Ic), i3 = 3 * m.I0;
+        plug = tx(`\\max(I_a, I_b, I_c) = ${tn(n1(imax))}\\ ${imax > pk[0] ? ">" : "\\le"}\\ ${tn(F.n(pk[0]))}\\ \\text{A}`, true)
+          + tx(`3\\,I_0 = ${tn(n1(i3))}\\ ${i3 > pk[1] ? ">" : "\\le"}\\ ${tn(F.n(pk[1]))}\\ \\text{A}`, true);
+      }
+      return mathBox(B("The fixed-threshold rule", "Luật ngưỡng cố định"),
+        [[B("Phase pickup", "Ngưỡng pha"), `I^{\\text{pick}}_{\\text{ph}} = ${C.fpi_phase_factor}\\, I_{pk}`],
+         [B("Ground pickup", "Ngưỡng chạm đất"), `I^{\\text{pick}}_{\\text{gnd}} = \\max\\bigl(${C.fpi_ground_factor}\\, I_{pk},\\ ${C.fpi_ground_margin}\\, \\lvert 3 I_0 \\rvert_{pk}\\bigr)`],
+         [B("Flag at switch d", "Bật cờ ở dao d"), `\\text{flag}_d = \\bigl[\\max(I_a, I_b, I_c) > I^{\\text{pick}}_{\\text{ph}}\\bigr] \\ \\lor\\ \\bigl[\\,3 I_0 > I^{\\text{pick}}_{\\text{gnd}}\\bigr]`],
+         [B("Answer", "Kết luận"), `\\hat z_{\\text{FPI}} = ${tt("the deepest flagged switch", "dao bật cờ nằm sâu nhất")}`]],
+        [["I_{pk}", B("current through the switch at peak load", "dòng qua dao lúc tải cao điểm")],
+         ["\\lvert 3 I_0 \\rvert_{pk}", B("residual current that flows normally at peak load", "dòng dư vẫn chạy bình thường lúc tải cao điểm")],
+         ["\\lor", B("or: either test is enough", "hoặc: chỉ cần một trong hai")]],
+        plug, it.fpi !== "none" ? B(`At ${esc(d)}, the deepest flagged switch`, `Tại ${esc(d)}, dao bật cờ nằm sâu nhất`) : B("At Sw1: no switch flagged", "Tại Sw1: không dao nào bật cờ"));
+    }
+    if (step === 3) {
+      const pr = S.model.params, nz = ZONES.length;
+      const plug = tx(it.ml_top.map(t => `p_{\\text{${t.zone}}} = ${F.d3(t.p)}`).join(",\\quad ") + `\\ \\Rightarrow\\ \\hat z = \\text{${pred}}`, true)
+        + `<p class="note">${B("The replay file keeps the three largest probabilities.", "File phát lại giữ ba xác suất lớn nhất.")}</p>`;
+      return mathBox(B("How the trees become a probability", "Các cây thành xác suất thế nào"),
+        [[B("Score of zone z", "Điểm của vùng z"), `F_z(\\mathbf{x}) = F_z^{(0)} + \\eta \\sum_{m=1}^{M} h_{m,z}(\\mathbf{x})`, "F_z(x) = F_z(0) + η Σ h_m,z(x)"],
+         [B("Probability", "Xác suất"), `p_z = \\dfrac{e^{F_z(\\mathbf{x})}}{\\sum_{j=1}^{${nz}} e^{F_j(\\mathbf{x})}}`, "p_z = exp(F_z) / Σ exp(F_j)"],
+         [B("Answer", "Kết luận"), `\\hat z = \\arg\\max_z\\ p_z`, "ẑ = argmax p_z"],
+         [B("What training minimises", "Huấn luyện làm nhỏ nhất"), `\\mathcal{L} = -\\sum_{k} \\log p_{z_k}(\\mathbf{x}_k)`, "L = −Σ log p_zk(x_k)"]],
+        [["h_{m,z}", B(`tree m for zone z: up to ${pr.max_leaf_nodes} leaves, each leaf holds a number`, `cây thứ m của vùng z: tối đa ${pr.max_leaf_nodes} lá, mỗi lá giữ một con số`)],
+         ["\\eta", B(`learning rate, ${pr.learning_rate}`, `tốc độ học, ${pr.learning_rate}`)],
+         ["M", B(`rounds, at most ${pr.max_iter}`, `số vòng, tối đa ${pr.max_iter}`)],
+         ["F_z^{(0)}", B("starting score, from how common zone z is among the training faults", "điểm khởi đầu, theo mức phổ biến của vùng z trong các sự cố dùng để học")],
+         ["z_k", B("the true zone of training fault k", "vùng thật của sự cố học thứ k")]],
+        plug);
+    }
+    const r = D.restoration.find(x => x.fault_zone === pred);
+    const plug = r ? tx(`V \\in [\\,${F.d3(+r.final_vmin_pu)},\\ ${F.d3(+r.final_vmax_pu)}\\,]\\ \\text{pu},\\quad ${tt("overloaded lines", "dây quá tải")} = ${r.final_overloads},\\quad ${tt(r.radial === "True" ? "radial" : "not radial", r.radial === "True" ? "hình tia" : "không hình tia")}`, true)
+      + `<p class="note">${B(`${esc(r.power_flow_checks)} power flows were run for this plan and ${esc(r.power_flow_rejected)} ${+r.power_flow_rejected === 1 ? "option was" : "options were"} turned down for breaking a limit.`, `Đã chạy ${esc(r.power_flow_checks)} lần trào lưu công suất cho phương án này, và ${esc(r.power_flow_rejected)} lựa chọn bị loại vì vượt giới hạn.`)}</p>` : "";
+    return mathBox(B("The limits every switching plan must pass", "Giới hạn mọi phương án đóng cắt phải đạt"),
+      [[B("Voltage at every energized bus", "Điện áp ở mọi bus có điện"), `${F.d2(C.v_min_pu)} - \\varepsilon \\;\\le\\; V \\;\\le\\; ${F.d2(C.v_max_pu)} + \\varepsilon`],
+       [B("Current in every line", "Dòng trên mọi đoạn dây"), `I_{\\text{line}} \\;\\le\\; I_{\\text{emerg}} = ${C.emergency_factor}\\, I_{\\text{norm}}`],
+       [B("Shape", "Cấu trúc"), tt("no closed loop: the feeder stays radial", "không có vòng kín: lưới vẫn hình tia")]],
+      [["V", B("voltage in per unit: 1.00 pu is the nominal voltage", "điện áp theo đơn vị tương đối: 1.00 pu là điện áp định mức")],
+       ["\\varepsilon", B(`solver tolerance, ${C.v_tol} pu`, `sai số của bộ giải, ${C.v_tol} pu`)],
+       ["I_{\\text{norm}}", B("normal current rating of the line", "định mức dòng bình thường của dây")]],
+      plug, B("After this plan", "Sau phương án này"));
+  }
+  const panelHtml = () => panelBody() + stepMath();
+
+  /* formulas under the three lab sections */
+  function testMath() {
+    const fl = S.metrics.fault_location, k = S.model.n_folds;
+    const box = document.getElementById("mb-test"); if (!box) return;
+    box.innerHTML = mathBox(B("Scoring on buses it has never seen", "Chấm điểm trên bus chưa từng thấy"),
+      [[B("Split the fault buses", "Chia các bus sự cố"), `\\mathcal{B} = B_1 \\cup B_2 \\cup \\dots \\cup B_{${k}}`],
+       [B("Round f", "Vòng f"), `${tt("train on", "học trên")}\\ \\mathcal{B} \\setminus B_f, \\qquad ${tt("test on", "kiểm tra trên")}\\ B_f`],
+       [B("Accuracy", "Độ chính xác"), `\\text{Acc} = \\dfrac{1}{N} \\sum_{k=1}^{N} \\mathbf{1}\\bigl[\\hat z_k = z_k\\bigr]`, "Acc = (number right) / N"]],
+      [["B_f", B("the fault buses held out in round f", "các bus sự cố để riêng ở vòng f")],
+       ["\\mathbf{1}[\\cdot]", B("1 when the answer is right, 0 when it is not", "bằng 1 khi đúng, 0 khi sai")],
+       ["N", B("number of simulated faults", "số sự cố mô phỏng")]],
+      tx(`N = ${tn(F.n(S.metrics.dataset.rows))},\\qquad \\text{Acc} = ${F.d3(fl.ml_full.accuracy)}`, true), B("In this study", "Trong nghiên cứu này"));
+    typeset(box);
   }
 
   function renderPanel() {
     const box = document.getElementById("panel");
     box.innerHTML = panelHtml();
+    typeset(box);
     box.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => { qty = b.dataset.q; renderPanel(); paintMap(); }));
     box.querySelectorAll("[data-dev]").forEach(b => {
       const pick = () => { selDev = b.dataset.dev; renderPanel(); };
@@ -653,7 +870,28 @@ footer p { margin: 4px 0; max-width: 80ch; }
     document.getElementById("map-legend").innerHTML = ZONES.map(z => `<span><i style="background:${ZCOL[z]}"></i>${esc(z)}</span>`).join("")
       + `<span><i style="background:var(--bad);border-radius:50%"></i>${B("fault", "sự cố")}</span>`;
   }
-  function go(s) { step = Math.max(0, Math.min(4, s)); renderSteps(); renderPanel(); paintMap(); }
+  let playing = false, playT = null;
+  const dwell = () => step === 4 ? 400 + 1200 * (D.orders[inc().ml_top[0].zone] || []).length + 2600 : [4200, 5600, 5600, 5600][step];
+  function setPlay(on) {
+    playing = on; clearTimeout(playT);
+    const b = document.getElementById("play");
+    b.setAttribute("aria-pressed", String(on));
+    b.innerHTML = on ? B("Pause", "Tạm dừng") : B("Play all five steps", "Tự chạy cả 5 bước");
+    document.getElementById("prog").hidden = !on;
+    if (on) go(step === 4 ? 0 : step, true);
+  }
+  function scheduleNext() {
+    clearTimeout(playT);
+    const ms = dwell(), bar = document.querySelector("#prog i");
+    bar.style.transition = "none"; bar.style.width = "0"; void bar.offsetWidth;
+    bar.style.transition = `width ${ms}ms linear`; bar.style.width = "100%";
+    playT = setTimeout(() => { if (step < 4) go(step + 1, true); else setPlay(false); }, ms);
+  }
+  function go(s, auto) {
+    if (!auto && playing) setPlay(false);
+    step = Math.max(0, Math.min(4, s)); renderSteps(); renderPanel(); paintMap();
+    if (playing) scheduleNext();
+  }
   function choose(i) { cur = i; selDev = null; document.getElementById("inc-sel").value = String(i); go(step); }
   function fillSelect() {
     const sel = document.getElementById("inc-sel");
@@ -691,6 +929,15 @@ footer p { margin: 4px 0; max-width: 80ch; }
         barRow(B("Model", "Mô hình"), fl.ml_full.slg_by_resistance[k]) +
         barRow(B("Magnitudes only", "Chỉ biên độ"), fl.ml_magnitude_only.slg_by_resistance[k], "base") +
         barRow("FPI", fl.fpi_baseline.slg_by_resistance[k], "base");
+      const R = parseFloat(k), bound = (S.derived.i_fault_bound_by_r || {})[k], mb = document.getElementById("mb-res");
+      mb.innerHTML = mathBox(B("The most current this fault can draw", "Dòng lớn nhất sự cố này có thể kéo"),
+        [[B("Ground fault through R<sub>f</sub>", "Chạm đất qua R<sub>f</sub>"), `I_f \\;\\le\\; \\dfrac{V_{LN}}{R_f}`, "I_f ≤ V_LN / R_f"]],
+        [["V_{LN}", B(`phase-to-ground voltage, ${F.n(S.config.v_phase)} V`, `điện áp pha – đất, ${F.n(S.config.v_phase)} V`)],
+         ["R_f", B("fault resistance set by the slider", "điện trở sự cố theo thanh trượt")]],
+        (bound == null ? "" : tx(`\\dfrac{${tn(F.n(S.config.v_phase))}\\ \\text{V}}{${tn(fmtR(R))}\\ \\Omega} = ${tn(bound >= 100 ? F.n(bound) : F.d1(bound))}\\ \\text{A}`, true))
+        + `<p class="note">${B(`For scale: the smallest ground pickup among the switches is ${F.n(S.derived.min_ground_pickup)} A and the largest ${F.n(S.derived.max_ground_pickup)} A.`, `Để so sánh: ngưỡng chạm đất nhỏ nhất trong các dao là ${F.n(S.derived.min_ground_pickup)} A, lớn nhất ${F.n(S.derived.max_ground_pickup)} A.`)}${R >= S.config.hif_arc_min_r ? B(` At this resistance the arc model lowers the real current further.`, ` Ở mức điện trở này mô hình hồ quang làm dòng thật còn nhỏ hơn.`) : ""}${R < 1 ? B(" With R<sub>f</sub> this small the bound means little: the line impedance sets the current.", " Khi R<sub>f</sub> nhỏ như vậy, giới hạn này ít ý nghĩa: tổng trở đường dây quyết định dòng.") : ""}</p>`,
+        B(`At R<sub>f</sub> = ${fmtR(R)} Ω`, `Với R<sub>f</sub> = ${fmtR(R)} Ω`));
+      typeset(mb);
     };
     sl.addEventListener("input", draw); rerender.push(draw); draw();
   }
@@ -706,6 +953,16 @@ footer p { margin: 4px 0; max-width: 80ch; }
         barRow(B("Faults acted on", "Sự cố được xử lý tự động"), r.coverage, "base") +
         barRow(B("Right among those", "Đúng trong số đó"), r.accuracy_on_kept, "ok") +
         barRow(B("All faults, no threshold", "Mọi sự cố, không ngưỡng"), S.errors.ml_accuracy, "base");
+      const mb = document.getElementById("mb-conf");
+      mb.innerHTML = mathBox(B("Acting only on confident answers", "Chỉ làm theo câu trả lời chắc chắn"),
+        [[B("Confidence of fault k", "Độ tin cậy của sự cố k"), `c_k = \\max_z\\ p_z(\\mathbf{x}_k)`],
+         [B("Share acted on", "Tỉ lệ xử lý tự động"), `\\text{cov}(\\tau) = \\dfrac{1}{N} \\sum_{k} \\mathbf{1}\\bigl[c_k \\ge \\tau\\bigr]`],
+         [B("Right among those", "Đúng trong số đó"), `\\text{acc}(\\tau) = \\dfrac{\\sum_{k} \\mathbf{1}\\bigl[c_k \\ge \\tau,\\ \\hat z_k = z_k\\bigr]}{\\sum_{k} \\mathbf{1}\\bigl[c_k \\ge \\tau\\bigr]}`]],
+        [["\\tau", B("the threshold set by the slider", "ngưỡng theo thanh trượt")],
+         ["p_z", B("probability the model gives zone z, from the round where fault k was a test fault", "xác suất mô hình gán cho vùng z, lấy ở vòng mà sự cố k nằm trong tập kiểm tra")]],
+        tx(`\\tau = ${F.d2(r.threshold)}:\\quad \\text{cov} = ${F.d3(r.coverage)},\\quad \\text{acc} = ${F.d3(r.accuracy_on_kept)}`, true),
+        B("At this threshold", "Ở ngưỡng này"));
+      typeset(mb);
       document.getElementById("c-note").innerHTML = B(
         `${F.pct(1 - r.coverage)} of faults go to a person; ${F.n(r.errors_kept)} wrong answers remain among the ${F.n(S.errors.faults)} simulated faults (${F.n(S.errors.ml_errors)} with no threshold).`,
         `${F.pct(1 - r.coverage)} số sự cố chuyển cho người kiểm tra; còn ${F.n(r.errors_kept)} câu trả lời sai trong ${F.n(S.errors.faults)} sự cố mô phỏng (${F.n(S.errors.ml_errors)} khi không đặt ngưỡng).`);
@@ -737,6 +994,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
   document.querySelectorAll("#pipe button").forEach(b => b.addEventListener("click", () => {
     go(+b.dataset.step); document.getElementById("follow").scrollIntoView({ behavior: "smooth", block: "start" });
   }));
+  document.getElementById("play").addEventListener("click", () => setPlay(!playing));
   document.getElementById("prev").addEventListener("click", () => go(step - 1));
   document.getElementById("next").addEventListener("click", () => go(step + 1));
   document.getElementById("inc-sel").addEventListener("change", e => choose(+e.target.value));
@@ -755,7 +1013,9 @@ footer p { margin: 4px 0; max-width: 80ch; }
       FM.gE.querySelectorAll("line").forEach(l => { l.setAttribute("stroke", "var(--wire)"); });
       fillSelect(); legend();
       setupResistance(); setupConfidence(); setupOffline(); paintFolds();
-      rerender.push(() => { renderSteps(); renderPanel(); paintFolds(); });
+      rerender.push(() => { renderSteps(); renderPanel(); paintMap(); paintFolds(); testMath(); });
+      document.getElementById("play").innerHTML = B("Play all five steps", "Tự chạy cả 5 bước");
+      testMath();
       setLang(root.lang, false); applyTheme();
       go(0);
     }).catch(e => {

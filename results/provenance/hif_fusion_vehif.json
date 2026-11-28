@@ -1,0 +1,17 @@
+{
+  "producer": "hif_fusion_vehif",
+  "command": "hif_fusion_realistic_run.py --model-npz /kaggle/working/self-healing-feeder/hif_sensor/results/model_int8.npz --workers 4 --arc-bank /kaggle/working/self-healing-feeder/archive/generated/vehif_arc_bank.npz",
+  "written_utc": "2026-11-27T17:23:49+00:00",
+  "git_commit": null,
+  "source_clean": null,
+  "python": "3.13.16",
+  "files": {
+    "results/hif_fusion_vehif/active_ieee123.json": "a83c03a2c3f86cf89c1c7cd126f61c6f04752a9dd035b5bdd5e34cf0e65de94d",
+    "results/hif_fusion_vehif/active_ieee34.json": "45169d1890f370b11c0e96d805863d8b47b0f2124bf8632bf79da15cabbfe825",
+    "results/hif_fusion_vehif/conformal_hif.json": "b7251b6d34861978ee871d5f1758568154c8519a87fb38e61a5f66e5da361412",
+    "results/hif_fusion_vehif/dataset_summary.json": "ff6252f4c1aea9b3708a9747c0003891d8d74577b7f4d2176e311d8507283a7a",
+    "results/hif_fusion_vehif/passive_ieee123.json": "e492f475f2d3aa0e7db5019cfff7cab25123ebd5282cd091dd59162c75dbd316",
+    "results/hif_fusion_vehif/passive_ieee34.json": "5accbefa70ad679ab85bc47eabb42af2afab047575318a7f164b29ddd543832f",
+    "results/hif_fusion_vehif/summary.json": "eb3faffffed313de1427ab2d8871033dc48ca83f2b8fef774eb5bfcd6a60a2fa"
+  }
+}

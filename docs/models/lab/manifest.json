@@ -1,0 +1,90 @@
+{
+  "what": "Generic scenery parts for the Feeder lab 3D view, built by mech/fusion/lab_assets.py in Autodesk Fusion. Illustrative presentation parts: not real equipment, not real buildings, no study numbers.",
+  "up_axis": "z",
+  "parts": {
+    "pole": {
+      "roles": {
+        "wood": "pole_wood.stl",
+        "ins": "pole_ins.stl"
+      },
+      "size_m": [
+        2.4,
+        0.3,
+        12.0
+      ]
+    },
+    "house": {
+      "roles": {
+        "wall": "house_wall.stl",
+        "roof": "house_roof.stl",
+        "trim": "house_trim.stl",
+        "win": "house_win.stl"
+      },
+      "size_m": [
+        10.8,
+        8.8,
+        8.5
+      ]
+    },
+    "shop": {
+      "roles": {
+        "wall": "shop_wall.stl",
+        "trim": "shop_trim.stl",
+        "win": "shop_win.stl"
+      },
+      "size_m": [
+        14.2,
+        11.6,
+        4.8
+      ]
+    },
+    "apartment": {
+      "roles": {
+        "wall": "apartment_wall.stl",
+        "trim": "apartment_trim.stl",
+        "win": "apartment_win.stl"
+      },
+      "size_m": [
+        18.3,
+        13.2,
+        15.8
+      ]
+    },
+    "office": {
+      "roles": {
+        "wall": "office_wall.stl",
+        "trim": "office_trim.stl",
+        "win": "office_win.stl"
+      },
+      "size_m": [
+        22.2,
+        22.2,
+        46.2
+      ]
+    },
+    "factory": {
+      "roles": {
+        "wall": "factory_wall.stl",
+        "roof": "factory_roof.stl",
+        "trim": "factory_trim.stl",
+        "win": "factory_win.stl"
+      },
+      "size_m": [
+        34.0,
+        22.0,
+        22.0
+      ]
+    },
+    "tree": {
+      "roles": {
+        "trunk": "tree_trunk.stl",
+        "leaf": "tree_leaf.stl"
+      },
+      "size_m": [
+        4.0,
+        4.0,
+        7.5
+      ]
+    }
+  }
+}

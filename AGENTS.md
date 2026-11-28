@@ -21,6 +21,7 @@ The GitHub Pages site (`docs/`) is a unified **3-tab** hub built by `python -m s
 - `docs/index.html` — **Tier 2 · Feeder FLISR** (IEEE 123/34/37 + GNN + Restoration)
 - `docs/hif-sensor/index.html` — **Tier 1 · Edge HIF Sensor (ESP32)** (LTspice CT/LPF, 50/60 Hz, VeHIF 22 kV, Phase 0/1/1.5, GCC C parity)
 - `docs/monitor/` — **Interactive Monitor** (40 replay incidents)
+- `docs/lab/` — **Feeder lab**: full-screen 3D replay of the same incidents (three.js town in night / day / blueprint style: poles, glowing conductors, one building per load point that goes dark and comes back with the switching orders) with glass panels: map layers, switch readings, FPI vs model vs the reader's own pick, outage over time, voltage along the path, formulas, "Ask the study"; every value labelled Simulated / Derived / Model / Rule. Town, hills, trees and birds are illustration (the feeder has no real location)
 
 ## Map
 
@@ -30,10 +31,10 @@ The GitHub Pages site (`docs/`) is a unified **3-tab** hub built by `python -m s
 | `shf/feeder.py`, `topology.py`, `faults.py`, `baseline.py`, `model.py`, `restoration.py` | The study, one step each (see README "How it works") | Yes, then re-run |
 | `run.py` | Runs the whole study, writes `results/`, rebuilds the report | Yes |
 | `scripts/error_analysis.py` | Per-zone FNR/FPR, confusion pairs, confidence threshold → `results/error_analysis/` | Yes |
-| `scripts/export_control_room.py` | 40 replay incidents for the Monitor → `docs/monitor/data.json` | Yes |
+| `scripts/export_control_room.py` | 40 replay incidents for the Monitor and the Feeder lab → `docs/monitor/data.json` (also pre-fault voltages and, per fault zone, the outage steps behind `restoration.csv` kW-minutes, checked against it) | Yes |
 | `shf/hourly.py`, `scripts/load_shape.py`, `scripts/hourly_restoration.py` | Hourly restoration study: restoration at every load level, mapped onto a year of PJM AEP load → `results/hourly/` (report section 4b) | Yes, then re-run |
 | `notebooks/kaggle_hourly.ipynb` | Runs the hourly study on Kaggle with the PJM dataset attached; the raw CSV stays out of git (`data/external/`) | Yes |
-| `shf/transfer.py`, `shf/transfer_models.py`, `shf/bus_locator.py`, `scripts/transfer_train.py`, `scripts/transfer_eval34.py`, `scripts/transfer_bus_stage.py`, `scripts/signal_to_load.py`, `scripts/export_feeder_maps.py` | Cross-feeder transfer study (`research/gnn-transfer/PLAN.md`): feeder-agnostic 21-feature zone-node graphs, per-node GBDT vs 2-layer `ZoneTreeGNN` trained on IEEE 123-bus and transferred zero-shot/few-shot to unseen IEEE 34-bus, plus Stage-2 3-phase Takagi reactance vs `BusGraphGNN` bus ranking → `results/transfer/` (report section 2c) | Yes, then re-run |
+| `shf/transfer.py`, `shf/transfer_models.py`, `shf/bus_locator.py`, `scripts/transfer_train.py`, `scripts/transfer_eval34.py`, `scripts/transfer_bus_stage.py`, `scripts/signal_to_load.py`, `scripts/export_feeder_maps.py`, `scripts/export_feeder_details.py` | Cross-feeder transfer study (`research/gnn-transfer/PLAN.md`): feeder-agnostic 21-feature zone-node graphs, per-node GBDT vs 2-layer `ZoneTreeGNN` trained on IEEE 123-bus and transferred zero-shot/few-shot to unseen IEEE 34-bus, plus Stage-2 3-phase Takagi reactance vs `BusGraphGNN` bus ranking → `results/transfer/` (report section 2c) | Yes, then re-run |
 | `shf/active_grid.py`, `shf/active_models.py`, `scripts/active_grid_run.py`, `scripts/active_conformal_posthoc.py`, `notebooks/kaggle_active_grid.ipynb` | Active-grid GNN + Split Conformal Prediction study (`research/active-grid-gnn/PLAN.md`): 0–50% current-limited inverter DER (`Model=7`), reconfigured/closed-loop operation, SLG up to 10,000 Ω on 24.9 kV, non-fault transients (`NO_FAULT`), bidirectional edge-aware `ActiveGridGATv2`, and 90%/95% Adaptive Prediction Sets → `results/active_grid/` (report section 2c) | Yes, then re-run |
 | `shf/hif_edge.py`, `shf/hif_fusion.py`, `scripts/hif_fusion_run.py`, `notebooks/kaggle_hif_fusion.ipynb` | Two-tier Edge HIF-Sensor → Graph FLISR coupling (`research/hif-fusion/PLAN.md`): feeds `(p_hif, hif_alarm)` from the frozen 504 B `int8` Tier-1 MLP into Tier-2 `PerNodeGBDT` / `ZoneTreeGNN` / `ActiveGridGATv2` + `aps_rand` → `results/hif_fusion/` (report section 2d) | Yes, then re-run |
 | `hif_sensor/` (`hif/`, `circuit/`, `firmware/`, `phase15_vehif_adaptation.py`, `PLAN_PHASE15.md`, `scripts/build_dashboard.py`, `results/`, `tests/test_hif.py`) | Bundled Tier-1 Edge HIF Sensor subproject (LTspice 50/60 Hz + `R×1.2` BOM, 417-param / 504 B `int8` Tiny MLP, Phase 0 sim, Phase 1/1.5 real 22 kV VeHIF adaptation & feature ablation, GCC `13.3.0` C firmware parity, 23-file SHA-256 manifest in `hif_sensor/results/provenance/manifest.json`) | Yes, then verify |
@@ -51,6 +52,8 @@ The GitHub Pages site (`docs/`) is a unified **3-tab** hub built by `python -m s
 | `docs/hif-sensor/` | Published Tier-1 Edge HIF Sensor tab (`index.html`, `figures/`, `data/`), built automatically by `python -m shf.dashboard` calling `hif_sensor/scripts/build_dashboard.py` | **No**, generated |
 | `docs/data/` | Published copies of result files | **No**, copied by the dashboard build |
 | `docs/monitor/` | Role-based outage demo (dispatcher, crew, engineer, manager); `index.html` is hand-written, `data.json` generated | `index.html` yes |
+| `docs/lab/` | Feeder lab (`index.html`, `lab.css`, `lab.js`, `scene3d.js`, hand-written); reads `docs/monitor/data.json`, `docs/study/data.js` and the scenery parts in `docs/models/lab/` only | Yes |
+| `mech/fusion/lab_assets.py` | Autodesk Fusion script: generic poles, buildings and trees for the Feeder lab → `mech/fusion/lab_assets.f3d`, `docs/models/lab/*.stl` + `manifest.json` (run in Fusion: Scripts and Add-Ins, or through the local Fusion MCP server; then `register_export.py fusion-lab-assets`) | Code yes; the parts are generated |
 | `README.md`, `docs/vi/*.md`, `hif_sensor/{README.md, HUONG_DAN.md}` | Prose with numbers in it (`README.md` & `docs/**/*.md` checked by `harness/facts.toml`; `hif_sensor/README.md` & `HUONG_DAN.md` kept aligned with `hif_sensor/results/` and synced with the sibling `hif-sensor/` repo) | Yes |
 | `harness/` | `check.py` (health check), `facts.toml` (every stated number and its source) | Yes |
 | `config/apis.md` | Registry of outside APIs (none used today); keys live in `.env` | Yes |
@@ -78,8 +81,8 @@ Hourly study: `data/external/pjm/AEP_hourly.csv` (or the Kaggle input) → `scri
    the sibling `hif-sensor/` repo).
 6. **Sources.** A fact from an outside document (paper, standard, utility report) gets a reference in
    README "References" with a link. Don't quote long passages.
-7. **Page layout.** Every page (`/`, `/model/`, `/study/`, `/summary/`, `/hif-sensor/`, `/monitor/`) starts with the
-   same project bar (Report, Model, Paper, Summary, HIF sensor, Monitor; current page in bold) and shares the
+7. **Page layout.** Every page (`/`, `/model/`, `/lab/`, `/study/`, `/summary/`, `/hif-sensor/`, `/monitor/`) starts with the
+   same project bar (Report, Model, Lab, Paper, Summary, HIF sensor, Monitor; current page in bold) and shares the
    warm-paper palette, EN/VI (`shf-lang`), and theme (`shf-theme`).
    `/summary/` and `/hif-sensor/` use the research-page look (Source Serif 4 headings, Source Sans 3 text,
    one blue accent, figures with captions, charts before tables, no coloured card stripes, no all-caps
@@ -91,7 +94,7 @@ Hourly study: `data/external/pjm/AEP_hourly.csv` (or the Kaggle input) → `scri
    top bar and the Monitor card under the tour (what it is, 3 steps, a note that it is a demo) are the main
    call to action; Explain mode is always on.
 8. **Pages read the result files; nothing is copied or re-run.** Each result is produced once, by one
-   script with one run record, and every page (`/`, `/study/`, `/summary/`, `/hif-sensor/`, `/monitor/`)
+   script with one run record, and every page (`/`, `/model/`, `/lab/`, `/study/`, `/summary/`, `/hif-sensor/`, `/monitor/`)
    shows it by reading that file through the generated data files: `docs/data/` and `docs/index.html`
    (`python -m shf.dashboard`), `docs/study/data.js` (`scripts/build_study_site.py`),
    `docs/hif-sensor/data/` (`hif_sensor/scripts/build_dashboard.py`), `docs/monitor/data.json`
@@ -109,6 +112,7 @@ Hourly study: `data/external/pjm/AEP_hourly.csv` (or the Kaggle input) → `scri
 .venv\Scripts\python scripts\load_shape.py           # hourly study: needs AEP_hourly.csv (see notebooks/kaggle_hourly.ipynb)
 .venv\Scripts\python scripts\hourly_restoration.py   # ~20 s, after run.py and load_shape.py
 .venv\Scripts\python scripts\export_feeder_maps.py   # ~3 s, map/3D/one-line drawing data of every test feeder -> results/feeders/
+.venv\Scripts\python scripts\export_feeder_details.py # ~3 s, phases, switches, transformers, loads, capacitors, regulators per drawn edge/bus for the 3D view -> results/feeders/feeder_details.json
 .venv\Scripts\python scripts\export_oneline_dxf.py   # ~2 s, one-line DXF for AutoCAD from results/
 .venv\Scripts\python scripts\autocad_export.py --register  # ~5 s, AutoCAD saves the DWG and plots PDF + PNG (needs AutoCAD)
 .venv\Scripts\python scripts\spice_run.py --register  # ~5 s, LTspice circuits from OpenDSS values -> exports/, results/spice/ (needs LTspice)
@@ -119,7 +123,7 @@ Hourly study: `data/external/pjm/AEP_hourly.csv` (or the Kaggle input) → `scri
 .venv\Scripts\python scripts\solidworks_build.py --part all --register  # ~8 min, SolidWorks builds the six parts, exports GLB/STEP/PNG (needs SolidWorks)
 .venv\Scripts\python scripts\register_export.py <id> # after exporting from AutoCAD/SolidWorks/LTspice/Factory IO
 .venv\Scripts\python -m shf.dashboard                # ~2 s, rebuild docs/index.html AND docs/hif-sensor/index.html from results/
-.venv\Scripts\python -m shf.provenance               # verifies 26 Tier-2 manifests / 60 result files
+.venv\Scripts\python -m shf.provenance               # verifies 28 Tier-2 manifests / 68 result files
 .venv\Scripts\python harness\check.py --tests        # health check + 191 Tier-2 pytest tests: must end with 0 failed
 pushd hif_sensor && ..\.venv\Scripts\python -m hif.provenance --verify && ..\.venv\Scripts\python -m pytest -v tests/test_hif.py && popd  # Tier-1 23-file provenance + 11 pytest tests (cwd=hif_sensor required because root pytest.ini sets testpaths=tests)
 .venv\Scripts\python -m shf.apis                     # which API keys are set (never prints them)
@@ -129,10 +133,10 @@ Nothing above calls an outside API, so re-running costs nothing.
 
 ## Definition of done
 
-- `.venv\Scripts\python -m shf.provenance` passes (`26` manifests, `60` files).
+- `.venv\Scripts\python -m shf.provenance` passes (`28` manifests, `68` files).
 - `.venv\Scripts\python harness\check.py --tests` ends with **0 failed, 0 warnings** (`191` Tier-2 unit tests; `272` checks in total with `--tests`).
 - Inside `hif_sensor/`, `..\.venv\Scripts\python -m hif.provenance --verify` passes (`23` files) and `..\.venv\Scripts\python -m pytest -v tests/test_hif.py` passes (`11 passed`).
-- The page opens and works: check `docs/index.html`, `docs/hif-sensor/index.html`, and `docs/monitor/`, click a card, switch EN/VI.
+- The page opens and works: check `docs/index.html`, `docs/hif-sensor/index.html`, `docs/lab/` and `docs/monitor/`, click a card, switch EN/VI.
 - Prose says what changed in the results, not what you hoped they would show.
 - Nothing from `.env`, `archive/` (intermediate data, trained models, pulled Kaggle outputs), `dist/` or `inputs/private/` is committed.
 - Commit only when the owner asks. Author: the owner's GitHub no-reply address (see `git log`).

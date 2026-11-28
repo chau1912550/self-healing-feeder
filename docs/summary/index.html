@@ -333,7 +333,7 @@ footer p { margin: 0 auto 4px; max-width: 80ch; }
     var g = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     var t = q.get("theme") || g("shf-theme");
     if (t === "light" || t === "dark") r.dataset.theme = t;
-    var l = q.get("lang") || g("shf-lang") || ((navigator.language || "").toLowerCase().indexOf("vi") === 0 ? "vi" : "en");
+    var l = q.get("lang") || g("shf-lang") || "en";
     r.lang = l === "vi" ? "vi" : "en";
   })();
 </script>
@@ -348,6 +348,7 @@ footer p { margin: 0 auto 4px; max-width: 80ch; }
     <nav class="bar-nav" aria-label="Project pages">
       <a href="../index.html"><span data-l="en">Report</span><span data-l="vi">Báo cáo</span></a>
       <a href="../model/"><span data-l="en">Model</span><span data-l="vi">Mô hình</span></a>
+      <a href="../lab/"><span data-l="en">Lab</span><span data-l="vi">Thực hành</span></a>
       <a href="../study/"><span data-l="en">Paper</span><span data-l="vi">Bài báo</span></a>
       <a href="./" aria-current="page"><span data-l="en">Summary</span><span data-l="vi">Tóm tắt</span></a>
       <a href="../hif-sensor/"><span data-l="en">HIF sensor</span><span data-l="vi">Cảm biến HIF</span></a>
@@ -435,8 +436,8 @@ footer p { margin: 0 auto 4px; max-width: 80ch; }
       </div>
       <div>
         <h3><span data-l="en">Not done</span><span data-l="vi">Chưa làm</span></h3>
-        <p data-l="en">No energized hardware test, no utility deployment, no live SCADA connection. Unseen buses are not a real feeder.</p>
-        <p data-l="vi">Chưa thử phần cứng mang điện, chưa triển khai ở điện lực, chưa nối SCADA thật. Bus chưa thấy không phải là lưới thật.</p>
+        <p data-l="en">No energized hardware test, no utility deployment, no live SCADA connection.</p>
+        <p data-l="vi">Chưa thử phần cứng mang điện, chưa triển khai ở điện lực, chưa nối SCADA thật.</p>
       </div>
     </div>
   </section>
@@ -529,8 +530,8 @@ footer p { margin: 0 auto 4px; max-width: 80ch; }
       <article class="result">
         <div>
           <h3><span data-l="en">The edge sensor helps on weak high-impedance faults</span><span data-l="vi">Cảm biến biên giúp với sự cố trở kháng cao yếu</span></h3>
-          <p data-l="en">In the realistic v2 setup, passing the two values from the frozen <span data-v="tier1/params|n"></span>-parameter sensor to Tier 2 lifts accuracy on <span data-v="c/r_max|s"></span> Ω single-line-to-ground faults from <b data-v="extensions/hif_fusion_realistic/passive_123/ml_full/base/slg_400|pct"></b> to <b data-v="extensions/hif_fusion_realistic/passive_123/ml_full/edge/slg_400|pct"></b><span class="p-hide">, and changes false alarms on the active grid as in Figure 5b</span>. The arcs here are simulated, and the sensor did worse on real arcs (Limit 1), so this is an upper bound.</p>
-          <p data-l="vi">Trong thiết lập thực tế v2, gửi hai giá trị từ cảm biến <span data-v="tier1/params|n"></span> tham số (đã cố định) lên Tầng 2 làm độ chính xác với sự cố chạm đất một pha <span data-v="c/r_max|s"></span> Ω tăng từ <b data-v="extensions/hif_fusion_realistic/passive_123/ml_full/base/slg_400|pct"></b> lên <b data-v="extensions/hif_fusion_realistic/passive_123/ml_full/edge/slg_400|pct"></b><span class="p-hide">; báo giả trên lưới chủ động thay đổi như Hình 5b</span>. Hồ quang ở đây là mô phỏng, và cảm biến kém hơn trên hồ quang thật (Giới hạn 1), nên đây là mức trần.</p>
+          <p data-l="en">In the realistic v2 setup, passing the two values from the frozen <span data-v="tier1/params|n"></span>-parameter sensor to Tier 2 lifts accuracy on <span data-v="c/r_max|s"></span> Ω single-line-to-ground faults from <b data-v="extensions/hif_fusion_realistic/passive_123/ml_full/base/slg_400|pct"></b> to <b data-v="extensions/hif_fusion_realistic/passive_123/ml_full/edge/slg_400|pct"></b><span class="p-hide">, and changes false alarms on the active grid as in Figure 5b</span>. Those arcs come from the same simulated generator the sensor was trained on. Re-run with the shapes of <span data-v="extensions/hif_fusion_vehif/arc_bank_recordings|n"></span> real VeHIF fault recordings (criteria set before the run, both met), the gain is smaller: <b data-v="extensions/hif_fusion_vehif/passive_123/ml_full/base/slg_400|pct"></b> to <b data-v="extensions/hif_fusion_vehif/passive_123/ml_full/edge/slg_400|pct"></b>.</p>
+          <p data-l="vi">Trong thiết lập thực tế v2, gửi hai giá trị từ cảm biến <span data-v="tier1/params|n"></span> tham số (đã cố định) lên Tầng 2 làm độ chính xác với sự cố chạm đất một pha <span data-v="c/r_max|s"></span> Ω tăng từ <b data-v="extensions/hif_fusion_realistic/passive_123/ml_full/base/slg_400|pct"></b> lên <b data-v="extensions/hif_fusion_realistic/passive_123/ml_full/edge/slg_400|pct"></b><span class="p-hide">; báo giả trên lưới chủ động thay đổi như Hình 5b</span>. Hồ quang này sinh từ chính bộ mô phỏng mà cảm biến đã học. Chạy lại với dạng sóng của <span data-v="extensions/hif_fusion_vehif/arc_bank_recordings|n"></span> bản ghi sự cố thật VeHIF (tiêu chí đặt trước khi chạy, đạt cả hai), mức tăng nhỏ hơn: <b data-v="extensions/hif_fusion_vehif/passive_123/ml_full/base/slg_400|pct"></b> lên <b data-v="extensions/hif_fusion_vehif/passive_123/ml_full/edge/slg_400|pct"></b>.</p>
           <div class="verdicts" id="verdicts" aria-label="Criteria set before the run"></div>
           <p class="note"><span data-l="en">Criteria R1 to R4 were written before the run (<code>research/hif-fusion-realistic/PLAN.md</code>).</span><span data-l="vi">Tiêu chí R1 đến R4 được viết trước khi chạy (<code>research/hif-fusion-realistic/PLAN.md</code>).</span></p>
         </div>
@@ -542,6 +543,7 @@ footer p { margin: 0 auto 4px; max-width: 80ch; }
               <div class="brow"><span class="blab"><span data-l="en">ML + edge sensor</span><span data-l="vi">ML + cảm biến biên</span></span><span class="btrack"><span class="bfill" data-bar="extensions/hif_fusion_realistic/passive_123/ml_full/edge/slg_400"></span></span><span class="bval" data-v="extensions/hif_fusion_realistic/passive_123/ml_full/edge/slg_400|pct"></span></div>
               <div class="brow"><span class="blab"><span data-l="en">GBDT, 60 Hz only</span><span data-l="vi">GBDT, chỉ 60 Hz</span></span><span class="btrack"><span class="bfill base" data-bar="extensions/hif_fusion_realistic/passive_123/per_node_gbdt/base/slg_400"></span></span><span class="bval" data-v="extensions/hif_fusion_realistic/passive_123/per_node_gbdt/base/slg_400|pct"></span></div>
               <div class="brow"><span class="blab"><span data-l="en">GBDT + edge sensor</span><span data-l="vi">GBDT + cảm biến biên</span></span><span class="btrack"><span class="bfill" data-bar="extensions/hif_fusion_realistic/passive_123/per_node_gbdt/edge/slg_400"></span></span><span class="bval" data-v="extensions/hif_fusion_realistic/passive_123/per_node_gbdt/edge/slg_400|pct"></span></div>
+              <div class="brow"><span class="blab"><span data-l="en">ML + sensor, real arc shapes</span><span data-l="vi">ML + cảm biến, dạng sóng thật</span></span><span class="btrack"><span class="bfill" data-bar="extensions/hif_fusion_vehif/passive_123/ml_full/edge/slg_400"></span></span><span class="bval" data-v="extensions/hif_fusion_vehif/passive_123/ml_full/edge/slg_400|pct"></span></div>
             </div>
           </div>
           <div class="panel p-hide">
@@ -553,7 +555,7 @@ footer p { margin: 0 auto 4px; max-width: 80ch; }
               <div class="brow"><span class="blab"><span data-l="en">GATv2 + edge sensor</span><span data-l="vi">GATv2 + cảm biến biên</span></span><span class="btrack"><span class="bfill" data-bar="extensions/hif_fusion_realistic/active_123/active_grid_gatv2/edge/nofault_fpr"></span></span><span class="bval" data-v="extensions/hif_fusion_realistic/active_123/active_grid_gatv2/edge/nofault_fpr|pct"></span></div>
             </div>
           </div>
-          <figcaption><b><span data-l="en">Figure 5.</span><span data-l="vi">Hình 5.</span></b> <span data-l="en">IEEE 123-bus with and without the two values from the edge sensor, realistic v2 setup. (a) Passive feeder.<span class="p-hide"> (b) Active feeder with inverter DER.</span></span><span data-l="vi">IEEE 123 nút có và không có hai giá trị từ cảm biến biên, thiết lập thực tế v2. (a) Lưới thụ động.<span class="p-hide"> (b) Lưới chủ động có DER nghịch lưu.</span></span></figcaption>
+          <figcaption><b><span data-l="en">Figure 5.</span><span data-l="vi">Hình 5.</span></b> <span data-l="en">IEEE 123-bus with and without the two values from the edge sensor, realistic v2 setup. (a) Passive feeder; the last bar is the same model with arc shapes taken from real VeHIF recordings.<span class="p-hide"> (b) Active feeder with inverter DER.</span></span><span data-l="vi">IEEE 123 nút có và không có hai giá trị từ cảm biến biên, thiết lập thực tế v2. (a) Lưới thụ động; thanh cuối là cùng mô hình với dạng sóng hồ quang lấy từ bản ghi thật VeHIF.<span class="p-hide"> (b) Lưới chủ động có DER nghịch lưu.</span></span></figcaption>
         </figure>
       </article>
 
@@ -582,8 +584,8 @@ footer p { margin: 0 auto 4px; max-width: 80ch; }
       <li class="lim">
         <div>
           <h3><span data-l="en">1. The sensor does worse on real arcs</span><span data-l="vi">1. Cảm biến kém hơn trên hồ quang thật</span></h3>
-          <p data-l="en">On <span data-v="tier1/vehif_n|n"></span> real 22 kV VeHIF vegetation-contact recordings, the frozen <span data-v="tier1/bytes|n"></span>-byte sensor detects <b data-v="tier1/vehif_det|pct"></b> zero-shot, against <b data-v="tier1/sim_det|pct"></b> on simulated Emanuel arcs, with <span data-v="tier1/vehif_bg_fa|pct"></span> false alarms on background recordings. Few-shot adaptation (Phase 1.5) reaches <b data-v="tier1/p15_det|pct"></b>, still short of the target set before the run. The two-tier gain in Figure 5 is therefore a simulated upper bound.</p>
-          <p data-l="vi">Trên <span data-v="tier1/vehif_n|n"></span> bản ghi chạm cây 22 kV thật của VeHIF, cảm biến <span data-v="tier1/bytes|n"></span> byte (đã cố định) phát hiện <b data-v="tier1/vehif_det|pct"></b> khi chưa tinh chỉnh, so với <b data-v="tier1/sim_det|pct"></b> trên hồ quang Emanuel mô phỏng; báo giả trên bản ghi nền <span data-v="tier1/vehif_bg_fa|pct"></span>. Tinh chỉnh ít mẫu (Phase 1.5) đạt <b data-v="tier1/p15_det|pct"></b>, vẫn chưa tới mục tiêu đặt trước khi chạy. Vì vậy mức tăng ghép hai tầng ở Hình 5 là mức trần mô phỏng.</p>
+          <p data-l="en">On <span data-v="tier1/vehif_n|n"></span> real 22 kV VeHIF vegetation-contact recordings, the frozen <span data-v="tier1/bytes|n"></span>-byte sensor detects <b data-v="tier1/vehif_det|pct"></b> zero-shot, against <b data-v="tier1/sim_det|pct"></b> on simulated Emanuel arcs, with <span data-v="tier1/vehif_bg_fa|pct"></span> false alarms on background recordings. Few-shot adaptation (Phase 1.5) reaches <b data-v="tier1/p15_det|pct"></b>, still short of the target set before the run. With real arc shapes the two-tier gain at 400 Ω shrinks to the lowest bar of Figure 5a.</p>
+          <p data-l="vi">Trên <span data-v="tier1/vehif_n|n"></span> bản ghi chạm cây 22 kV thật của VeHIF, cảm biến <span data-v="tier1/bytes|n"></span> byte (đã cố định) phát hiện <b data-v="tier1/vehif_det|pct"></b> khi chưa tinh chỉnh, so với <b data-v="tier1/sim_det|pct"></b> trên hồ quang Emanuel mô phỏng; báo giả trên bản ghi nền <span data-v="tier1/vehif_bg_fa|pct"></span>. Tinh chỉnh ít mẫu (Phase 1.5) đạt <b data-v="tier1/p15_det|pct"></b>, vẫn chưa tới mục tiêu đặt trước khi chạy. Với dạng sóng hồ quang thật, mức tăng ghép hai tầng ở 400 Ω giảm xuống như thanh cuối của Hình 5a.</p>
         </div>
         <figure class="fig lim-fig">
           <div class="bars">
@@ -721,6 +723,7 @@ python -m hif.provenance --verify</pre>
   applyTheme();
   document.querySelectorAll("[data-set-lang]").forEach(b => b.addEventListener("click", applyTheme));
   document.getElementById("print-btn").addEventListener("click", () => window.print());
+  if (params.get("print") === "1") addEventListener("load", () => setTimeout(() => window.print(), 600));
 
   const copyBtn = document.getElementById("copy-bib");
   copyBtn.addEventListener("click", async () => {

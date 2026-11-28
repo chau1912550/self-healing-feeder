@@ -10,19 +10,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
-<link rel="stylesheet" href="study.css?v=20261127b">
+<link rel="stylesheet" href="study.css?v=20261127c">
 <script>
   // apply the saved/URL theme and language before first paint (no flash)
   (function () {
     var r = document.documentElement, q = new URLSearchParams(location.search), g = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     var t = q.get("theme") || g("shf-study-theme"); if (t === "light" || t === "dark") r.dataset.theme = t;
-    var l = q.get("lang") || g("shf-study-lang") || ((navigator.language || "").toLowerCase().indexOf("vi") === 0 ? "vi" : "en");
+    var l = q.get("lang") || g("shf-study-lang") || "en";
     r.lang = l === "vi" ? "vi" : "en";
   })();
 </script>
-<script src="data.js?v=20261127b" defer></script>
-<script src="study.js?v=20261127b" defer></script>
-<script src="feeders.js?v=20261127b" defer></script>
+<script src="data.js?v=20261127c" defer></script>
+<script src="study.js?v=20261127c" defer></script>
+<script src="feeders.js?v=20261127e" defer></script>
 </head>
 <body>
 <a class="skip" href="#abstract"><span data-l="en">Skip to the abstract</span><span data-l="vi">Tới phần tóm tắt</span></a>
@@ -32,6 +32,7 @@
     <nav class="bar-nav" aria-label="Project pages">
       <a href="../index.html"><span data-l="en">Report</span><span data-l="vi">Báo cáo</span></a>
       <a href="../model/"><span data-l="en">Model</span><span data-l="vi">Mô hình</span></a>
+      <a href="../lab/"><span data-l="en">Lab</span><span data-l="vi">Thực hành</span></a>
       <a href="./" aria-current="page"><span data-l="en">Paper</span><span data-l="vi">Bài báo</span></a>
       <a href="../summary/"><span data-l="en">Summary</span><span data-l="vi">Tóm tắt</span></a>
       <a href="../hif-sensor/"><span data-l="en">HIF sensor</span><span data-l="vi">Cảm biến HIF</span></a>
@@ -70,9 +71,13 @@
   <p class="kicker"><span data-l="en">Simulation study</span><span data-l="vi">Nghiên cứu mô phỏng</span></p>
   <h1><span data-l="en">Fault-location models trained on one feeder and tested on many, with automated restoration</span><span data-l="vi">Mô hình định vị sự cố học trên một lưới và kiểm tra trên nhiều lưới, kèm khôi phục cấp điện tự động</span></h1>
   <p class="byline">Chau Nguyen · <span data-l="en">Electrical Engineering student</span><span data-l="vi">sinh viên Kỹ thuật Điện</span> · <a href="https://github.com/chau1912550/self-healing-feeder">github.com/chau1912550/self-healing-feeder</a></p>
+  <p class="titleactions">
+    <a class="ta-main" href="../summary/?print=1"><span data-l="en">1-page PDF summary</span><span data-l="vi">Tóm tắt 1 trang (PDF)</span></a>
+    <a class="ta-alt" href="../summary/"><span data-l="en">Read the summary online</span><span data-l="vi">Đọc bản tóm tắt trên web</span></a>
+  </p>
   <p class="notice" role="note">
-    <span data-l="en"><b>This is a simulation study (with offline public-dataset benchmarks in §9–§10).</b> Core feeder faults, measurements, and switching actions were computed in OpenDSS and LTspice on standard test circuits; where real public measurements are evaluated (22 kV VeHIF vegetation-fault recordings, <b data-v="extensions/hourly/hours|n"></b>-hour PJM AEP load, and <b data-v="extensions/comtrade_spice/comtrade/counts/public_samples|n"></b> public COMTRADE files), they are tested strictly offline through simulated sensor or feeder models. No energized field equipment was operated and nothing here has been tried on a real utility feeder. Every number is read from the study's result files when the page loads.</span>
-    <span data-l="vi"><b>Đây là nghiên cứu mô phỏng (kèm kiểm chứng ngoại tuyến trên dữ liệu công khai ở §9–§10).</b> Các sự cố lưới chính, phép đo và thao tác đóng cắt được tính trong OpenDSS và LTspice trên lưới thử nghiệm chuẩn; nơi có dữ liệu đo thực công khai (bản ghi sự cố chạm cây 22 kV VeHIF, phụ tải theo giờ PJM AEP <b data-v="extensions/hourly/hours|n"></b> giờ, và <b data-v="extensions/comtrade_spice/comtrade/counts/public_samples|n"></b> file COMTRADE công khai), chúng chỉ được đánh giá ngoại tuyến qua mô hình cảm biến hoặc lưới mô phỏng. Không vận hành thiết bị mang điện ngoài hiện trường và chưa thử nghiệm trên lưới điện lực thật. Mọi con số được đọc từ các file kết quả của nghiên cứu khi trang tải.</span>
+    <span data-l="en"><b>This is a simulation study (with offline public-dataset benchmarks in §9–§10).</b> Core feeder faults, measurements, and switching actions were computed in OpenDSS and LTspice on standard test circuits; where real public measurements are evaluated (22 kV VeHIF vegetation-fault recordings, <b data-v="extensions/hourly/hours|n"></b>-hour PJM AEP load, and <b data-v="extensions/comtrade_spice/comtrade/counts/public_samples|n"></b> public COMTRADE files), they are tested strictly offline through simulated sensor or feeder models. Every number is read from the study's result files when the page loads.</span>
+    <span data-l="vi"><b>Đây là nghiên cứu mô phỏng (kèm kiểm chứng ngoại tuyến trên dữ liệu công khai ở §9–§10).</b> Các sự cố lưới chính, phép đo và thao tác đóng cắt được tính trong OpenDSS và LTspice trên lưới thử nghiệm chuẩn; nơi có dữ liệu đo thực công khai (bản ghi sự cố chạm cây 22 kV VeHIF, phụ tải theo giờ PJM AEP <b data-v="extensions/hourly/hours|n"></b> giờ, và <b data-v="extensions/comtrade_spice/comtrade/counts/public_samples|n"></b> file COMTRADE công khai), chúng chỉ được đánh giá ngoại tuyến qua mô hình cảm biến hoặc lưới mô phỏng. Mọi con số được đọc từ các file kết quả của nghiên cứu khi trang tải.</span>
   </p>
 </div>
 
@@ -637,11 +642,11 @@
   <h3 id="ext-hif-fusion">9.4 <span data-l="en">Two-tier Edge HIF-Sensor → Graph FLISR (clean 2d &amp; Branch-10 Realistic v2)</span><span data-l="vi">Kiến trúc 2 tầng Cảm biến biên HIF → Graph FLISR (nền sạch 2d &amp; Nhánh 10 Thực tế v2)</span></h3>
   <ul class="facts" data-l="en">
     <li><b>What works (simulated upper bound):</b> coupling the frozen Phase-0 Tier-1 Edge HIF-Sensor (<code>model_int8.npz</code>, <b data-v="extensions/hif_fusion_realistic/tier1_edge_model/params|n"></b> params / <b data-v="extensions/hif_fusion_realistic/tier1_edge_model/bytes|n"></b> B int8, 15.36 kHz ADC, <code>PERSIST = 3</code>) via two feeder-agnostic channels <code>(p_hif, hif_alarm)</code> passes all four legacy clean-60 Hz criteria (<code>H1–H4</code>) and strongly rescues 400 Ω arcing SLG under <b>Branch-10 Realistic v2</b> (<b data-v="extensions/hif_fusion_realistic/passive_123/events|n"></b> passive 123-bus events: <b data-v="extensions/hif_fusion_realistic/passive_123/arcing_events|n"></b> arcing HIFs — <b data-v="extensions/hif_fusion_realistic/passive_123/intermittent_events|n"></b> intermittent / <b data-v="extensions/hif_fusion_realistic/passive_123/continuous_events|n"></b> continuous, zone load drift, CT/PT bias + noise floor; Kaggle GPU <b data-v="c/hfr_runtime_min|d1"></b> min; <a data-ref="fig-ext-hif"></a>, <a data-ref="tab-ext-hif-main"></a>).</li>
-    <li><b>Why this is an upper bound (see limits below):</b> the Tier-1 sensor evaluates simulated Emanuel arcs from the same generator it was trained on; on real 22 kV VeHIF recordings (§10) standalone zero-shot detection is lower.</li>
+    <li><b>Why this is an upper bound, and what real arc shapes give:</b> the Tier-1 sensor evaluates simulated Emanuel arcs from the same generator it was trained on. Study #12 re-ran the same setup with arc shapes from <b data-v="extensions/hif_fusion_vehif/arc_bank_recordings|n"></b> real 22 kV VeHIF fault recordings (criteria V1/V2 written before the run in <code>research/hif-fusion-realistic/PLAN.md</code>, Appendix V; both met): 400 Ω accuracy of <code>ml_full</code> goes from <b data-v="extensions/hif_fusion_vehif/passive_123/ml_full/base/slg_400|pct"></b> to <b data-v="extensions/hif_fusion_vehif/passive_123/ml_full/edge/slg_400|pct"></b>, against <b data-v="extensions/hif_fusion_vehif/emanuel_v2_edge_slg_400/ml_full|pct"></b> with Emanuel arcs, so about <b data-v="extensions/hif_fusion_vehif/kept_share/ml_full|pct0"></b> of the gain remains. Amplitudes, feeder, load and CT/PT stay simulated.</li>
   </ul>
   <ul class="facts" data-l="vi">
     <li><b>Điểm mạnh (mức trần mô phỏng):</b> ghép cảm biến biên Tầng 1 đóng băng Phase-0 (<code>model_int8.npz</code>, <b data-v="extensions/hif_fusion_realistic/tier1_edge_model/params|n"></b> tham số / <b data-v="extensions/hif_fusion_realistic/tier1_edge_model/bytes|n"></b> B int8, ADC 15,36 kHz, <code>PERSIST = 3</code>) qua hai kênh độc lập lưới <code>(p_hif, hif_alarm)</code> đạt đủ 4 tiêu chí nền 60 Hz sạch cũ (<code>H1–H4</code>) và hồi phục mạnh SLG hồ quang 400 Ω ngay trong chế độ khắc nghiệt <b>Nhánh 10 Thực tế v2</b> (<b data-v="extensions/hif_fusion_realistic/passive_123/events|n"></b> sự cố thụ động 123 nút gồm <b data-v="extensions/hif_fusion_realistic/passive_123/arcing_events|n"></b> HIF hồ quang — <b data-v="extensions/hif_fusion_realistic/passive_123/intermittent_events|n"></b> chập chờn / <b data-v="extensions/hif_fusion_realistic/passive_123/continuous_events|n"></b> liên tục, trôi tải theo vùng, sai số CT/PT + sàn nhiễu; chạy Kaggle GPU <b data-v="c/hfr_runtime_min|d1"></b> phút; <a data-ref="fig-ext-hif"></a>, <a data-ref="tab-ext-hif-main"></a>).</li>
-    <li><b>Vì sao đây là mức trần (xem giới hạn bên dưới):</b> cảm biến Tầng 1 đọc hồ quang Emanuel mô phỏng từ cùng bộ sinh nó đã học; trên bản ghi thật VeHIF 22 kV (§10) tỉ lệ phát hiện zero-shot thấp hơn.</li>
+    <li><b>Vì sao đây là mức trần, và dạng sóng thật cho kết quả gì:</b> cảm biến Tầng 1 đọc hồ quang Emanuel mô phỏng từ cùng bộ sinh nó đã học. Nghiên cứu #12 chạy lại đúng thiết lập này với dạng sóng hồ quang lấy từ <b data-v="extensions/hif_fusion_vehif/arc_bank_recordings|n"></b> bản ghi sự cố thật VeHIF 22 kV (tiêu chí V1/V2 viết trước khi chạy trong <code>research/hif-fusion-realistic/PLAN.md</code>, Phụ lục V; đạt cả hai): độ chính xác 400 Ω của <code>ml_full</code> từ <b data-v="extensions/hif_fusion_vehif/passive_123/ml_full/base/slg_400|pct"></b> lên <b data-v="extensions/hif_fusion_vehif/passive_123/ml_full/edge/slg_400|pct"></b>, so với <b data-v="extensions/hif_fusion_vehif/emanuel_v2_edge_slg_400/ml_full|pct"></b> khi dùng hồ quang Emanuel, tức giữ lại khoảng <b data-v="extensions/hif_fusion_vehif/kept_share/ml_full|pct0"></b> mức tăng. Biên độ, lưới, tải và CT/PT vẫn là mô phỏng.</li>
   </ul>
 
   <div class="callout">

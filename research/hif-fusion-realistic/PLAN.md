@@ -355,3 +355,27 @@ Tập `90%` và `95%` tách biệt rõ (không suy biến: trên 123-bus `+Edge 
 - **Cách đọc kết quả:** đạt V1 thì bỏ chữ "mức trần" và thay bằng số VeHIF; không đạt V1 thì báo rõ mức tăng thật còn lại, và giữ chữ "mức trần" cho số v2.
 
 **Giới hạn biết trước.** Hình dạng sóng là thật nhưng từ lưới 22 kV, 50 Hz, chạm cây; biên độ vẫn lấy từ mô phỏng OpenDSS 4.16 kV; lấy lại mẫu 50→60 Hz làm co thời gian 1/1.2. Lưới, tải, CT/PT, ADC vẫn là mô phỏng. Đây vẫn là kết quả mô phỏng có dùng dạng sóng thật, không phải kiểm chứng ngoài hiện trường.
+
+### Kết quả Phụ lục V (chạy 27/11/2026 trên Kaggle GPU, chấm sau khi chạy theo đúng tiêu chí ở trên)
+
+Nguồn: `results/hif_fusion_vehif/` (7 file), run record `results/provenance/hif_fusion_vehif.json` ghi trên Kaggle (kernel `shf-hif-fusion-vehif-gpu` bản 2, `written_utc` 2026-11-27T17:23:49Z, khoảng 94 phút), SHA-256 của cả 7 file khớp; không ghi lại trên máy. Đầu ra đầy đủ trong `archive/kaggle/shf-hif-fusion-vehif-gpu/`. `arc_source = vehif_real`, `arc_bank_recordings = 250`; 2,385 sự kiện hồ quang trong 11,448 sự kiện.
+
+**V1 — ĐẠT.** SLG `400 Ω`, IEEE 123-bus thụ động, `60Hz_only → +Edge (VeHIF)`:
+
+| Mô hình | 60Hz_only | +Edge VeHIF | Tăng | +Edge Emanuel (v2) | Tỉ lệ giữ lại |
+|---|---:|---:|---:|---:|---:|
+| `ml_full` | 35.09% | 57.11% | +22.02 điểm | 91.45% | 0.390 |
+| `PerNodeGBDT` | 35.60% | 56.35% | +20.75 điểm | 91.32% | 0.372 |
+| `ZoneTreeGNN` | 36.60% | 56.86% | +20.26 điểm | 90.82% | 0.375 |
+
+Cả ba mô hình vượt ngưỡng +15.0 điểm. Với dạng sóng hồ quang thật, mức tăng còn khoảng 37–39% so với mức tăng của v2 (hồ quang Emanuel).
+
+**V2 — ĐẠT.** Độ chính xác tổng thụ động 123-bus: `ml_full` 91.66% → 94.52% (+2.87), GBDT 92.13% → 94.65% (+2.52), GNN 92.12% → 94.50% (+2.38) — không mô hình nào giảm. `NO_FAULT` FPR lưới chủ động 123-bus: GBDT 18.42% → 13.97% (−4.46), GATv2 10.62% → 8.28% (−2.34) — giảm, không tăng.
+
+**Theo cách đọc đã chốt:** đạt V1 → số "mức trần" v2 (`35.0% → 91.5%`) được thay bằng số VeHIF (`35.1% → 57.1%` cho `ml_full`) khi nói về mức tăng thực tế hơn; số v2 vẫn giữ, ghi là kết quả với hồ quang Emanuel mô phỏng.
+
+**Ghi chú khi so với v2.** Cột `60Hz_only` của #12 không trùng khít v2: sự kiện, bus, nhãn, tải, điện trở trùng hoàn toàn, nhưng các đặc trưng dòng 60 Hz lệch ở chữ số cuối float32 (tối đa 4.8e-7) vì v2 chạy trên máy Windows (Python 3.13.2) còn #12 chạy trên Kaggle Linux (Python 3.13.16). GBDT cho kết quả trùng khít; `ml_full` (34.97% ở v2 so với 35.09%) và GNN (36.86% so với 36.60%) lệch nhỏ. Tỉ lệ giữ lại tính trên mức nền của từng lần chạy.
+
+**Không áp dụng.** `summary.json` vẫn in R1–R4 (R1 PARTIAL, R2 PARTIAL, R3 PARTIAL, R3a PASS, R3b PARTIAL, R4 FAIL) vì cùng script v2; đó là tiêu chí của v2 dựa trên 5 bề mặt Emanuel, không dùng để chấm #12 (hồ quang thật chỉ có nhãn `vehif_real`).
+
+**Giới hạn (nhắc lại).** Hình dạng sóng là thật (22 kV, 50 Hz, chạm cây, lấy lại mẫu sang 60 Hz); biên độ, lưới, tải, CT/PT, ADC vẫn là mô phỏng OpenDSS 4.16 kV. Đây là kết quả mô phỏng có dùng dạng sóng thật, không phải kiểm chứng hiện trường.

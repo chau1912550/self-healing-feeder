@@ -1,0 +1,729 @@
+{
+  "phase": "hif_fusion_realistic_active_ieee123",
+  "status": "COMPLETED",
+  "simulation_only": true,
+  "realistic_mode": true,
+  "quick_mode": false,
+  "feeder": "ieee123",
+  "events": 17862,
+  "fault_events": 15170,
+  "nofault_events": 2692,
+  "arcing_events": 3180,
+  "intermittent_arc_events": 1477,
+  "continuous_arc_events": 1703,
+  "topologies": [
+    "normal",
+    "reconfig_sw7",
+    "reconfig_sw9",
+    "looped_sw7"
+  ],
+  "devices": [
+    "Sw1",
+    "Sw2",
+    "Sw3",
+    "Sw4",
+    "Sw5",
+    "L13",
+    "L45",
+    "L61",
+    "L68",
+    "L77"
+  ],
+  "features_60hz": [
+    "dIa",
+    "dIb",
+    "dIc",
+    "Ia",
+    "Ib",
+    "Ic",
+    "dI0",
+    "dI2",
+    "Va",
+    "Vb",
+    "Vc",
+    "dVa",
+    "dVb",
+    "dVc",
+    "has_a",
+    "has_b",
+    "has_c",
+    "cos_vi_post",
+    "cos_vi_pre",
+    "cos_di_vpre",
+    "power_rev",
+    "is_closed",
+    "active_deg",
+    "share_own",
+    "der_ratio",
+    "is_source_adj"
+  ],
+  "features_fused": [
+    "dIa",
+    "dIb",
+    "dIc",
+    "Ia",
+    "Ib",
+    "Ic",
+    "dI0",
+    "dI2",
+    "Va",
+    "Vb",
+    "Vc",
+    "dVa",
+    "dVb",
+    "dVc",
+    "has_a",
+    "has_b",
+    "has_c",
+    "cos_vi_post",
+    "cos_vi_pre",
+    "cos_di_vpre",
+    "power_rev",
+    "p_hif",
+    "hif_alarm",
+    "is_closed",
+    "active_deg",
+    "share_own",
+    "der_ratio",
+    "is_source_adj"
+  ],
+  "validation": {
+    "method": "GroupKFold",
+    "group_by": "bus",
+    "n_splits": 5
+  },
+  "fpi": {
+    "overall_accuracy": 0.39245325271526144,
+    "fault_zone_accuracy": 0.32584047462096244,
+    "fault_detection_recall": 0.7392221489782466,
+    "nofault_fpr": 0.23216939078751858,
+    "reconfig_and_loop_accuracy": 0.3600627755773111,
+    "looped_accuracy": 0.2873691245266206,
+    "slg_200_400_accuracy": 0.0071,
+    "slg_hif_1k_10k_accuracy": null,
+    "slg_low_r_0_100_accuracy": 0.4099,
+    "phase_faults_accuracy": 0.3357,
+    "arcing_accuracy": 0.0236,
+    "by_topology": {
+      "normal": 0.4892,
+      "reconfig_sw7": 0.3086,
+      "reconfig_sw9": 0.4837,
+      "looped_sw7": 0.2874
+    },
+    "by_topology_fault_only": {
+      "normal": 0.4443,
+      "reconfig_sw7": 0.235,
+      "reconfig_sw9": 0.4229,
+      "looped_sw7": 0.1999
+    },
+    "by_event_kind": {
+      "cap_switch": 0.5144,
+      "fault": 0.3258,
+      "load_step": 0.9911,
+      "pv_cloud": 0.7991
+    },
+    "by_fault_type": {
+      "3PH": 0.5358,
+      "LL": 0.3333,
+      "LLG": 0.2725,
+      "NO_FAULT": 0.7678,
+      "SLG": 0.3199
+    },
+    "slg_by_resistance": {
+      "0.01": 0.136,
+      "1.0": 0.283,
+      "5.0": 0.667,
+      "10.0": 0.6991,
+      "25.0": 0.6085,
+      "50.0": 0.4057,
+      "100.0": 0.0566,
+      "200.0": 0.0132,
+      "400.0": 0.0009
+    },
+    "by_arc_surface": {
+      "wet_grass": null,
+      "wet_sand": null,
+      "concrete": null,
+      "dry_grass": null,
+      "dry_asphalt": null
+    },
+    "nofault_fpr_by_disturbance": {
+      "none": 0.3088,
+      "load_step": 0.0111,
+      "cap_switch": 0.4867,
+      "inrush": 0.0,
+      "motor_start": 0.0056,
+      "arc_welder": 0.0223,
+      "nonlinear_fluct": 0.1515
+    },
+    "fault_acc_by_der_band": {
+      "low_0_15pct": 0.3518,
+      "mid_15_30pct": 0.3244,
+      "high_30_50pct": 0.3073
+    },
+    "fold_accuracies": [
+      0.3692,
+      0.4184,
+      0.4121,
+      0.36,
+      0.4026
+    ],
+    "fold_std": 0.0235,
+    "missing_sensor_accuracy": {
+      "Sw1": 0.3593662523793528,
+      "Sw2": 0.3667562423020938,
+      "Sw3": 0.37061919157989026,
+      "Sw4": 0.378792968312619,
+      "Sw5": 0.40275445078938527,
+      "L13": 0.35404769902586497,
+      "L45": 0.3806964505654462,
+      "L61": 0.3794088008061807,
+      "L68": 0.3878625013996193,
+      "L77": 0.3864068973239279
+    },
+    "missing_sensor_mean": 0.37667114544843805,
+    "missing_sensor_min": 0.35404769902586497,
+    "missing_sensor_slg_200_400_mean": 0.0064,
+    "slg_400_accuracy": 0.0009,
+    "slg_low_r_0_50_accuracy": 0.4693,
+    "by_arc_regime": {
+      "intermittent": 0.0102,
+      "continuous": 0.0352,
+      "intermittent_count": 1477,
+      "continuous_count": 1703
+    },
+    "by_arc_regime_slg_200_400": {
+      "intermittent": 0.002,
+      "continuous": 0.0115,
+      "intermittent_count": 990,
+      "continuous_count": 1130
+    },
+    "by_arc_surface_slg_200_400": {
+      "wet_grass": null,
+      "wet_sand": null,
+      "concrete": null,
+      "dry_grass": null,
+      "dry_asphalt": null
+    },
+    "missing_sensor_slg_400_mean": 0.0008
+  },
+  "ablations": {
+    "60Hz_only": {
+      "active_per_node_gbdt": {
+        "overall_accuracy": 0.8763856231105139,
+        "fault_zone_accuracy": 0.8871456822676335,
+        "fault_detection_recall": 0.9860250494396836,
+        "nofault_fpr": 0.18424962852897475,
+        "reconfig_and_loop_accuracy": 0.8668260967042822,
+        "looped_accuracy": 0.8707952773446201,
+        "slg_200_400_accuracy": 0.4646,
+        "slg_hif_1k_10k_accuracy": null,
+        "slg_low_r_0_100_accuracy": 0.9362,
+        "phase_faults_accuracy": 0.9812,
+        "arcing_accuracy": 0.5682,
+        "by_topology": {
+          "normal": 0.9049,
+          "reconfig_sw7": 0.8326,
+          "reconfig_sw9": 0.8966,
+          "looped_sw7": 0.8708
+        },
+        "by_topology_fault_only": {
+          "normal": 0.9183,
+          "reconfig_sw7": 0.8316,
+          "reconfig_sw9": 0.9156,
+          "looped_sw7": 0.8821
+        },
+        "by_event_kind": {
+          "cap_switch": 0.9556,
+          "fault": 0.8871,
+          "load_step": 0.4911,
+          "pv_cloud": 1.0
+        },
+        "by_fault_type": {
+          "3PH": 0.9787,
+          "LL": 0.9805,
+          "LLG": 0.9827,
+          "NO_FAULT": 0.8158,
+          "SLG": 0.8308
+        },
+        "slg_by_resistance": {
+          "0.01": 0.9851,
+          "1.0": 0.9849,
+          "5.0": 0.9689,
+          "10.0": 0.9708,
+          "25.0": 0.95,
+          "50.0": 0.9208,
+          "100.0": 0.7755,
+          "200.0": 0.5736,
+          "400.0": 0.3557
+        },
+        "by_arc_surface": {
+          "wet_grass": null,
+          "wet_sand": null,
+          "concrete": null,
+          "dry_grass": null,
+          "dry_asphalt": null
+        },
+        "nofault_fpr_by_disturbance": {
+          "none": 0.0241,
+          "load_step": 0.5611,
+          "cap_switch": 0.0367,
+          "inrush": 0.4972,
+          "motor_start": 0.5307,
+          "arc_welder": 0.486,
+          "nonlinear_fluct": 0.134
+        },
+        "fault_acc_by_der_band": {
+          "low_0_15pct": 0.8822,
+          "mid_15_30pct": 0.8852,
+          "high_30_50pct": 0.8923
+        },
+        "fold_accuracies": [
+          0.8738,
+          0.8886,
+          0.8866,
+          0.8693,
+          0.8637
+        ],
+        "fold_std": 0.0097,
+        "missing_sensor_accuracy": {
+          "Sw1": 0.8421229425596238,
+          "Sw2": 0.7963273989474863,
+          "Sw3": 0.7831709774941216,
+          "Sw4": 0.7831709774941216,
+          "Sw5": 0.8046131452244989,
+          "L13": 0.7860262008733624,
+          "L45": 0.7988467136938753,
+          "L61": 0.8225842570820737,
+          "L68": 0.777348561191356,
+          "L77": 0.789721195834733
+        },
+        "missing_sensor_mean": 0.7983932370395254,
+        "missing_sensor_min": 0.777348561191356,
+        "missing_sensor_slg_200_400_mean": 0.4073,
+        "slg_400_accuracy": 0.3557,
+        "slg_low_r_0_50_accuracy": 0.9632,
+        "by_arc_regime": {
+          "intermittent": 0.478,
+          "continuous": 0.6465,
+          "intermittent_count": 1477,
+          "continuous_count": 1703
+        },
+        "by_arc_regime_slg_200_400": {
+          "intermittent": 0.3697,
+          "continuous": 0.5478,
+          "intermittent_count": 990,
+          "continuous_count": 1130
+        },
+        "by_arc_surface_slg_200_400": {
+          "wet_grass": null,
+          "wet_sand": null,
+          "concrete": null,
+          "dry_grass": null,
+          "dry_asphalt": null
+        },
+        "missing_sensor_slg_400_mean": 0.3109,
+        "params": {
+          "max_iter": 300,
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 63,
+          "sensor_dropout": 0.15
+        },
+        "runtime_s": 170.9
+      },
+      "active_grid_gatv2": {
+        "overall_accuracy": 0.9052737655357743,
+        "fault_zone_accuracy": 0.9073170731707317,
+        "fault_detection_recall": 0.9821357943309162,
+        "nofault_fpr": 0.1062407132243685,
+        "reconfig_and_loop_accuracy": 0.8960466332860025,
+        "looped_accuracy": 0.8910670527957228,
+        "slg_200_400_accuracy": 0.5236,
+        "slg_hif_1k_10k_accuracy": null,
+        "slg_low_r_0_100_accuracy": 0.9574,
+        "phase_faults_accuracy": 0.9856,
+        "arcing_accuracy": 0.623,
+        "by_topology": {
+          "normal": 0.9328,
+          "reconfig_sw7": 0.8736,
+          "reconfig_sw9": 0.9232,
+          "looped_sw7": 0.8911
+        },
+        "by_topology_fault_only": {
+          "normal": 0.937,
+          "reconfig_sw7": 0.8706,
+          "reconfig_sw9": 0.9298,
+          "looped_sw7": 0.8912
+        },
+        "by_event_kind": {
+          "cap_switch": 1.0,
+          "fault": 0.9073,
+          "load_step": 0.6808,
+          "pv_cloud": 1.0
+        },
+        "by_fault_type": {
+          "3PH": 0.9875,
+          "LL": 0.9846,
+          "LLG": 0.986,
+          "NO_FAULT": 0.8938,
+          "SLG": 0.8604
+        },
+        "slg_by_resistance": {
+          "0.01": 0.9921,
+          "1.0": 0.9858,
+          "5.0": 0.9802,
+          "10.0": 0.9821,
+          "25.0": 0.9726,
+          "50.0": 0.9689,
+          "100.0": 0.8217,
+          "200.0": 0.6387,
+          "400.0": 0.4085
+        },
+        "by_arc_surface": {
+          "wet_grass": null,
+          "wet_sand": null,
+          "concrete": null,
+          "dry_grass": null,
+          "dry_asphalt": null
+        },
+        "nofault_fpr_by_disturbance": {
+          "none": 0.0,
+          "load_step": 0.3167,
+          "cap_switch": 0.0,
+          "inrush": 0.3408,
+          "motor_start": 0.352,
+          "arc_welder": 0.3017,
+          "nonlinear_fluct": 0.0813
+        },
+        "fault_acc_by_der_band": {
+          "low_0_15pct": 0.8988,
+          "mid_15_30pct": 0.9079,
+          "high_30_50pct": 0.9134
+        },
+        "fold_accuracies": [
+          0.8945,
+          0.9132,
+          0.911,
+          0.9065,
+          0.9012
+        ],
+        "fold_std": 0.0068,
+        "missing_sensor_accuracy": {
+          "Sw1": 0.8859590191467921,
+          "Sw2": 0.8634531407457172,
+          "Sw3": 0.8231441048034934,
+          "Sw4": 0.8268950845370059,
+          "Sw5": 0.8343970440040309,
+          "L13": 0.8508565670137722,
+          "L45": 0.8345649983204568,
+          "L61": 0.8506886126973463,
+          "L68": 0.8374202216996977,
+          "L77": 0.8152502519314746
+        },
+        "missing_sensor_mean": 0.8422629044899788,
+        "missing_sensor_min": 0.8152502519314746,
+        "missing_sensor_slg_200_400_mean": 0.4708,
+        "slg_400_accuracy": 0.4085,
+        "slg_low_r_0_50_accuracy": 0.9802,
+        "by_arc_regime": {
+          "intermittent": 0.5227,
+          "continuous": 0.7099,
+          "intermittent_count": 1477,
+          "continuous_count": 1703
+        },
+        "by_arc_regime_slg_200_400": {
+          "intermittent": 0.4091,
+          "continuous": 0.6239,
+          "intermittent_count": 990,
+          "continuous_count": 1130
+        },
+        "by_arc_surface_slg_200_400": {
+          "wet_grass": null,
+          "wet_sand": null,
+          "concrete": null,
+          "dry_grass": null,
+          "dry_asphalt": null
+        },
+        "missing_sensor_slg_400_mean": 0.3678,
+        "params": {
+          "n_layers": 2,
+          "hidden": 64,
+          "n_heads": 4,
+          "dropout": 0.1,
+          "lr": 0.002,
+          "weight_decay": 0.0001,
+          "epochs": 45,
+          "batch_size": 256,
+          "sensor_dropout": 0.15
+        },
+        "edge_features": 4,
+        "runtime_s": 119.6,
+        "parameter_count": 62786
+      }
+    },
+    "60Hz_plus_edge": {
+      "active_per_node_gbdt": {
+        "overall_accuracy": 0.8957003694994962,
+        "fault_zone_accuracy": 0.901977587343441,
+        "fault_detection_recall": 0.9897165458141068,
+        "nofault_fpr": 0.13967310549777118,
+        "reconfig_and_loop_accuracy": 0.8838651819744414,
+        "looped_accuracy": 0.8866117175317443,
+        "slg_200_400_accuracy": 0.5358,
+        "slg_hif_1k_10k_accuracy": null,
+        "slg_low_r_0_100_accuracy": 0.9457,
+        "phase_faults_accuracy": 0.9819,
+        "arcing_accuracy": 0.6308,
+        "by_topology": {
+          "normal": 0.931,
+          "reconfig_sw7": 0.8582,
+          "reconfig_sw9": 0.9064,
+          "looped_sw7": 0.8866
+        },
+        "by_topology_fault_only": {
+          "normal": 0.9359,
+          "reconfig_sw7": 0.8583,
+          "reconfig_sw9": 0.9248,
+          "looped_sw7": 0.8881
+        },
+        "by_event_kind": {
+          "cap_switch": 0.9522,
+          "fault": 0.902,
+          "load_step": 0.6283,
+          "pv_cloud": 1.0
+        },
+        "by_fault_type": {
+          "3PH": 0.9787,
+          "LL": 0.9813,
+          "LLG": 0.9835,
+          "NO_FAULT": 0.8603,
+          "SLG": 0.8541
+        },
+        "slg_by_resistance": {
+          "0.01": 0.9881,
+          "1.0": 0.9868,
+          "5.0": 0.9726,
+          "10.0": 0.9745,
+          "25.0": 0.9538,
+          "50.0": 0.9255,
+          "100.0": 0.8208,
+          "200.0": 0.6302,
+          "400.0": 0.4415
+        },
+        "by_arc_surface": {
+          "wet_grass": null,
+          "wet_sand": null,
+          "concrete": null,
+          "dry_grass": null,
+          "dry_asphalt": null
+        },
+        "nofault_fpr_by_disturbance": {
+          "none": 0.0241,
+          "load_step": 0.5944,
+          "cap_switch": 0.0417,
+          "inrush": 0.1341,
+          "motor_start": 0.324,
+          "arc_welder": 0.324,
+          "nonlinear_fluct": 0.1372
+        },
+        "fault_acc_by_der_band": {
+          "low_0_15pct": 0.8961,
+          "mid_15_30pct": 0.9067,
+          "high_30_50pct": 0.9028
+        },
+        "fold_accuracies": [
+          0.895,
+          0.9032,
+          0.9076,
+          0.89,
+          0.8827
+        ],
+        "fold_std": 0.0089,
+        "missing_sensor_accuracy": {
+          "Sw1": 0.8626693539357295,
+          "Sw2": 0.8181614600828575,
+          "Sw3": 0.7976150487067518,
+          "Sw4": 0.8035494345538013,
+          "Sw5": 0.821800470272086,
+          "L13": 0.8023177695666779,
+          "L45": 0.8153062367036166,
+          "L61": 0.8402194603067965,
+          "L68": 0.7930242973911096,
+          "L77": 0.8080282163251595
+        },
+        "missing_sensor_mean": 0.8162691747844587,
+        "missing_sensor_min": 0.7930242973911096,
+        "missing_sensor_slg_200_400_mean": 0.4672,
+        "slg_400_accuracy": 0.4415,
+        "slg_low_r_0_50_accuracy": 0.9667,
+        "by_arc_regime": {
+          "intermittent": 0.543,
+          "continuous": 0.707,
+          "intermittent_count": 1477,
+          "continuous_count": 1703
+        },
+        "by_arc_regime_slg_200_400": {
+          "intermittent": 0.4374,
+          "continuous": 0.6221,
+          "intermittent_count": 990,
+          "continuous_count": 1130
+        },
+        "by_arc_surface_slg_200_400": {
+          "wet_grass": null,
+          "wet_sand": null,
+          "concrete": null,
+          "dry_grass": null,
+          "dry_asphalt": null
+        },
+        "missing_sensor_slg_400_mean": 0.3802,
+        "params": {
+          "max_iter": 300,
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 63,
+          "sensor_dropout": 0.15
+        },
+        "runtime_s": 192.6
+      },
+      "active_grid_gatv2": {
+        "overall_accuracy": 0.9154070092934722,
+        "fault_zone_accuracy": 0.9150955833882664,
+        "fault_detection_recall": 0.9856295319709953,
+        "nofault_fpr": 0.08283803863298662,
+        "reconfig_and_loop_accuracy": 0.9054629698826695,
+        "looped_accuracy": 0.8955223880597015,
+        "slg_200_400_accuracy": 0.5811,
+        "slg_hif_1k_10k_accuracy": null,
+        "slg_low_r_0_100_accuracy": 0.9564,
+        "phase_faults_accuracy": 0.9861,
+        "arcing_accuracy": 0.6651,
+        "by_topology": {
+          "normal": 0.9451,
+          "reconfig_sw7": 0.8858,
+          "reconfig_sw9": 0.9348,
+          "looped_sw7": 0.8955
+        },
+        "by_topology_fault_only": {
+          "normal": 0.9483,
+          "reconfig_sw7": 0.8805,
+          "reconfig_sw9": 0.9377,
+          "looped_sw7": 0.8933
+        },
+        "by_event_kind": {
+          "cap_switch": 0.9989,
+          "fault": 0.9151,
+          "load_step": 0.7522,
+          "pv_cloud": 1.0
+        },
+        "by_fault_type": {
+          "3PH": 0.9887,
+          "LL": 0.985,
+          "LLG": 0.9864,
+          "NO_FAULT": 0.9172,
+          "SLG": 0.8726
+        },
+        "slg_by_resistance": {
+          "0.01": 0.9901,
+          "1.0": 0.9868,
+          "5.0": 0.9783,
+          "10.0": 0.9792,
+          "25.0": 0.9698,
+          "50.0": 0.9594,
+          "100.0": 0.833,
+          "200.0": 0.6972,
+          "400.0": 0.4651
+        },
+        "by_arc_surface": {
+          "wet_grass": null,
+          "wet_sand": null,
+          "concrete": null,
+          "dry_grass": null,
+          "dry_asphalt": null
+        },
+        "nofault_fpr_by_disturbance": {
+          "none": 0.0,
+          "load_step": 0.3778,
+          "cap_switch": 0.0017,
+          "inrush": 0.0838,
+          "motor_start": 0.2737,
+          "arc_welder": 0.1955,
+          "nonlinear_fluct": 0.0877
+        },
+        "fault_acc_by_der_band": {
+          "low_0_15pct": 0.9086,
+          "mid_15_30pct": 0.9181,
+          "high_30_50pct": 0.9178
+        },
+        "fold_accuracies": [
+          0.9104,
+          0.9205,
+          0.9236,
+          0.9185,
+          0.904
+        ],
+        "fold_std": 0.0072,
+        "missing_sensor_accuracy": {
+          "Sw1": 0.8931810547531072,
+          "Sw2": 0.8710110849848841,
+          "Sw3": 0.8308140185869444,
+          "Sw4": 0.8366924196618519,
+          "Sw5": 0.8453140745717165,
+          "L13": 0.8521442167730378,
+          "L45": 0.8460978613817042,
+          "L61": 0.8558392117344082,
+          "L68": 0.848897099988803,
+          "L77": 0.8290784906505431
+        },
+        "missing_sensor_mean": 0.8509069533087,
+        "missing_sensor_min": 0.8290784906505431,
+        "missing_sensor_slg_200_400_mean": 0.5161,
+        "slg_400_accuracy": 0.4651,
+        "slg_low_r_0_50_accuracy": 0.9772,
+        "by_arc_regime": {
+          "intermittent": 0.5694,
+          "continuous": 0.7481,
+          "intermittent_count": 1477,
+          "continuous_count": 1703
+        },
+        "by_arc_regime_slg_200_400": {
+          "intermittent": 0.4788,
+          "continuous": 0.6708,
+          "intermittent_count": 990,
+          "continuous_count": 1130
+        },
+        "by_arc_surface_slg_200_400": {
+          "wet_grass": null,
+          "wet_sand": null,
+          "concrete": null,
+          "dry_grass": null,
+          "dry_asphalt": null
+        },
+        "missing_sensor_slg_400_mean": 0.4177,
+        "params": {
+          "n_layers": 2,
+          "hidden": 64,
+          "n_heads": 4,
+          "dropout": 0.1,
+          "lr": 0.002,
+          "weight_decay": 0.0001,
+          "epochs": 45,
+          "batch_size": 256,
+          "sensor_dropout": 0.15
+        },
+        "edge_features": 5,
+        "runtime_s": 121.0,
+        "parameter_count": 63042
+      }
+    }
+  },
+  "device": "cuda",
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "sklearn": "1.6.1",
+    "numpy": "2.1.3"
+  },
+  "tier1_model_sha256": "3ba5bd23685d7964a6cea0c94064c1e65a8bf3129d83ac129215d110218397c1",
+  "tier1_model_source": "hif_sensor/results/model_int8.npz",
+  "runtime_s": 4369.2,
+  "arc_source": "vehif_real",
+  "arc_bank_recordings": 250
+}
