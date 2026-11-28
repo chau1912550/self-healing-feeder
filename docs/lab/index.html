@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="lab.css?v=20261128a">
+<link rel="stylesheet" href="lab.css?v=20261129a">
 <script>
   (function () {
     var r = document.documentElement, q = new URLSearchParams(location.search);
@@ -28,8 +28,11 @@
   })();
 </script>
 <script src="../study/data.js?v=20261127f" defer></script>
+<script src="../study/feeder_stats.js?v=20261128a" defer></script>
+<script src="../study/feeder_eval.js?v=20261128a" defer></script>
 <script src="scene3d.js?v=20261128a" defer></script>
-<script src="lab.js?v=20261128a" defer></script>
+<script src="feeders.js?v=20261129a" defer></script>
+<script src="lab.js?v=20261128e" defer></script>
 </head>
 <body>
 <a class="skip" href="#lab"><span data-l="en">Skip to content</span><span data-l="vi">Bỏ qua thanh trên</span></a>
@@ -68,10 +71,12 @@
   </nav>
 
   <div class="title">
-    <p class="crumb"><span data-l="en">IEEE 123-bus test feeder · OpenDSS simulation</span><span data-l="vi">Lưới thử nghiệm IEEE 123 nút · mô phỏng OpenDSS</span></p>
+    <p class="crumb" id="crumb"><span data-l="en">IEEE 123-bus test feeder · OpenDSS simulation</span><span data-l="vi">Lưới thử nghiệm IEEE 123 nút · mô phỏng OpenDSS</span></p>
     <h1><span data-l="en">Feeder lab</span><span data-l="vi">Phòng thực hành lưới</span></h1>
     <p class="st" id="st"></p>
     <div class="picker">
+      <label class="sr" for="feeder-sel"><span data-l="en">Test feeder</span><span data-l="vi">Lưới thử nghiệm</span></label>
+      <select id="feeder-sel"></select>
       <label class="sr" for="inc-sel"><span data-l="en">Fault</span><span data-l="vi">Sự cố</span></label>
       <select id="inc-sel"></select>
       <button type="button" class="pbtn" id="pick-rand"><span data-l="en">Random</span><span data-l="vi">Ngẫu nhiên</span></button>
@@ -131,8 +136,10 @@
   </div>
 </main>
 
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-h"><div class="sheet-in" id="sheet-body"></div></dialog>
+
 <footer class="foot">
-  <p><span data-l="en">A simulation study by an electrical engineering student (Chau Nguyen). Numbers: <code>docs/monitor/data.json</code> (scripts/export_control_room.py) and <code>docs/study/data.js</code> (scripts/build_study_site.py), both built from <code>results/</code>. Building, pole and tree models: Autodesk Fusion (<code>mech/fusion/lab_assets.py</code>); substation model: SolidWorks. The IEEE 123-bus feeder has no real location, so the town, streets, hills, trees and birds are illustration; one building stands for each load point, its kind and size from that load's kW. Formulas typeset with KaTeX.</span><span data-l="vi">Nghiên cứu mô phỏng của một sinh viên kỹ thuật điện (Chau Nguyen). Số liệu: <code>docs/monitor/data.json</code> (scripts/export_control_room.py) và <code>docs/study/data.js</code> (scripts/build_study_site.py), cả hai dựng từ <code>results/</code>. Mô hình nhà, cột, cây: Autodesk Fusion (<code>mech/fusion/lab_assets.py</code>); trạm biến áp: SolidWorks. Lưới IEEE 123 nút không có vị trí thật, nên thị trấn, đường phố, đồi, cây và chim là minh họa; mỗi tòa nhà là một điểm tải, loại và cỡ nhà theo kW của tải đó. Công thức hiển thị bằng KaTeX.</span></p>
+  <p id="foot-p"><span data-l="en">A simulation study by an electrical engineering student (Chau Nguyen). Numbers: <code>docs/monitor/data.json</code> (scripts/export_control_room.py) and <code>docs/study/data.js</code> (scripts/build_study_site.py), both built from <code>results/</code>. Building, pole and tree models: Autodesk Fusion (<code>mech/fusion/lab_assets.py</code>); substation model: SolidWorks. The IEEE 123-bus feeder has no real location, so the town, streets, hills, trees and birds are illustration; one building stands for each load point, its kind and size from that load's kW. Formulas typeset with KaTeX.</span><span data-l="vi">Nghiên cứu mô phỏng của một sinh viên kỹ thuật điện (Chau Nguyen). Số liệu: <code>docs/monitor/data.json</code> (scripts/export_control_room.py) và <code>docs/study/data.js</code> (scripts/build_study_site.py), cả hai dựng từ <code>results/</code>. Mô hình nhà, cột, cây: Autodesk Fusion (<code>mech/fusion/lab_assets.py</code>); trạm biến áp: SolidWorks. Lưới IEEE 123 nút không có vị trí thật, nên thị trấn, đường phố, đồi, cây và chim là minh họa; mỗi tòa nhà là một điểm tải, loại và cỡ nhà theo kW của tải đó. Công thức hiển thị bằng KaTeX.</span></p>
 </footer>
 </body>
 </html>

@@ -151,15 +151,16 @@ def plan_restoration(zones: Zones, zf: str, stuck: str | None = None) -> Plan:
     fault_zone = zf
     zf, area = isolated_area(zones, fault_zone, stuck)     # zf is now the top of the isolated area
     plan = Plan(fault_zone=fault_zone, opened=[zf] + area_exits(zones, area), area=set(area), stuck=stuck)
-    plan.steps.append(f"Feeder-head recloser Sw1 trips and locks out (fault in zone {fault_zone}).")
+    head = next(z for z in zones.names if zones.parent[z] is None)   # the feeder-head zone (Sw1 on IEEE 123)
+    plan.steps.append(f"Feeder-head recloser {head} trips and locks out (fault in zone {fault_zone}).")
     if stuck:
         plan.steps.append(f"{stuck} is stuck and does not open: zone {', '.join(sorted(area - {fault_zone}))} "
                           f"is isolated with zone {fault_zone}.")
     plan.steps.append("Isolate: open " + ", ".join(plan.opened) + ".")
     islands = islands_after_isolation(zones, zf, area)
     upstream = set(zones.names) - area - {z for isl in islands for z in isl}
-    if zf != "Sw1":
-        plan.steps.append("Re-close Sw1: zones " + ", ".join(sorted(upstream)) + " restored.")
+    if zf != head:
+        plan.steps.append(f"Re-close {head}: zones " + ", ".join(sorted(upstream)) + " restored.")
     energized = set(upstream)
     dark = {z for isl in islands for z in isl}
     used_ties: list[str] = []

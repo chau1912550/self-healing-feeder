@@ -19,6 +19,9 @@
   const fmtR = r => (r < 1 ? String(r) : F.n(r));
   const $ = id => document.getElementById(id);
   let S = null, D = null, G = null, SC = null;
+  const sheetEl = $("sheet");
+  if (sheetEl) sheetEl.addEventListener("click", e => { if (e.target === sheetEl || e.target.closest(".sheet-x")) sheetEl.close(); });
+  const sheetOpen = () => !!(sheetEl && sheetEl.open);
 
   /* ---------- language, theme and scene style ---------- */
   const rerender = [];
@@ -28,6 +31,7 @@
     document.querySelectorAll("[data-set-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setLang === root.lang)));
     if (save) { store.set("shf-lang", root.lang); try { const u = new URL(location.href); u.searchParams.set("lang", root.lang); history.replaceState(null, "", u); } catch (e) {} }
     rerender.forEach(f => f());
+    placeTitle();
   };
   document.querySelectorAll("[data-set-lang]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.setLang, true)));
   let theme = ["auto", "light", "dark"].includes(params.get("theme")) ? params.get("theme") : (store.get("shf-theme") || "auto");
@@ -42,6 +46,14 @@
   rerender.push(themeLabel);
   const barH = () => { const b = document.querySelector(".bar"); if (b) root.style.setProperty("--barh", b.offsetHeight + "px"); };
   addEventListener("resize", barH);
+  /* the layer tabs and the left panel sit just under the title block, whatever its height (a status line can wrap) */
+  const title = document.querySelector(".title");
+  const placeTitle = () => { if (title) root.style.setProperty("--title-b", (title.offsetTop + title.offsetHeight + 10) + "px"); };
+  if (title) {
+    new MutationObserver(placeTitle).observe(title, { childList: true, subtree: true, characterData: true });   // new status text or options
+    if (window.ResizeObserver) new ResizeObserver(placeTitle).observe(title);                                    // fonts, wrapping
+  }
+  addEventListener("resize", placeTitle);
 
   /* ---------- motion ---------- */
   const reduce = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
@@ -225,7 +237,7 @@
   function closeCard() { popFor = null; $("card").hidden = true; }
   // a second click on the same pin closes its card
   function openCard(key) { if (popFor === key && !$("card").hidden) return closeCard(); popFor = key; renderCard(); }
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && popFor) closeCard(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && popFor && !sheetOpen()) closeCard(); });
   function renderCard() {
     const card = $("card"); if (!popFor) { card.hidden = true; return; }
     const it = inc(); let h = `<button type="button" class="x" aria-label="Close">×</button>`;
@@ -243,13 +255,65 @@
         <div class="mini">${["dIa", "dIb", "dIc"].map(k => `<i style="height:${Math.max(2, 34 * m[k] / (dImax(m) || 1))}px"></i>`).join("")}<span>a · b · c</span></div>
         <div class="srcl">${tag("der")}<span>${B("phase pickup", "ngưỡng pha")} ${F.n(pk[0])} A</span></div>`;
       else h += `<div class="big">${F.d3(vMinPre(m))}<small>pu</small></div><p class="sub">${B("lowest phase voltage before the fault", "điện áp pha thấp nhất trước sự cố")}</p><div class="srcl">${tag("der")}</div>`;
-      h += `<div class="acts"><button type="button" class="abtn p" data-act="fly">${B("Fly to", "Bay tới")}</button><button type="button" class="abtn" data-act="details">${B("Details", "Chi tiết")}</button></div>`;
+      h += `<div class="acts"><button type="button" class="abtn p" data-act="fly">${B("Fly to", "Bay tới")}</button><button type="button" class="abtn" data-act="details">${B("See readings", "Xem số đo")}</button></div>`;
     }
     card.innerHTML = h; card.hidden = false;
     card.querySelector(".x").addEventListener("click", closeCard);
     const fly = card.querySelector('[data-act="fly"]'); if (fly) fly.addEventListener("click", () => SC && SC.flyTo(popFor === "fault" ? "fault" : popFor));
-    const det = card.querySelector('[data-act="details"]'); if (det) det.addEventListener("click", () => { setTab("switch"); });
+    const det = card.querySelector('[data-act="details"]'); if (det) det.addEventListener("click", () => showReadings(popFor));
     const ex = card.querySelector('[data-act="explain"]'); if (ex) ex.addEventListener("click", () => { setTab("formulas"); });
+  }
+  /* ---------- the readings sheet: a native modal <dialog> over half the screen (a bottom sheet on phones) with
+     every value this switch records in this fault, its source and its formula ---------- */
+  function openSheet(html) {
+    const dlg = $("sheet"); $("sheet-body").innerHTML = html;
+    if (!dlg.open) dlg.showModal();
+    const sb = dlg.querySelector(".sh-b"); if (sb) sb.scrollTop = 0;
+    const x = dlg.querySelector(".sheet-x"); if (x) x.focus();
+    typeset(dlg);
+  }
+  function showReadings(d) {
+    if (selDev !== d) { selDev = d; openRow = null; renderLeft(); paint3D(false); }
+    openSheet(readingsHtml(d));
+  }
+  function readingsHtml(d) {
+    const it = inc(), m = meas(d), pk = D.pickups[d], C = S.config, t = typeName(it.ftype), flag = it.fpi_flagged.includes(d);
+    const PH = [["a", "Ia", "dIa", "Va", "Vapre", "dVa"], ["b", "Ib", "dIb", "Vb", "Vbpre", "dVb"], ["c", "Ic", "dIc", "Vc", "Vcpre", "dVc"]];
+    const sgn = x => (x > 0 ? "+" : "") + F.d3(x);
+    const th = (en, v, k) => `<th class="r">${B(en, v)}${k ? `<br>${tag(k)}` : ""}</th>`;
+    let h = `<header class="sh-h"><div><p class="crumb">${B(`${esc(it.id)} · fault at bus ${esc(it.bus)} · ${t[0]} · ${fmtR(it.r_ohm)} Ω · load ${F.d2(it.load_mult)} × peak`,
+        `${esc(it.id)} · sự cố tại bus ${esc(it.bus)} · ${t[1]} · ${fmtR(it.r_ohm)} Ω · tải ${F.d2(it.load_mult)} × cao điểm`)}</p>
+      <h2 id="sheet-h">${B(`Readings at ${esc(d)}`, `Số đo tại ${esc(d)}`)}</h2>
+      <p class="sub">${esc(devKind(d))} · ${B("from the substation", "từ trạm")}: ${chainTo(d).map(esc).join(" › ")}</p></div>
+      <button type="button" class="sheet-x" aria-label="${esc(tr("Close", "Đóng"))}">×</button></header><div class="sh-b">`;
+    if (stage < 1) h += `<p class="note">${B("The replay is still before the fault: these are the values the switch records once the fault starts.", "Phần phát lại vẫn ở trước sự cố: đây là các giá trị dao ghi được khi sự cố bắt đầu.")}</p>`;
+    h += `<section class="sh-sec sh-lead"><div class="big">${F.n(Imax(m))}<small>A</small></div>
+      <p class="sub">${B("largest phase current during the fault", "dòng pha lớn nhất trong lúc sự cố")} ${tag("sim")}</p>
+      <p>${flag ? B(`Above a pickup (${F.n(pk[0])} A phase, ${F.n(pk[1])} A ground): the fixed-threshold rule raises this switch's flag.`, `Vượt ngưỡng (pha ${F.n(pk[0])} A, đất ${F.n(pk[1])} A): luật ngưỡng cố định bật cờ ở dao này.`)
+        : B(`Below both pickups (${F.n(pk[0])} A phase, ${F.n(pk[1])} A ground): no flag at this switch.`, `Dưới cả hai ngưỡng (pha ${F.n(pk[0])} A, đất ${F.n(pk[1])} A): dao này không bật cờ.`)} ${tag("rule")}</p></section>`;
+    h += `<section class="sh-sec"><h3>${B("Current by phase", "Dòng điện theo pha")}</h3><div class="tw"><table class="sh-t"><thead><tr><th>${B("Phase", "Pha")}</th>
+        ${th("During the fault (A)", "Trong sự cố (A)", "sim")}${th("Change ΔI (A)", "Thay đổi ΔI (A)", "der")}${th("× phase pickup", "× ngưỡng pha", "der")}</tr></thead><tbody>`
+      + PH.map(([p, I, dI]) => `<tr><td>${p}</td><td class="r">${F.n1(m[I])}</td><td class="r">${F.n1(m[dI])}</td><td class="r">${F.d2(m[I] / pk[0])}</td></tr>`).join("")
+      + `</tbody></table></div>
+      <dl class="fsum zd"><dt>${B("Residual current I₀", "Dòng thứ tự không I₀")} ${tag("der")}</dt><dd>${F.n1(m.I0)} A</dd>
+        <dt>3I₀ ${B("vs ground pickup", "so với ngưỡng đất")}</dt><dd>${F.n1(3 * m.I0)} A · ${F.d2(3 * m.I0 / pk[1])} × ${F.n(pk[1])} A</dd></dl></section>`;
+    h += `<section class="sh-sec"><h3>${B("Voltage by phase", "Điện áp theo pha")}</h3><div class="tw"><table class="sh-t"><thead><tr><th>${B("Phase", "Pha")}</th>
+        ${th("Before (pu)", "Trước (pu)", "sim")}${th("During the fault (pu)", "Trong sự cố (pu)", "sim")}${th("Change ΔV (pu)", "Thay đổi ΔV (pu)", "der")}</tr></thead><tbody>`
+      + PH.map(([p, , , V, Vp, dV]) => `<tr><td>${p}</td><td class="r">${F.d3(m[Vp])}</td><td class="r">${F.d3(m[V])}</td><td class="r">${sgn(m[dV])}</td></tr>`).join("")
+      + `</tbody></table></div></section>`;
+    h += `<section class="sh-sec"><h3>${B("Fixed-threshold rule (FPI) in this fault", "Luật ngưỡng cố định (FPI) trong sự cố này")} ${tag("rule")}</h3>
+      <dl class="fsum zd"><dt>${B("Phase pickup · ground pickup", "Ngưỡng pha · ngưỡng đất")}</dt><dd>${F.n(pk[0])} · ${F.n(pk[1])} A</dd>
+        <dt>${B("Flag at this switch", "Cờ ở dao này")}</dt><dd>${flag ? B("raised", "bật") : B("not raised", "không bật")}</dd>
+        <dt>${B("Switches flagged", "Các dao bật cờ")}</dt><dd>${it.fpi_flagged.map(esc).join(", ") || B("none", "không có")}</dd>
+        <dt>${B("Zone the rule blames", "Vùng luật chỉ ra")}</dt><dd>${it.fpi === "none" ? B("none", "không có") : esc(it.fpi)}</dd></dl></section>`;
+    h += `<section class="sh-sec"><h3>${B("The model in this fault", "Mô hình trong sự cố này")} ${tag("mod")}</h3>` + (revealed()
+      ? `<div class="tw"><table class="sh-t"><thead><tr><th>${B("Zone", "Vùng")}</th><th class="r">${B("Probability", "Xác suất")}</th></tr></thead><tbody>${it.ml_top.map(z => `<tr><td>${zoneSpan(z.zone)}</td><td class="r">${F.d3(z.p)}</td></tr>`).join("")}</tbody></table></div>
+        <dl class="fsum zd"><dt>${B("Zone that holds the fault", "Vùng có sự cố thật")}</dt><dd>${zoneSpan(it.zone)}</dd></dl>`
+      : `<p class="sub">${B("Hidden until you pick a zone or the replay reaches the Model step.", "Ẩn tới khi bạn chọn vùng hoặc phần phát lại tới bước Mô hình.")}</p>`) + `</section>`;
+    h += `<section class="sh-sec"><h3>${B("Formulas, with this switch's numbers", "Công thức, thay số của dao này")}</h3>${FX.di(d, m, pk, C)}${FX.i0(d, m, pk, C)}${FX.pk(d, m, pk, C)}${FX.dv(d, m, pk, C)}</section>`;
+    h += `<p class="sub">${B("Simulated: OpenDSS power flow of the IEEE 123-bus feeder. Derived: computed from simulated values by a fixed formula. Rule: the fixed-threshold indicator. Model: gradient-boosted trees on buses left out of training.",
+      "Mô phỏng: trào lưu công suất OpenDSS của lưới IEEE 123 nút. Suy ra: tính từ số mô phỏng bằng công thức cố định. Luật: chỉ báo theo ngưỡng cố định. Mô hình: cây tăng cường gradient trên bus không dùng khi học.")}</p></div>`;
+    return h;
   }
   function selectDev(d, open) { const again = selDev === d; selDev = d; openRow = null; renderLeft(); if (tab === "switch") renderTab(); paint3D(false); if (open) { if (again) openCard(d); else { popFor = d; renderCard(); } } }
 
@@ -303,6 +367,26 @@
     if (tab === "voltage") drawProfile();
     typeset(box);
   }
+  /* the formula boxes of a switch, shared by the Switch tab and the readings sheet */
+  const FX = {
+    di: (d, m, pk, C) => mathBox(B("Before/after change", "Thay đổi trước/sau"),
+          [["", `\\Delta I_\\phi = \\bigl\\lvert \\underline{I}_\\phi^{\\,\\text{fault}} - \\underline{I}_\\phi^{\\,\\text{pre}} \\bigr\\rvert`]],
+          [["\\underline{I}", B("phasor: size and angle, so a shift in angle counts too", "phasor: có độ lớn và góc, nên góc lệch cũng tính")]],
+          tx(`\\Delta I_a = ${tn(F.n1(m.dIa))},\\ \\Delta I_b = ${tn(F.n1(m.dIb))},\\ \\Delta I_c = ${tn(F.n1(m.dIc))}\\ \\text{A}`, true), B(`At ${esc(d)}`, `Tại ${esc(d)}`)),
+    i0: (d, m, pk, C) => mathBox(B("Zero-sequence current", "Dòng thứ tự không"),
+          [["", `I_0 = \\tfrac{1}{3}\\,\\bigl\\lvert \\underline{I}_a + \\underline{I}_b + \\underline{I}_c \\bigr\\rvert`]],
+          [["I_0", B("non-zero only when current returns through the ground", "chỉ khác 0 khi có dòng quay về qua đất")]],
+          tx(`3 I_0 = ${tn(F.n1(3 * m.I0))}\\ \\text{A}\\ ${3 * m.I0 > pk[1] ? ">" : "\\le"}\\ ${tn(F.n(pk[1]))}\\ \\text{A}`, true), B(`At ${esc(d)}`, `Tại ${esc(d)}`)),
+    pk: (d, m, pk, C) => mathBox(B("Fixed thresholds from peak load", "Ngưỡng cố định theo tải cao điểm"),
+          [[B("Phase", "Pha"), `I^{\\text{pick}}_{\\text{ph}} = ${C.fpi_phase_factor}\\, I_{pk}`], [B("Ground", "Đất"), `I^{\\text{pick}}_{\\text{gnd}} = \\max\\bigl(${C.fpi_ground_factor}\\, I_{pk},\\ ${C.fpi_ground_margin}\\, \\lvert 3 I_0 \\rvert_{pk}\\bigr)`],
+           [B("Flag", "Bật cờ"), `\\max(I_a, I_b, I_c) > I^{\\text{pick}}_{\\text{ph}} \\ \\lor\\ 3 I_0 > I^{\\text{pick}}_{\\text{gnd}}`]],
+          [["I_{pk}", B("current through the switch at peak load", "dòng qua dao lúc tải cao điểm")]],
+          tx(`\\max(I_a, I_b, I_c) = ${tn(F.n1(Imax(m)))}\\ ${Imax(m) > pk[0] ? ">" : "\\le"}\\ ${tn(F.n(pk[0]))}\\ \\text{A}`, true), B(`At ${esc(d)}`, `Tại ${esc(d)}`)),
+    dv: (d, m, pk, C) => mathBox(B("Change in voltage", "Thay đổi điện áp"),
+          [["", `\\Delta V_\\phi = \\lvert \\underline{V}_\\phi^{\\,\\text{fault}} \\rvert - \\lvert \\underline{V}_\\phi^{\\,\\text{pre}} \\rvert`]],
+          [["\\text{pu}", B("per unit: 1.00 is the nominal voltage", "đơn vị tương đối: 1.00 là điện áp định mức")]],
+          tx(`\\Delta V_a = ${F.d3(m.dVa)},\\ \\Delta V_b = ${F.d3(m.dVb)},\\ \\Delta V_c = ${F.d3(m.dVc)}\\ \\text{pu}`, true), B(`At ${esc(d)}`, `Tại ${esc(d)}`)),
+  };
   function switchHtml() {
     const d = selDev || inc().zone, m = meas(d), pk = D.pickups[d], C = S.config, it = inc(), L = G.devices.map(x => x[0]);
     const sp = (a, b, c) => { const k = Math.max(a, b, c, 1e-9); return [a, b, c].map(v => `<i style="height:${Math.max(2, 22 * v / k)}px"></i>`).join(""); };
@@ -312,24 +396,11 @@
     if (stage < 1) h += `<p class="sub">${B("No fault yet: the rows show what this switch records once the fault starts.", "Chưa có sự cố: các dòng dưới là những gì dao ghi được khi sự cố bắt đầu.")}</p>`;
     h += `<div class="rows">`
       + row("i", B("Phase current", "Dòng pha"), "a · b · c", sp(m.Ia, m.Ib, m.Ic), `${F.n(Imax(m))} A`, "sim")
-      + row("di", B("Change in current", "Thay đổi dòng"), B("fault − before", "sự cố − trước"), sp(m.dIa, m.dIb, m.dIc), `${F.n(dImax(m))} A`, "der", () => mathBox(B("Before/after change", "Thay đổi trước/sau"),
-          [["", `\\Delta I_\\phi = \\bigl\\lvert \\underline{I}_\\phi^{\\,\\text{fault}} - \\underline{I}_\\phi^{\\,\\text{pre}} \\bigr\\rvert`]],
-          [["\\underline{I}", B("phasor: size and angle, so a shift in angle counts too", "phasor: có độ lớn và góc, nên góc lệch cũng tính")]],
-          tx(`\\Delta I_a = ${tn(F.n1(m.dIa))},\\ \\Delta I_b = ${tn(F.n1(m.dIb))},\\ \\Delta I_c = ${tn(F.n1(m.dIc))}\\ \\text{A}`, true), B(`At ${esc(d)}`, `Tại ${esc(d)}`)))
-      + row("i0", B("Residual current I₀", "Dòng thứ tự không I₀"), B(`vs ground pickup ${F.n(pk[1])} A`, `so với ngưỡng đất ${F.n(pk[1])} A`), `<i style="height:${Math.max(2, 22 * Math.min(1, 3 * m.I0 / pk[1]))}px"></i>`, `${F.n1(m.I0)} A`, "der", () => mathBox(B("Zero-sequence current", "Dòng thứ tự không"),
-          [["", `I_0 = \\tfrac{1}{3}\\,\\bigl\\lvert \\underline{I}_a + \\underline{I}_b + \\underline{I}_c \\bigr\\rvert`]],
-          [["I_0", B("non-zero only when current returns through the ground", "chỉ khác 0 khi có dòng quay về qua đất")]],
-          tx(`3 I_0 = ${tn(F.n1(3 * m.I0))}\\ \\text{A}\\ ${3 * m.I0 > pk[1] ? ">" : "\\le"}\\ ${tn(F.n(pk[1]))}\\ \\text{A}`, true), B(`At ${esc(d)}`, `Tại ${esc(d)}`)))
-      + row("pk", B("Pickups", "Ngưỡng"), B("phase · ground", "pha · đất"), "", `${F.n(pk[0])} · ${F.n(pk[1])} A`, "der", () => mathBox(B("Fixed thresholds from peak load", "Ngưỡng cố định theo tải cao điểm"),
-          [[B("Phase", "Pha"), `I^{\\text{pick}}_{\\text{ph}} = ${C.fpi_phase_factor}\\, I_{pk}`], [B("Ground", "Đất"), `I^{\\text{pick}}_{\\text{gnd}} = \\max\\bigl(${C.fpi_ground_factor}\\, I_{pk},\\ ${C.fpi_ground_margin}\\, \\lvert 3 I_0 \\rvert_{pk}\\bigr)`],
-           [B("Flag", "Bật cờ"), `\\max(I_a, I_b, I_c) > I^{\\text{pick}}_{\\text{ph}} \\ \\lor\\ 3 I_0 > I^{\\text{pick}}_{\\text{gnd}}`]],
-          [["I_{pk}", B("current through the switch at peak load", "dòng qua dao lúc tải cao điểm")]],
-          tx(`\\max(I_a, I_b, I_c) = ${tn(F.n1(Imax(m)))}\\ ${Imax(m) > pk[0] ? ">" : "\\le"}\\ ${tn(F.n(pk[0]))}\\ \\text{A}`, true), B(`At ${esc(d)}`, `Tại ${esc(d)}`)))
+      + row("di", B("Change in current", "Thay đổi dòng"), B("fault − before", "sự cố − trước"), sp(m.dIa, m.dIb, m.dIc), `${F.n(dImax(m))} A`, "der", () => FX.di(d, m, pk, C))
+      + row("i0", B("Residual current I₀", "Dòng thứ tự không I₀"), B(`vs ground pickup ${F.n(pk[1])} A`, `so với ngưỡng đất ${F.n(pk[1])} A`), `<i style="height:${Math.max(2, 22 * Math.min(1, 3 * m.I0 / pk[1]))}px"></i>`, `${F.n1(m.I0)} A`, "der", () => FX.i0(d, m, pk, C))
+      + row("pk", B("Pickups", "Ngưỡng"), B("phase · ground", "pha · đất"), "", `${F.n(pk[0])} · ${F.n(pk[1])} A`, "der", () => FX.pk(d, m, pk, C))
       + row("fl", B("Flag raised", "Bật cờ"), B("fixed-threshold rule", "luật ngưỡng cố định"), "", it.fpi_flagged.includes(d) ? B("yes", "có") : B("no", "không"), "rule")
-      + row("v", B("Lowest voltage", "Điện áp thấp nhất"), B("before → during", "trước → trong lúc"), sp(vMinPre(m), vMin(m), 0), `${F.d3(vMin(m))} pu`, "sim", () => mathBox(B("Change in voltage", "Thay đổi điện áp"),
-          [["", `\\Delta V_\\phi = \\lvert \\underline{V}_\\phi^{\\,\\text{fault}} \\rvert - \\lvert \\underline{V}_\\phi^{\\,\\text{pre}} \\rvert`]],
-          [["\\text{pu}", B("per unit: 1.00 is the nominal voltage", "đơn vị tương đối: 1.00 là điện áp định mức")]],
-          tx(`\\Delta V_a = ${F.d3(m.dVa)},\\ \\Delta V_b = ${F.d3(m.dVb)},\\ \\Delta V_c = ${F.d3(m.dVc)}\\ \\text{pu}`, true), B(`At ${esc(d)}`, `Tại ${esc(d)}`)))
+      + row("v", B("Lowest voltage", "Điện áp thấp nhất"), B("before → during", "trước → trong lúc"), sp(vMinPre(m), vMin(m), 0), `${F.d3(vMin(m))} pu`, "sim", () => FX.dv(d, m, pk, C))
       + `</div>`;
     return h;
   }
@@ -473,8 +544,9 @@
   }
 
   /* ---------- the scene: build it, and rebuild it when the style changes ---------- */
-  let building = null;
+  let building = null, sceneHook = null;
   async function setScene(style) {
+    if (sceneHook) return sceneHook(style);
     root.dataset.scene = style; renderTitle();
     if (building) await building;
     if (SC) { SC.dispose(); SC = null; }
@@ -490,6 +562,17 @@
   const start = () => {
     S = window.STUDY;
     if (!S) { console.warn("lab: ../study/data.js did not load"); return; }
+    const FEEDS = ((S.extensions && S.extensions.multi_feeder && S.extensions.multi_feeder.feeders) || []);
+    const FEED = FEEDS.some(f => f.feeder === params.get("f")) ? params.get("f") : "ieee123";
+    const fillFeeds = () => { const sel = $("feeder-sel");
+      sel.innerHTML = FEEDS.map(f => `<option value="${esc(f.feeder)}">${esc(f.label.replace(/\s*\(.*\)$/, ""))} · ${f.head_kv_ll} kV${f.feeder === "ieee123" ? esc(tr(" · fault replay", " · phát lại sự cố")) : ""}</option>`).join("");
+      sel.value = FEED; };
+    fillFeeds(); rerender.push(fillFeeds);
+    $("feeder-sel").addEventListener("change", e => { const u = new URL(location.href); if (e.target.value === "ieee123") u.searchParams.delete("f"); else u.searchParams.set("f", e.target.value); u.searchParams.delete("inc"); location.href = u.toString(); });
+    if (FEED !== "ieee123" && window.LabFeeders) {
+      window.LabFeeders.start({ root, B, tr, esc, F, $, store, reduce, rerender, setLang, themeLabel, barH, S, feed: FEED, openSheet, sheetOpen, setSceneHook: f => { sceneHook = f; } });
+      return;
+    }
     fetch("../monitor/data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
       D = d; G = D.geo; barH();
       G.zones.forEach(z => { ZC[z.name] = z.color; ZONES.push(z.name); });

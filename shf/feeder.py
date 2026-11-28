@@ -105,18 +105,49 @@ def solve(controls: bool = True) -> bool:
 # ---------------------------------------------------------------------------
 # Switch control
 # ---------------------------------------------------------------------------
+# The switching devices in use. None (the default) is the study's IEEE 123 feeder, whose devices are named after
+# their lines (config.SECTIONALIZERS, config.TIES). Another test feeder registers its own table with use_network():
+# device -> line for the measuring devices of its zone tree, tie -> line for the normally-open switches its model
+# leaves disabled (closing a tie enables it). Used by scripts/multi_feeder_replay.py; IEEE 123 never sets it.
+_NET: dict | None = None
+
+
+def use_network(lines: dict[str, str] | None = None, ties: dict[str, str] | None = None) -> None:
+    global _NET
+    _NET = None if lines is None else {"line": dict(lines), "ties": dict(ties or {})}
+
+
 def open_device(name: str) -> None:
+    if _NET is not None:
+        if name in _NET["ties"]:
+            cmd(f"Edit Line.{_NET['ties'][name]} enabled=no")
+        else:
+            cmd(f"Open Line.{_NET['line'][name]} term=1")
+        return
     # Ties are modeled open at terminal 2, sectionalizers we open at terminal 1.
     term = 2 if name in config.TIES else 1
     cmd(f"Open Line.{name} term={term}")
 
 
 def close_device(name: str) -> None:
+    if _NET is not None:
+        if name in _NET["ties"]:
+            cmd(f"Edit Line.{_NET['ties'][name]} enabled=yes")
+        else:
+            cmd(f"Close Line.{_NET['line'][name]} term=1")
+            cmd(f"Close Line.{_NET['line'][name]} term=2")
+        return
     cmd(f"Close Line.{name} term=1")
     cmd(f"Close Line.{name} term=2")
 
 
 def set_normal_configuration() -> None:
+    if _NET is not None:
+        for d in _NET["line"]:
+            close_device(d)
+        for t in _NET["ties"]:
+            open_device(t)
+        return
     for name in config.SECTIONALIZERS:
         close_device(name)
     for name in config.TIES:

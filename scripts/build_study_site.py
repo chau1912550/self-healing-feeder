@@ -538,6 +538,13 @@ def build_extensions(built_from: list[str]) -> dict:
         }
 
     # 2. Multi-feeder zero-shot benchmark (15 IEEE/EPRI/CIGRE feeders audited; 12 evaluated, 3 excluded)
+    def _detail(fpi: dict | None, gbdt: dict | None, gnn: dict | None) -> dict:
+        """Per-zone, per-fault-type, per-resistance and one-sensor-missing accuracy of each method, as the result
+        files hold them (rounded to 4 places), so the Monitor, the Lab and the model page can show every feeder."""
+        r4 = lambda d: {str(k): round(float(v), 4) for k, v in (d or {}).items() if v is not None}
+        one = lambda m: {k: r4((m or {}).get(k)) for k in ("by_zone", "by_fault_type", "slg_by_resistance", "missing_sensor_accuracy")}
+        return {"fpi": one(fpi), "gbdt": one(gbdt), "gnn": one(gnn)}
+
     mf = _load("results/transfer/multi_feeder_benchmark.json")
     if mf:
         mfc = mf.get("counts") or {}
@@ -584,6 +591,8 @@ def build_extensions(built_from: list[str]) -> dict:
                 "chance": (1.0 / r["zones"]) if r.get("zones") else None,
                 "slg400_share": (r["slg_400_a"] / r["head_current_a"])
                 if r.get("slg_400_a") and r.get("head_current_a") else None,
+                "detail": _detail((ph.get("models") or {}).get("fpi") if r.get("feeder") == "ieee123" else ph.get("fpi"),
+                                  ph_m.get("per_node_gbdt"), ph_m.get("gnn")),
             }))
         new_eval_rows: list[dict] = []
         for r in mf.get("new_feeders") or []:
@@ -625,6 +634,7 @@ def build_extensions(built_from: list[str]) -> dict:
                     "fpi_slg400": ((r.get("fpi") or {}).get("slg_by_resistance") or {}).get("400.0"),
                     "gbdt_slg400": (zg.get("slg_by_resistance") or {}).get("400.0"),
                     "gnn_slg400": (zn.get("slg_by_resistance") or {}).get("400.0"),
+                    "detail": _detail(r.get("fpi"), zg, zn),
                 })
                 evaluated_rows.append(row)
                 new_eval_rows.append(row)
@@ -1310,13 +1320,45 @@ def build_extensions(built_from: list[str]) -> dict:
     return ext
 
 
+def replay_outage(rep: dict) -> dict:
+    """Add the outage over time to every restoration plan of the 11-feeder replay (results/feeders/replay.json).
+
+    Same rule as shf.restoration.kw_minutes and the IEEE 123 export (scripts/export_control_room.py): the fault zone and
+    the healthy zones no tie can carry stay dark until repair (manual + repair minutes); every other zone is back after
+    the automated (conventionally, the manual) switching time. The series is checked against the kW-minutes the replay
+    script recorded; nothing is re-run."""
+    for name, f in rep["feeders"].items():
+        t_auto, t_man, t_rep = f["timing"]["automated_min"], f["timing"]["manual_min"], f["timing"]["repair_min"]
+        zkw = {z["zone"]: float(z["kW"]) for z in f["zones"]}
+        total = sum(zkw.values())
+        # the file stores each zone's kW to 0.1 and the kW-minutes were computed from the unrounded loads, so the
+        # series may differ from them by at most 0.05 kW per zone over the longest outage (+0.1 for their own rounding)
+        bound = 0.05 * len(zkw) * (t_man + t_rep) + 0.1
+        for z, pl in f["plans"].items():
+            kw_dark = sum(zkw[x] for x in pl["dark_until_repair"])
+            e_auto = kw_dark * (t_man + t_rep) + (total - kw_dark) * t_auto
+            e_conv = kw_dark * (t_man + t_rep) + (total - kw_dark) * t_man
+            gap = max(abs(e_auto - pl["kWmin_automated"]), abs(e_conv - pl["kWmin_conventional"]))
+            assert gap <= bound, f"replay outage {name}/{z}: {gap:.1f} kW-min off the recorded kW-minutes (rounding allows {bound:.1f})"
+            pl["outage"] = {"kw_total": round(total, 1),
+                            "steps_automated": [[0, round(total, 1)], [t_auto, round(kw_dark, 1)], [t_man + t_rep, 0]],
+                            "steps_conventional": [[0, round(total, 1)], [t_man, round(kw_dark, 1)], [t_man + t_rep, 0]]}
+    rep["outage_derived_by"] = "scripts/build_study_site.py (rule of shf.restoration.kw_minutes, checked against kWmin_*)"
+    return rep
+
+
 def copy_feeder_maps(built_from: list[str]) -> None:
     """Publish the feeder drawing data next to the page (results/feeders/feeder_maps.json)."""
-    for fname in ("feeder_maps.json", "feeder_details.json"):   # details: equipment for the 3D view
+    for fname in ("feeder_maps.json", "feeder_details.json", "replay.json"):   # details: equipment for the 3D view; replay: per-incident faults
         src = ROOT / "results" / "feeders" / fname
-        if src.exists():
+        if not src.exists():
+            continue
+        if fname == "replay.json":
+            rep = replay_outage(json.loads(src.read_text(encoding="utf-8")))
+            (ROOT / "docs" / "study" / fname).write_text(json.dumps(rep, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        else:
             (ROOT / "docs" / "study" / fname).write_bytes(src.read_bytes())
-            built_from.append(f"results/feeders/{fname}")
+        built_from.append(f"results/feeders/{fname}")
 
 
 def main() -> None:

@@ -125,6 +125,8 @@ def closed_graph_has_loop() -> bool:
         names = dss.Lines.AllNames() if kind == "Line" else dss.Transformers.AllNames()
         for name in names:
             dss.Circuit.SetActiveElement(f"{kind}.{name}")
+            if not dss.CktElement.Enabled():          # a disabled element (a normally-open switch in some models) carries nothing
+                continue
             if dss.CktElement.IsOpen(1, 0) or dss.CktElement.IsOpen(2, 0):
                 continue
             b = [_bus(x) for x in dss.CktElement.BusNames()]

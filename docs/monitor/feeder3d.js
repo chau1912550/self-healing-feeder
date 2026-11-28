@@ -447,11 +447,13 @@
       topDown() { const t = controls.target.clone(); flyTo(t.clone().add(new T.Vector3(0, 2300, 1)), t); },
       flyTo(key) { const a = anchors[key]; if (!a) return; const t = a.clone().setY(0), off = cam.position.clone().sub(controls.target).setLength(big ? 700 : 950); flyTo(t.clone().add(off), t); },
       zoom(f) { const off = cam.position.clone().sub(controls.target).multiplyScalar(f); flyTo(controls.target.clone().add(off), controls.target.clone(), 400); },
-      /* state(zone) -> "live" | "dark" | "iso" | "tie"; layer "state" or "zone" */
-      setZones(state, layer) {
+      /* state(zone) -> "live" | "dark" | "iso" | "tie"; layer "state" or "zone"; tint(zone) -> a CSS colour per zone
+         (for instance the model's accuracy in that zone) wins over both when it gives one */
+      setZones(state, layer, tint) {
         Object.entries(wires).forEach(([z, w]) => { const s = state ? state(z) : "live";
           const c = s === "dark" ? PAL.dark : s === "iso" ? PAL.iso : s === "tie" ? PAL.tie : layer === "zone" ? zc(z) : new T.Color(PAL.live).lerp(new T.Color(zc(z)), 0.35).getHex();
-          w.m.color.setHex(layer === "zone" && s === "live" ? zc(z) : c); w.m.opacity = s === "dark" ? (opt.theme === "day" ? 0.8 : 0.45) : 0.95; });
+          const tc = tint ? tint(z) : null;
+          if (tc) w.m.color.set(tc); else w.m.color.setHex(layer === "zone" && s === "live" ? zc(z) : c); w.m.opacity = s === "dark" ? (opt.theme === "day" ? 0.8 : 0.45) : 0.95; });
         winMeshes.forEach(({ im, zones }) => { zones.forEach((z, i) => { const s = state ? state(z) : "live"; im.setColorAt(i, new T.Color(s === "live" || s === "tie" ? th.winOn : th.winOff)); }); im.instanceColor.needsUpdate = true; });
       },
       setSelected(z) { Object.entries(markers).forEach(([k, o]) => { o.ring.visible = k === z; o.m.material.color.setHex(k === z ? PAL.accent : th.mark); }); },

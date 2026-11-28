@@ -8,10 +8,10 @@ Tài liệu này giải thích **từng phần của dự án bằng tiếng Vi�
 
 ## 0. Chạy dự án & tự kiểm chứng
 
-Để **tự kiểm chứng độc lập** toàn bộ kết quả đã công bố (28 manifest SHA-256 / 68 file kết quả Tầng 2, **23** file Tầng 1 `hif_sensor/`, mọi con số trong `harness/facts.toml`, liên kết, quy tắc bảo mật và toàn bộ **202** bài unit test + kiểm tra `harness/check.py`):
+Để **tự kiểm chứng độc lập** toàn bộ kết quả đã công bố (29 manifest SHA-256 / 69 file kết quả Tầng 2, **23** file Tầng 1 `hif_sensor/`, mọi con số trong `harness/facts.toml`, liên kết, quy tắc bảo mật và toàn bộ **202** bài unit test + kiểm tra `harness/check.py`):
 
 ```bash
-.venv\Scripts\python -m shf.provenance          # kiểm tra 28 manifest / 68 file kết quả Tầng 2 (0 changed, 0 missing, 0 unrecorded)
+.venv\Scripts\python -m shf.provenance          # kiểm tra 29 manifest / 69 file kết quả Tầng 2 (0 changed, 0 missing, 0 unrecorded)
 .venv\Scripts\python harness/check.py --tests   # kiểm tra sức khỏe dự án + 191 bài pytest Tầng 2
 pushd hif_sensor && ..\.venv\Scripts\python -m hif.provenance --verify && ..\.venv\Scripts\python -m pytest -v tests/test_hif.py && popd  # kiểm tra 23 file SHA-256 + 11 bài pytest Tầng 1
 ```
@@ -295,7 +295,7 @@ Tài liệu chi tiết xem tại [`hif_sensor/README.md`](../../hif_sensor/READM
 
 ## 10. Làm việc với các phần mềm khác (`workflow.toml`)
 
-Không con số nào được gõ tay: mọi file trong `results/` đều có "giấy khai sinh" trong `results/provenance/` (28 manifest cho 68 file kết quả: lệnh đã chạy, thời điểm UTC, commit git, mã băm SHA-256 của từng file; tự kiểm chứng nhanh bằng `python -m shf.provenance` và `python harness/check.py --tests`). Health check báo lỗi ngay nếu bất kỳ file kết quả nào bị sửa sau khi chạy.
+Không con số nào được gõ tay: mọi file trong `results/` đều có "giấy khai sinh" trong `results/provenance/` (29 manifest cho 69 file kết quả: lệnh đã chạy, thời điểm UTC, commit git, mã băm SHA-256 của từng file; tự kiểm chứng nhanh bằng `python -m shf.provenance` và `python harness/check.py --tests`). Health check báo lỗi ngay nếu bất kỳ file kết quả nào bị sửa sau khi chạy.
 
 Lõi nghiên cứu chạy bằng Python + OpenDSS. Mỗi phần mềm khác chỉ giữ một việc, mỗi việc một thư mục:
 

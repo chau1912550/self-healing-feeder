@@ -31,7 +31,7 @@ chúng. Số viết theo kiểu Anh (dấu chấm thập phân, dấu phẩy hà
 Bất kỳ giảng viên hay người phản biện nào sau khi `git clone` đều có thể tự kiểm tra toàn bộ mã băm kết quả, mọi con số trong văn bản, liên kết, quy tắc bảo mật và bộ test tự động bằng 2 lệnh:
 
 ```bash
-python -m shf.provenance          # kiểm tra toàn bộ 28 manifest SHA-256 / 68 file kết quả (0 changed, 0 missing, 0 unrecorded)
+python -m shf.provenance          # kiểm tra toàn bộ 29 manifest SHA-256 / 69 file kết quả (0 changed, 0 missing, 0 unrecorded)
 python harness/check.py --tests   # tính lại mọi con số từ results/, kiểm tra liên kết, bảo mật khóa bí mật, provenance & pytest
 ```
 
@@ -926,7 +926,7 @@ Bộ phân loại ở trên dùng vector 150 cột gắn cứng với tên của
 
 | Lệnh | Làm gì | Thời gian |
 |---|---|---|
-| `.venv\Scripts\python -m shf.provenance` | Kiểm tra mã băm SHA-256 của toàn bộ 28 manifest / 68 file kết quả (0 changed, 0 missing, 0 unrecorded) | < 1 s |
+| `.venv\Scripts\python -m shf.provenance` | Kiểm tra mã băm SHA-256 của toàn bộ 29 manifest / 69 file kết quả (0 changed, 0 missing, 0 unrecorded) | < 1 s |
 | `.venv\Scripts\python harness\check.py --tests` | Kiểm tra sức khỏe dự án (khớp 100% `harness/facts.toml`, liên kết, bảo mật khóa bí mật, provenance) + toàn bộ bộ `pytest` | khoảng 1 s + pytest |
 | `.venv\Scripts\python run.py` | Chạy lại toàn bộ nghiên cứu chính, ghi `results/` và dựng trang báo cáo | `runtime_s` lần chạy gần nhất: 297.8 s |
 | `.venv\Scripts\python scripts\error_analysis.py` | Phân tích lỗi → `results/error_analysis/` | khoảng 1 phút |

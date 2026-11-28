@@ -144,6 +144,13 @@ tr.unack td{font-weight:600} tr.future td{opacity:.35}
 .chk label{display:grid;grid-template-columns:18px 1fr;gap:8px;font-size:12.5px;background:var(--panel2);border-radius:4px;padding:6px 8px;cursor:pointer}
 .chk input{accent-color:var(--good);margin:2px 0 0}
 .chk label.lock{opacity:.45;cursor:not-allowed}
+/* the role brief: the values a role acts on, each with what it means */
+.brief{display:grid;gap:8px;margin:0 0 10px}
+.brief .bi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding-bottom:7px;border-bottom:1px solid var(--rule)}
+.brief .bl{color:var(--muted);font-size:12.5px}
+.brief .bv{font-family:var(--m);font-size:15px;text-align:right;color:var(--ink);white-space:nowrap}
+.brief .bv.p1{color:var(--p1)} .brief .bv.p2{color:var(--p2)} .brief .bv.ok{color:var(--good)}
+.brief .bm{grid-column:1/-1;font-size:12px;color:var(--ink2);margin-top:2px}
 .how{font-size:12.5px;color:var(--ink2);border-top:1px solid var(--rule);margin-top:8px;padding-top:6px}
 .how b{color:var(--ink)}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
@@ -314,7 +321,7 @@ body.narrow .hdr-info{flex-basis:100%}
     <h1 id="intro-h">Feeder Monitor</h1>
     <p><span data-l="en">An operator screen for the self-healing feeder study. Level 0 lists every test feeder; open one and go down to an area in 3D, then to a single device. IEEE 123-bus replays simulated incidents; the other feeders show their structure and how the model scored on them.</span><span data-l="vi">Màn hình vận hành của nghiên cứu lưới tự phục hồi. Tầng 0 liệt kê mọi lưới thử; mở một lưới rồi đi sâu xuống một khu vực trong 3D, rồi tới một thiết bị. IEEE 123-bus phát lại các sự cố mô phỏng; các lưới khác hiện cấu trúc và kết quả của mô hình trên lưới đó.</span></p>
     <ol>
-      <li><span data-l="en"><b>Pick a role.</b> It sets what the "Your task" panel asks you to do.</span><span data-l="vi"><b>Chọn vai trò.</b> Vai trò quyết định ô "Việc của bạn" yêu cầu bạn làm gì.</span></li>
+      <li><span data-l="en"><b>Pick a role.</b> The screen rearranges around that job, and "Your task" opens with the values it acts on.</span><span data-l="vi"><b>Chọn vai trò.</b> Màn hình sắp lại theo công việc đó, và ô "Việc của bạn" mở đầu bằng các giá trị vai trò đó cần.</span></li>
       <li><span data-l="en"><b>Pick an incident and press ▶.</b> Alarms come in, the model names a zone, switches isolate it and tie switches bring the rest back.</span><span data-l="vi"><b>Chọn một sự cố rồi bấm ▶.</b> Cảnh báo đến, mô hình chỉ ra vùng, dao cô lập vùng đó và dao liên lạc cấp điện lại phần còn lại.</span></li>
       <li><span data-l="en"><b>Move between levels</b> with the bar under the header: all feeders, overview, area (3D), device.</span><span data-l="vi"><b>Chuyển tầng</b> bằng thanh dưới tiêu đề: tất cả lưới, tổng quan, khu vực (3D), thiết bị.</span></li>
     </ol>
@@ -359,7 +366,7 @@ body.narrow .hdr-info{flex-basis:100%}
   <section class="pn" data-p="t3d"><div class="ph"><h2 data-t="t3d"></h2><small id="tw-sub"></small><span class="sp"></span><span class="src" data-src="ill"></span></div>
     <div class="tw" id="tw-box"><div class="chips3" id="tw-chips"></div><div class="msg" id="tw-msg"></div>
       <div class="twbar"><div class="seg" id="tw-theme"><button data-th="night"><span data-l="en">Night</span><span data-l="vi">Đêm</span></button><button data-th="day"><span data-l="en">Day</span><span data-l="vi">Ngày</span></button><button data-th="blueprint"><span data-l="en">Blueprint</span><span data-l="vi">Bản vẽ</span></button></div>
-        <div class="seg" id="tw-layer"><button data-tl="state" class="on"><span data-l="en">State</span><span data-l="vi">Trạng thái</span></button><button data-tl="zone"><span data-l="en">Zones</span><span data-l="vi">Vùng</span></button></div><span class="sp"></span>
+        <div class="seg" id="tw-layer"><button data-tl="state" class="on"><span data-l="en">State</span><span data-l="vi">Trạng thái</span></button><button data-tl="zone"><span data-l="en">Zones</span><span data-l="vi">Vùng</span></button><button data-tl="acc"><span data-l="en">Model accuracy</span><span data-l="vi">Độ chính xác</span></button></div><span class="sp"></span>
         <div class="seg"><button id="tw-home"><span data-l="en">Overview</span><span data-l="vi">Toàn cảnh</span></button><button id="tw-top"><span data-l="en">From above</span><span data-l="vi">Nhìn từ trên</span></button></div></div>
       <div class="twleg" id="tw-leg"></div>
       <canvas class="mini" id="tw-mini" width="320" height="320" aria-label="Map of the whole feeder; click to fly there"></canvas></div></section>
@@ -368,11 +375,15 @@ body.narrow .hdr-info{flex-basis:100%}
   <section class="pn" data-p="finfo"><div class="ph"><h2 id="fi-h"></h2><span class="sp"></span><span class="src" data-src="feeder"></span></div><div class="pb" id="b-finfo"></div></section>
   <section class="pn" data-p="fbench1"><div class="ph"><h2 data-t="fbench1"></h2><span class="sp"></span><span class="src mod" data-src="mod"></span></div><div class="pb bench" id="b-fbench1"></div></section>
   <section class="pn" data-p="fzones"><div class="ph"><h2 id="fz-h"></h2><span class="sp"></span><span class="src" data-src="feeder"></span></div><div class="pb" id="b-fzones"></div></section>
+  <section class="pn" data-p="frep"><div class="ph"><h2 data-t="frep"></h2><small id="frep-sub"></small><span class="sp"></span><span class="src" data-src="sim"></span></div><div class="pb" id="b-frep"></div></section>
+  <section class="pn" data-p="facc"><div class="ph"><h2 data-t="facc"></h2><small id="facc-sub"></small><span class="sp"></span><span class="src mod" data-src="mod"></span></div><div class="pb" id="b-facc"></div></section>
   <section class="pn" data-p="fzone"><div class="ph"><h2 id="fz1-h"></h2><span class="sp"></span><span class="src" data-src="feeder"></span></div><div class="pb" id="b-fzone"></div></section>
 </template>
 
 <script src="../study/data.js" defer></script>
-<script src="feeder3d.js?v=20261128y" defer></script>
+<script src="../study/feeder_stats.js?v=20261128a" defer></script>
+<script src="../study/feeder_eval.js?v=20261128a" defer></script>
+<script src="feeder3d.js?v=20261128z" defer></script>
 <script>
 window.addEventListener("DOMContentLoaded", async () => {
 "use strict";
@@ -426,9 +437,9 @@ const SRC = { sim: ["Simulated", "Mô phỏng"], mod: ["Model", "Mô hình"], de
 const TITLES = { map: ["Feeder map", "Sơ đồ lưới"], alarms: ["Alarms", "Cảnh báo"], events: ["Sequence of events", "Nhật ký sự kiện (SOE)"], flisr: ["FLISR: location and restoration", "FLISR: định vị và khôi phục"],
   switch: ["Switching orders", "Lệnh thao tác"], trend: ["Load out over time", "Tải mất điện theo thời gian"], volt: ["Voltage along the supply path", "Điện áp dọc đường cấp"],
   kpi: ["Operating figures", "Chỉ số vận hành"], queue: ["Incident queue", "Hàng đợi sự cố"], trust: ["How far to trust the model", "Độ tin cậy của mô hình"], t3d: ["Feeder in 3D", "Lưới 3D"],
-  fleet: ["All test feeders", "Tất cả lưới thử"], fbench: ["Zone accuracy on each feeder", "Độ chính xác định vị vùng trên từng lưới"], fbench1: ["The model on this feeder", "Mô hình trên lưới này"],
+  fleet: ["All test feeders", "Tất cả lưới thử"], fbench: ["Zone accuracy on each feeder", "Độ chính xác định vị vùng trên từng lưới"], fbench1: ["The model on this feeder", "Mô hình trên lưới này"], facc: ["Each method on this feeder, in detail", "Từng cách định vị trên lưới này, chi tiết"], frep: ["Fault replay on this feeder", "Phát lại sự cố trên lưới này"],
   tier: ["Tier-1 HIF sensor → Tier-2 FLISR", "Cảm biến HIF tầng 1 → FLISR tầng 2"] };
-const SHORT = { alarms: ["Alarms", "Cảnh báo"], events: ["Events", "Nhật ký"], switch: ["Switching", "Lệnh thao tác"], devices: ["Readings", "Điểm đo"], t3d: ["3D", "3D"], map: ["2D map", "Sơ đồ 2D"], tier: ["Two-tier demo", "Demo hai tầng"], role: ["Your task", "Việc của bạn"] };
+const SHORT = { alarms: ["Alarms", "Cảnh báo"], events: ["Events", "Nhật ký"], switch: ["Switching", "Lệnh thao tác"], devices: ["Readings", "Điểm đo"], t3d: ["3D", "3D"], map: ["2D map", "Sơ đồ 2D"], tier: ["Two-tier demo", "Demo hai tầng"], role: ["Your task", "Việc của bạn"], facc: ["Detail", "Chi tiết"], frep: ["Replay", "Phát lại"], fbench1: ["Model", "Mô hình"], fzone: ["Zone", "Vùng"], fzones: ["Zones", "Các vùng"], finfo: ["Feeder", "Lưới"], trust: ["Trust", "Độ tin cậy"], trend: ["Trend", "Xu hướng"], queue: ["Queue", "Hàng đợi"] };
 const ZS = { live: [["Energized", "Có điện"], "var(--live)"], dark: [["De-energized", "Mất điện"], "var(--dead)"], iso: [["Isolated", "Cô lập"], "var(--alarm)"], tie: [["Fed through a tie", "Cấp qua dao liên lạc"], "var(--good)"] };
 /* switching orders are written in English by the restoration script; the Vietnamese view translates them */
 function trOrder(o) {
@@ -450,9 +461,7 @@ const QS = new URLSearchParams(location.search);
 let FEED = FEEDS.includes(QS.get("f")) ? QS.get("f") : REPLAY, selZone = null;
 const fd = k => ({ m: MAPS.feeders[k], b: BENCH[k] || {}, dt: (DET.feeders || {})[k] || {} });
 const VERD = { "Pass": ["Pass", "Đạt"], "Partial (phase only)": ["Partial (phase only)", "Một phần (chỉ pha)"], "Train CV": ["Training feeder (cross-validated)", "Lưới học (kiểm định chéo)"] };
-const ROLEF = { train_cv: ["Training feeder", "Lưới học"], reference_unseen: ["Not seen in training", "Chưa thấy khi học"], new_unseen: ["Not seen in training", "Chưa thấy khi học"] };
 const vtxt = v => VERD[v] ? tr(...VERD[v]) : (v || "");
-const rtxt = r => ROLEF[r] ? tr(...ROLEF[r]) : (r || "");
 
 /* panels into a pool; every panel stays in the document (unused ones in a hidden holder) */
 const hold = document.createElement("div"); hold.hidden = true; document.body.appendChild(hold);
@@ -470,8 +479,50 @@ const LAYOUTS = {
   X2: { cols: "minmax(0,2fr) minmax(0,1fr)", rows: "minmax(0,1.2fr) minmax(0,1fr)", areas: '"m d" "m s"', regions: { m: ["t3d"], d: ["fzones"], s: ["finfo"] }, big: ["m"] },
   X3: { cols: "minmax(0,1fr) minmax(0,1.6fr)", rows: "minmax(0,1fr)", areas: '"z m"', regions: { z: ["fzone"], m: ["t3d"] }, big: ["m"] },
 };
+/* one screen per role: which panels each level shows and which one is largest. "role" (Your task) opens with the
+   values that role acts on. Level 2 keeps a tab region "s" with the two-tier demo, which the demo and live MQTT open. */
+const RL = (cols, rows, areas, regions, big) => ({ cols, rows, areas, regions, big: big || [] });
+const ROLE_LAYOUTS = {
+  disp: {
+    C0: RL("minmax(0,1.25fr) minmax(0,1fr)", "minmax(0,1.1fr) minmax(0,1fr)", '"f g" "r g"', { f: ["fleet"], r: ["role"], g: ["t3d"] }, ["g"]),
+    C1: RL("minmax(280px,0.9fr) minmax(0,1.6fr) minmax(0,1fr)", "minmax(0,1fr) minmax(0,1fr)", '"r m a" "r m e"', { r: ["role"], m: { tabs: ["map", "t3d"] }, a: ["alarms"], e: ["events"] }, ["m"]),
+    C2: RL("minmax(0,1.9fr) minmax(300px,1fr)", "minmax(0,1.2fr) minmax(0,1fr)", '"m r" "m s"', { m: { tabs: ["t3d", "map"] }, r: ["role"], s: { tabs: ["alarms", "events", "tier"] } }, ["m"]),
+    C3: RL("minmax(280px,1fr) repeat(2,minmax(0,1fr))", "minmax(0,1fr) minmax(0,1fr)", '"r f e" "r l e"', { r: ["role"], f: ["face"], l: ["flisr"], e: ["events"] }),
+    X1: RL("minmax(280px,1fr) minmax(0,1.4fr)", "minmax(0,1fr) minmax(0,1fr)", '"r z" "r i"', { r: ["role"], z: ["fzones"], i: { tabs: ["finfo", "facc"] } }),
+    X2: RL("minmax(0,2fr) minmax(300px,1fr)", "minmax(0,1.2fr) minmax(0,1fr)", '"m r" "m s"', { m: ["t3d"], r: ["role"], s: { tabs: ["frep", "fzones"] } }, ["m"]),
+    X3: RL("minmax(280px,1fr) minmax(0,1fr) minmax(0,1.6fr)", "minmax(0,1fr)", '"r z m"', { r: ["role"], z: { tabs: ["fzone", "facc"] }, m: ["t3d"] }, ["m"]),
+  },
+  eng: {
+    C0: RL("minmax(0,1.2fr) minmax(0,1fr)", "minmax(0,1fr) minmax(0,1fr)", '"b g" "r g"', { b: ["fbench"], r: ["role"], g: ["t3d"] }, ["g"]),
+    C1: RL("minmax(280px,0.9fr) minmax(0,1.3fr) minmax(0,1fr)", "minmax(0,1fr) minmax(0,1fr)", '"r d t" "r v t"', { r: ["role"], d: ["devices"], v: ["volt"], t: { tabs: ["facc", "trust"] } }),
+    C2: RL("minmax(0,1.7fr) minmax(300px,1fr)", "minmax(0,1.1fr) minmax(0,1fr)", '"m r" "m s"', { m: { tabs: ["map", "t3d"] }, r: ["role"], s: { tabs: ["devices", "facc", "volt", "tier"] } }, ["m"]),
+    C3: RL("minmax(280px,1fr) repeat(2,minmax(0,1fr))", "minmax(0,1fr) minmax(0,1fr)", '"r f v" "r l v"', { r: ["role"], f: ["face"], l: ["flisr"], v: ["volt"] }),
+    X1: RL("minmax(280px,1fr) minmax(0,1.4fr)", "minmax(0,1.3fr) minmax(0,1fr)", '"r b" "r i"', { r: ["role"], b: { tabs: ["facc", "fbench1"] }, i: ["finfo"] }),
+    X2: RL("minmax(0,2fr) minmax(300px,1fr)", "minmax(0,1.2fr) minmax(0,1fr)", '"m r" "m s"', { m: ["t3d"], r: ["role"], s: { tabs: ["frep", "facc", "fbench1"] } }, ["m"]),
+    X3: RL("minmax(280px,1fr) minmax(0,1fr) minmax(0,1.6fr)", "minmax(0,1fr)", '"r z m"', { r: ["role"], z: { tabs: ["fzone", "facc"] }, m: ["t3d"] }, ["m"]),
+  },
+  crew: {
+    C0: RL("minmax(320px,0.9fr) minmax(0,1.6fr)", "minmax(0,1fr)", '"r g"', { r: ["role"], g: ["t3d"] }, ["g"]),
+    C1: RL("minmax(300px,1fr) minmax(0,1.2fr) minmax(0,1fr)", "minmax(0,1fr)", '"r z e"', { r: ["role"], z: ["zones"], e: ["events"] }),
+    C2: RL("minmax(0,1.8fr) minmax(320px,1fr)", "minmax(0,1.4fr) minmax(0,0.8fr)", '"m r" "m s"', { m: { tabs: ["t3d", "map"] }, r: ["role"], s: { tabs: ["events", "tier"] } }, ["m"]),
+    C3: RL("minmax(300px,1fr) repeat(2,minmax(0,1fr))", "minmax(0,1fr)", '"r f e"', { r: ["role"], f: ["face"], e: ["events"] }),
+    X1: RL("minmax(280px,1fr) minmax(0,1.4fr)", "minmax(0,1fr)", '"r z"', { r: ["role"], z: { tabs: ["fzones", "facc"] } }),
+    X2: RL("minmax(0,2fr) minmax(300px,1fr)", "minmax(0,1.2fr) minmax(0,1fr)", '"m r" "m s"', { m: ["t3d"], r: ["role"], s: { tabs: ["frep", "fzones"] } }, ["m"]),
+    X3: RL("minmax(280px,1fr) minmax(0,1fr) minmax(0,1.6fr)", "minmax(0,1fr)", '"r z m"', { r: ["role"], z: { tabs: ["fzone", "facc"] }, m: ["t3d"] }, ["m"]),
+  },
+  mgr: {
+    C0: RL("minmax(0,1.5fr) minmax(300px,1fr)", "minmax(0,1.1fr) minmax(0,1fr)", '"f r" "b r"', { f: ["fleet"], b: ["fbench"], r: ["role"] }),
+    C1: RL("minmax(280px,0.9fr) minmax(0,1.3fr) minmax(0,1fr)", "auto minmax(0,1fr) minmax(0,1fr)", '"k k k" "r t q" "r t u"', { k: ["kpi"], r: ["role"], t: ["trend"], q: ["queue"], u: ["trust"] }),
+    C2: RL("minmax(0,1.8fr) minmax(300px,1fr)", "minmax(0,1.1fr) minmax(0,1fr)", '"m r" "m s"', { m: { tabs: ["t3d", "map"] }, r: ["role"], s: { tabs: ["trend", "queue", "tier"] } }, ["m"]),
+    C3: RL("minmax(280px,1fr) repeat(2,minmax(0,1fr))", "minmax(0,1fr)", '"r t q"', { r: ["role"], t: ["trend"], q: ["queue"] }),
+    X1: RL("minmax(280px,1fr) minmax(0,1.4fr)", "minmax(0,1fr) minmax(0,1fr)", '"r b" "r z"', { r: ["role"], b: { tabs: ["fbench1", "facc"] }, z: ["fzones"] }),
+    X2: RL("minmax(0,2fr) minmax(300px,1fr)", "minmax(0,1.2fr) minmax(0,1fr)", '"m r" "m s"', { m: ["t3d"], r: ["role"], s: { tabs: ["frep", "facc", "fbench1"] } }, ["m"]),
+    X3: RL("minmax(280px,1fr) minmax(0,1fr) minmax(0,1.6fr)", "minmax(0,1fr)", '"r z m"', { r: ["role"], z: { tabs: ["fzone", "facc"] }, m: ["t3d"] }, ["m"]),
+  },
+};
 let LAY = ["C0", "C1", "C2", "C3"].includes(QS.get("v")) ? QS.get("v") : "C0";
-const layoutFor = k => (k === "C0" || FEED === REPLAY) ? LAYOUTS[k] : LAYOUTS["X" + k[1]];
+const layoutFor = k => { const key = k === "C0" ? "C0" : FEED === REPLAY ? k : "X" + k[1];
+  return (ROLE_LAYOUTS[role] || {})[key] || LAYOUTS[key]; };
 const dockTab = {};
 const narrowQ = matchMedia("(max-width: 1100px)");
 function applyLayout() {
@@ -508,7 +559,7 @@ function renderNav(force) {
 }
 function setFeed(k, lay) {
   if (!MAPS.feeders[k]) return;
-  if (k !== FEED) { FEED = k; selZone = MAPS.feeders[k].zones[0] ? MAPS.feeders[k].zones[0].name : null; if (k !== REPLAY) { stopTwoTierDemo(true); stopPlay(); } }
+  if (k !== FEED) { FEED = k; selZone = MAPS.feeders[k].zones[0] ? MAPS.feeders[k].zones[0].name : null; repStop(); RS.step = 0; if (k !== REPLAY) { stopTwoTierDemo(true); stopPlay(); } updateDemoButton(); }
   if (lay) LAY = lay; applyLayout();
 }
 
@@ -709,7 +760,7 @@ function paint() {
   $("al-sub").textContent = `${unack.length} ${tr("unacknowledged", "chưa xác nhận")} / ${vis.length}`;
   $("b-events").innerHTML = `<table><thead><tr><th>T+</th><th>${tr("Point", "Điểm")}</th><th>${tr("Event", "Sự kiện")}</th><th>${tr("Source", "Nguồn")}</th></tr></thead><tbody>${events.map(e => `<tr class="${e.t > t ? "future" : ""}"><td class="r">${e.t}</td><td class="mono">${e.tag}</td><td style="white-space:normal">${esc(emsg(e))}</td><td>${srcTag(e.src)}</td></tr>`).join("")}</tbody></table>`;
 
-  face(); flisr(); switching(); trend(kwOut); volt(); zones(); devices(); kpi(kwOut); queue(); trust(); rolePanel(); updateTwoTierPanel();
+  face(); flisr(); switching(); trend(kwOut); volt(); zones(); devices(); kpi(kwOut); queue(); trust(); rolePanel(); if (FEED !== REPLAY) roleFeeder(); facc(); updateTwoTierPanel();
   $("clock").textContent = clock(); $("t").value = t;
   renderNav(); paint3d();
 }
@@ -826,11 +877,208 @@ function trust() {
     <p class="note">${tr(`Figures cover all ${fmt(S.metrics.dataset.rows)} simulated faults, not this incident alone.`, `Số lấy từ toàn bộ ${fmt(S.metrics.dataset.rows)} sự cố mô phỏng, không phải riêng sự cố này.`)}</p>`;
 }
 
+/* ---------- each method on the current feeder, in detail (FeederEval, ../study/feeder_eval.js) ---------- */
+const EVC = { fpi: "var(--muted)", gbdt: "var(--accent)", gnn: "var(--ink2)", grid: "var(--rule)", text: "var(--muted)" };
+const detOf = k => (fd(k).b || {}).detail || null;
+function facc() {
+  const { m, b } = fd(FEED), det = detOf(FEED), box = $("b-facc"), FE = window.FeederEval;
+  $("facc-sub").textContent = m.label;
+  if (!det || !FE) { box.innerHTML = `<p class="note">${tr("No detailed evaluation for this feeder.", "Lưới này không có đánh giá chi tiết.")}</p>`; return; }
+  const W = Math.max(300, Math.min(520, box.clientWidth - 16)), lab = esc(MAPS.feeders[REPLAY].label);
+  const ft = ["SLG", "LL", "LLG", "3PH"].filter(k => ((det.gbdt || {}).by_fault_type || {})[k] != null);
+  box.innerHTML = FE.legend(EVC, { fpi: tr("FPI rule", "Quy tắc FPI"), gbdt: tr("GBDT (number on the right)", "GBDT (số bên phải)"), gnn: "GNN" })
+    + `<div class="sec">${tr("Right zone, by zone (the fault was in that zone)", "Đúng vùng, theo vùng (sự cố nằm trong vùng đó)")}</div>${FE.bars(FE.rowsOf(det, "by_zone", m.zones.map(z => z.name)), EVC, { w: W, aria: tr("accuracy by zone", "độ chính xác theo vùng") })}`
+    + `<div class="sec">${tr("By fault type", "Theo loại sự cố")}</div>${FE.bars(FE.rowsOf(det, "by_fault_type", ft), EVC, { w: W })}`
+    + `<div class="sec">${tr("Single-line-to-ground faults, by fault resistance (Ω)", "Chạm đất một pha, theo điện trở sự cố (Ω)")}</div>${FE.lines(det, EVC, { w: W })}`
+    + `<div class="sec">${tr("With one measuring device missing (the one named)", "Khi thiếu một thiết bị đo (thiết bị ghi bên trái)")}</div>${FE.bars(FE.rowsOf(det, "missing_sensor_accuracy", m.zones.map(z => z.name)), EVC, { w: W })}`
+    + `<p class="note">${FEED === REPLAY ? tr("Training feeder: figures are 5-fold cross-validation by bus.", "Lưới học: số là kiểm định chéo 5 lần theo bus.") : tr(`Models trained on ${lab}, applied here with no further training.`, `Mô hình học trên ${lab}, áp sang đây không học thêm.`)} ${tr(`${fmt(b.events)} simulated faults; every one is an OpenDSS simulation.`, `${fmt(b.events)} sự cố mô phỏng; mọi sự cố là mô phỏng OpenDSS.`)}</p>`;
+}
+/* ---------- fault replay on the other 11 test feeders (../study/replay.json, scripts/multi_feeder_replay.py):
+   40 seeded simulated faults per feeder, the readings at every measuring device, the FPI flags, the frozen IEEE 123
+   GBDT and GNN zone scores, and the study's own isolation and restoration plan for the zone GBDT names ---------- */
+let REP = null, repP = null;
+const RS = { inc: {}, step: 0, timer: null, demo: false };
+const RSTEPS = [["Before", "Trước"], ["Fault", "Sự cố"], ["Readings", "Số đo"], ["FPI rule", "Quy tắc FPI"], ["Model", "Mô hình"], ["Isolate and restore", "Cô lập và khôi phục"]];
+const loadRep = () => repP || (repP = fetch("../study/replay.json").then(r => r.json()).then(j => { REP = j; paint(); return j; })
+  .catch(e => { console.warn("monitor: replay.json did not load", e); repP = null; }));
+const repF = () => (REP && REP.feeders[FEED]) || null;
+const repConv = () => { const r = repF(); return r ? r.incidents.filter(x => x.converged) : []; };
+const repInc = () => { const c = repConv(); return c.length ? c[Math.min(RS.inc[FEED] || 0, c.length - 1)] : null; };
+const repPred = x => x.gbdt_top[0][0];
+const phTxt = q => String(q).split("").map(c => "abc"[+c - 1] || c).join("");
+function repZoneState(z) {
+  const r = repF(), x = repInc(), st = RS.step; if (!x || st === 0) return "live"; if (st < 5) return "dark";
+  const pz2 = repPred(x), pl = r.plans[pz2]; if (z === pz2) return "iso"; if ((pl.restored_by_tie || []).includes(z)) return "tie";
+  return pl.dark_until_repair.includes(z) ? "dark" : "live";
+}
+function repStop() { if (RS.timer) { clearInterval(RS.timer); RS.timer = null; } RS.demo = false; updateDemoButton(); }
+function repPlay(demo) {
+  if (RS.timer) { repStop(); paint(); return; }
+  RS.demo = !!demo; RS.step = 0; paint();
+  RS.timer = setInterval(() => { if (RS.step >= 5) { repStop(); paint(); return; } RS.step++; paint(); }, demo ? 1650 : 2200);
+  updateDemoButton();
+}
+function frep() {
+  const box = $("b-frep"); if (!box) return;
+  if (FEED === REPLAY) { box.innerHTML = `<p class="note">${tr("IEEE 123 replays its faults in the main view.", "IEEE 123 phát lại sự cố ở màn hình chính.")}</p>`; return; }
+  if (!REP) { box.innerHTML = `<p class="note">${tr("Loading the replayed faults…", "Đang tải sự cố phát lại…")}</p>`; loadRep(); return; }
+  const r = repF(); if (!r) { box.innerHTML = `<p class="note">${tr("No replay for this feeder.", "Lưới này không có phát lại.")}</p>`; return; }
+  const conv = repConv(), x = repInc(), st = RS.step, pz2 = repPred(x), pl = r.plans[pz2], head = r.zones[0].zone, fr = v => v < 1 ? String(v) : fmt(v);
+  $("frep-sub").textContent = `${conv.length} / ${r.incidents_attempted} ${tr("simulated faults", "sự cố mô phỏng")}`;
+  let h = `<div class="rp-top"><select id="rp-inc" aria-label="${esc(tr("Fault", "Sự cố"))}">${conv.map((q, i) => `<option value="${i}" ${q === x ? "selected" : ""}>${q.id} · bus ${esc(q.bus)} · ${q.ftype} · ${fr(q.r_ohm)} Ω</option>`).join("")}</select>
+    <button class="btn ${RS.timer ? "p" : ""}" type="button" id="rp-play">${RS.timer ? tr("■ Stop", "■ Dừng") : tr("▶ Play the steps", "▶ Chạy các bước")}</button></div>
+    <div class="chips">${RSTEPS.map(([en, vi], i) => `<button type="button" data-rs="${i}" class="${i === st ? "on" : ""}">${i + 1}. ${tr(en, vi)}</button>`).join("")}</div>`;
+  if (RS.demo && st <= 1) h += `<p class="note">${tr("Demo on this feeder: a high-resistance ground fault, located and isolated. The Tier-1 HIF sensor was evaluated on recorded VeHIF waveforms, not on this feeder, so its step is not shown here.", "Demo trên lưới này: một sự cố chạm đất điện trở cao, được định vị và cô lập. Cảm biến HIF tầng 1 được đánh giá trên dạng sóng VeHIF thật, không trên lưới này, nên không hiện bước đó ở đây.")}</p>`;
+  if (st === 0) {
+    const bc = r.base_case;
+    h += `<p>${tr("The feeder runs normally; every zone is energized.", "Lưới chạy bình thường; mọi vùng có điện.")}</p><div class="kv"><span>${tr("Normal state, same check as restoration", "Trạng thái bình thường, cùng phép kiểm như khôi phục")}</span><span>${bc.ok ? tr("passes", "đạt") : `<span style="color:var(--p2)">${tr("fails", "không đạt")}</span>`}</span>
+      <span>${tr("Voltage range (pu)", "Dải điện áp (pu)")}</span><span>${f3(bc.vmin_pu)}–${f3(bc.vmax_pu)}</span><span>${tr("Lines over the emergency rating", "Đường dây quá dòng khẩn cấp")}</span><span>${bc.overloaded_lines}</span></div>
+      ${bc.ok ? "" : `<p class="note">${tr(`This published test feeder is already outside ANSI C84.1 Range A (${r.limits.v_min_pu}–${r.limits.v_max_pu} pu)${bc.overloaded_lines ? " or over an emergency rating" : ""} before any fault, so every restoration plan inherits it and no tie can pass the check.`, `Lưới mẫu đã công bố này nằm ngoài dải ANSI C84.1 Range A (${r.limits.v_min_pu}–${r.limits.v_max_pu} pu)${bc.overloaded_lines ? " hoặc quá dòng khẩn cấp" : ""} ngay khi chưa có sự cố, nên mọi phương án khôi phục kế thừa điều đó và không dao liên lạc nào qua được kiểm tra.`)}</p>`}`;
+  } else if (st === 1) {
+    h += `<p style="color:var(--p1)">${tr(`Recloser ${head} trips and locks out: the whole feeder is dark.`, `Recloser ${head} cắt và khóa: toàn tuyến mất điện.`)}</p><div class="kv"><span>${tr("Fault bus", "Bus sự cố")}</span><span>${esc(x.bus)}</span>
+      <span>${tr("Type, phases", "Loại, pha")}</span><span>${x.ftype} · ${phTxt(x.phases)}</span><span>${tr("Fault resistance", "Điện trở sự cố")}</span><span>${fr(x.r_ohm)} Ω</span>
+      <span>${tr("Load level", "Mức tải")}</span><span>${f3(x.load_mult)} × ${tr("nominal", "định mức")}</span><span>${tr("Zone", "Vùng")}</span><span>${tr("hidden until the Model step", "ẩn tới bước Mô hình")}</span></div>`;
+  } else if (st === 2) {
+    const mx = d => { const q = x.meas[d]; return Math.max(q.dIa, q.dIb, q.dIc); };
+    const devs = r.zones.map(z => z.zone).sort((a, b) => mx(b) - mx(a));
+    h += `<p class="note">${tr("Readings during the fault at every measuring device, with noise as in the study; largest current change first.", "Số đo trong lúc sự cố ở mọi thiết bị đo, có nhiễu như trong nghiên cứu; thay đổi dòng lớn nhất ở trên.")}</p>
+      <table><thead><tr><th>${tr("Device", "Thiết bị")}</th><th class="r">ΔI max (A)</th><th class="r">I max (A)</th><th class="r">I₀ (A)</th><th class="r">V min (pu)</th><th class="r">${tr("× phase factor", "× hệ số pha")}</th></tr></thead><tbody>${devs.map(d => { const q = x.meas[d], ra = x.ratios[d];
+        return `<tr><td class="mono">${d}</td><td class="r">${fmt(mx(d))}</td><td class="r">${fmt(Math.max(q.Ia, q.Ib, q.Ic))}</td><td class="r">${(+q.I0).toFixed(1)}</td><td class="r">${f3(Math.min(q.Va, q.Vb, q.Vc))}</td><td class="r">${ra[0] != null ? (ra[0] / r.fpi_rule.phase_factor).toFixed(2) : "–"}</td></tr>`; }).join("")}</tbody></table>`;
+  } else if (st === 3) {
+    h += `<div class="kv"><span>${tr("Devices flagged", "Thiết bị bật cờ")}</span><span>${x.fpi_flagged.join(", ") || tr("none", "không có")}</span><span>${tr("Zone the rule blames", "Vùng quy tắc chỉ ra")}</span><span>${x.fpi === "none" ? tr("none", "không có") : x.fpi}</span></div>
+      <p class="note">${tr(`A device flags when a phase current exceeds ${r.fpi_rule.phase_factor}× its pre-fault value or the residual change 3|ΔI₀| exceeds ${r.fpi_rule.ground_factor}× of it; the rule names the deepest flagged device.`, `Thiết bị bật cờ khi dòng pha vượt ${r.fpi_rule.phase_factor}× giá trị trước sự cố hoặc thay đổi thứ tự không 3|ΔI₀| vượt ${r.fpi_rule.ground_factor}× giá trị đó; quy tắc chọn thiết bị bật cờ sâu nhất.`)}</p>`;
+  } else if (st === 4) {
+    const ok = z => z === x.zone ? `<span style="color:var(--good)">${tr("right", "đúng")}</span>` : `<span style="color:var(--p1)">${tr("wrong", "sai")}</span>`;
+    h += `<div class="kv"><span>${tr("Zone that holds the fault", "Vùng có sự cố thật")}</span><span>${x.zone}</span>
+      <span>GBDT ${tr("(score, top 3)", "(điểm, 3 vùng đầu)")}</span><span>${x.gbdt_top.map(q => `${q[0]} ${(+q[1]).toFixed(2)}`).join(" · ")} · ${ok(x.gbdt_top[0][0])}</span>
+      <span>GNN ${tr("(probability, top 3)", "(xác suất, 3 vùng đầu)")}</span><span>${x.gnn_top.map(q => `${q[0]} ${pct(q[1])}`).join(" · ")} · ${ok(x.gnn_top[0][0])}</span>
+      <span>${tr("FPI rule", "Quy tắc FPI")}</span><span>${x.fpi === "none" ? tr("no flag", "không cờ") : x.fpi} · ${ok(x.fpi)}</span></div>
+      <p class="note">${tr("The GBDT score is a per-zone log-odds, not a probability. The models were trained on IEEE 123 and run here unchanged; the 0.90 confidence rule of IEEE 123 does not apply.", "Điểm GBDT là log-odds theo vùng, không phải xác suất. Mô hình học trên IEEE 123 và chạy nguyên ở đây; quy tắc độ tự tin 0,90 của IEEE 123 không áp dụng.")}</p>`;
+  } else {
+    h += `<ol class="steps">${pl.steps.map((o, i) => `<li><span class="k">${i + 1}</span><span style="white-space:normal">${esc(trOrder(o))}</span></li>`).join("")}</ol>
+      <div class="kv"><span>${tr("Dark until repair", "Mất điện tới khi sửa")}</span><span>${pl.dark_until_repair.join(", ")} · ${fmt(pl.kw_dark_until_repair)} kW</span>
+      <span>${tr("Outage kW·min, automated / manual (assumed timing)", "kW·phút mất điện, tự động / thủ công (giả định thời gian)")}</span><span>${fmt(pl.kWmin_automated)} / ${fmt(pl.kWmin_conventional)}</span>
+      <span>${tr("Final voltage (pu)", "Điện áp sau cùng (pu)")}</span><span>${f3(pl.final_vmin_pu)}–${f3(pl.final_vmax_pu)}</span>
+      <span>${tr("Power flows run / rejected", "Trào lưu chạy / bị loại")}</span><span>${pl.power_flow_checks} / ${pl.power_flow_rejected}</span>
+      <span>${tr("Ties in the model", "Dao liên lạc trong mô hình")}</span><span>${Object.keys(r.ties).length || tr("none", "không có")}</span></div>
+      ${pz2 !== x.zone ? `<p style="color:var(--p1);margin:6px 0 0">${tr(`GBDT named zone ${pz2}, but the fault is in zone ${x.zone}: the isolation misses it and a patrol of ${pz2} finds nothing.`, `GBDT chọn vùng ${pz2}, nhưng sự cố ở vùng ${x.zone}: cô lập trượt và tuần tra vùng ${pz2} không thấy gì.`)}</p>` : ""}
+      <p class="note">${tr("Plan of the study's restoration algorithm for the zone GBDT names, at nominal load; a tie closes only if a power flow keeps every energized node in Range A and every line under its emergency rating.", "Phương án của thuật toán khôi phục trong nghiên cứu cho vùng GBDT chọn, ở tải định mức; dao liên lạc chỉ đóng khi trào lưu giữ mọi nút có điện trong Range A và mọi dây dưới dòng khẩn cấp.")}</p>`;
+  }
+  box.innerHTML = h;
+  $("rp-inc").addEventListener("change", e => { repStop(); RS.inc[FEED] = +e.target.value; RS.step = 0; paint(); });
+  $("rp-play").addEventListener("click", () => repPlay(false));
+  box.querySelectorAll("[data-rs]").forEach(b => b.addEventListener("click", () => { repStop(); RS.step = +b.dataset.rs; paint(); }));
+}
+function startFeederDemo() {
+  loadRep().then(() => { const c = repConv(); if (!c.length) return;
+    let k = 0; c.forEach((q, i) => { if (q.ftype === "SLG" && q.r_ohm > c[k].r_ohm) k = i; if (c[k].ftype !== "SLG" && q.ftype === "SLG") k = i; });
+    RS.inc[FEED] = k; LAY = "C2"; dockTab.s = "frep"; applyLayout(); repPlay(true); });
+}
+/* ---------- the role brief: the values each role acts on, each with what it means ---------- */
+const bItem = (label, value, meaning, cls) => `<div class="bi"><span class="bl">${label}</span><span class="bv ${cls || ""}">${value}</span><span class="bm">${meaning}</span></div>`;
+function brief123() {
+  const s = stage(), top = it.ml_top[0], second = it.ml_top[1], low = top.p < THR, kwOut = kwOutNow(), kwTot = out.kw_total, min = tr("min", "phút");
+  const orders = D.orders[pz] || [], next = orders.findIndex((o, i) => !((!OVR && t >= TM.automated_min) || stepDone.has(i)));
+  const back = rest ? +rest.kW_restored_by_tie : 0, healthy = rest ? +rest.kW_downstream_healthy : 0, restoreAt = out.steps_automated[1] ? out.steps_automated[1][0] : null;
+  const darkList = [...dark].join(", ");
+  let L = [];
+  if (role === "disp") L = [
+    bItem(tr("Feeder state", "Trạng thái tuyến"), s === 0 ? "Lockout" : s === 1 ? tr("Isolated", "Đã cô lập") : tr("Normal", "Bình thường"),
+      s === 0 ? tr(`Recloser Sw1 locked out ${clock()} ago; the whole feeder is dark.`, `Recloser Sw1 khóa đã ${clock()}; toàn tuyến mất điện.`)
+        : s === 1 ? tr(`Zone ${pz} is isolated and waits for the crew; the healthy zones are back.`, `Vùng ${pz} đã cô lập, chờ đội sửa; các vùng lành đã có điện.`)
+        : tr("Repair reported; the feeder is back in its normal configuration.", "Đã báo sửa xong; tuyến về kết lưới bình thường."), s === 0 ? "p1" : s === 1 ? "p2" : "ok"),
+    bItem(tr("Load out now", "Tải đang mất điện"), `${fmt(kwOut)} / ${fmt(kwTot)} kW`, tr("Falls when you run the isolation orders and close the ties.", "Giảm khi bạn thực hiện lệnh cô lập và đóng dao liên lạc."), kwOut > 0 ? "p1" : "ok"),
+    bItem(tr("Zone the model locates", "Vùng mô hình định vị"), `${pz} · p ${f3(top.p)}`,
+      low ? tr(`Below ${THR.toFixed(2)}: send it to the engineer before you switch.`, `Dưới ${THR.toFixed(2)}: gửi kỹ sư duyệt trước khi thao tác.`) : tr(`At or above ${THR.toFixed(2)}: you can confirm it and switch.`, `Từ ${THR.toFixed(2)} trở lên: có thể xác nhận và thao tác.`), low ? "p2" : ""),
+    bItem(tr("Next switching order", "Lệnh thao tác kế tiếp"), next >= 0 ? `${next + 1} / ${orders.length}` : tr("done", "xong"), next >= 0 ? esc(trOrder(orders[next])) : tr("Every order of the plan has run.", "Mọi lệnh của phương án đã thực hiện.")),
+    bItem(tr("Ties closed by the plan", "Dao liên lạc phương án đóng"), ties.length ? ties.join(", ") : tr("none", "không"),
+      rest ? tr(`Bring back ${fmt(back)} of ${fmt(healthy)} kW of healthy load; each closure passed a power flow (V ${f3(rest.final_vmin_pu)}–${f3(rest.final_vmax_pu)} pu).`, `Cấp lại ${fmt(back)} / ${fmt(healthy)} kW tải lành; mỗi lần đóng đã qua trào lưu (V ${f3(rest.final_vmin_pu)}–${f3(rest.final_vmax_pu)} pu).`) : ""),
+    bItem(tr("Dark until repair", "Mất điện tới khi sửa"), darkList || tr("none", "không"), tr("These zones wait for the crew's repair report.", "Các vùng này chờ đội hiện trường báo sửa xong."), darkList ? "p2" : ""),
+  ];
+  else if (role === "eng") {
+    const mag = d => { const q = it.meas[d]; return q ? Math.max(Math.abs(q.dIa), Math.abs(q.dIb), Math.abs(q.dIc)) : 0; };
+    const dmax = DEV.reduce((a, d) => mag(d) > mag(a) ? d : a, DEV[0]), pk = D.pickups[dmax];
+    const zr = S ? S.per_zone_ml.find(r => r.zone === pz) : null;
+    const conf = S ? Object.entries(S.errors.ml_top_confusions).filter(([k]) => k.split(" -> ").includes(pz)).sort((x, y) => y[1] - x[1])[0] : null;
+    L = [
+      bItem(tr("Zone the model locates", "Vùng mô hình định vị"), `${pz} · ${pct(top.p)}`,
+        tr(`Next: ${second ? `${second.zone} ${pct(second.p)}` : "none"}. ${low ? `Below ${THR.toFixed(2)}: your review decides.` : "Above the automatic threshold."}`, `Kế tiếp: ${second ? `${second.zone} ${pct(second.p)}` : "không"}. ${low ? `Dưới ${THR.toFixed(2)}: bạn duyệt.` : "Trên ngưỡng tự động."}`), low ? "p2" : ""),
+      bItem(tr("Zone the FPI rule picks", "Vùng quy tắc FPI chọn"), it.fpi, it.fpi === pz ? tr("Rule and model agree.", "Quy tắc và mô hình trùng nhau.") : tr("Rule and model differ: check ΔI branch by branch.", "Quy tắc và mô hình khác nhau: đối chiếu ΔI từng nhánh."), it.fpi === pz ? "ok" : "p2"),
+      bItem(tr("Largest current change", "Thay đổi dòng lớn nhất"), `${dmax} · ${fmt(mag(dmax))} A`, tr(`${(mag(dmax) / pk[0]).toFixed(2)} × its ${fmt(pk[0])} A phase pickup. ΔI should drop sharply past the faulted zone.`, `${(mag(dmax) / pk[0]).toFixed(2)} × ngưỡng pha ${fmt(pk[0])} A của dao. ΔI phải giảm mạnh sau vùng sự cố.`)),
+      bItem(tr("Switches flagged", "Dao bật cờ"), `${it.fpi_flagged.length} / ${DEV.length}`, it.fpi_flagged.length ? it.fpi_flagged.join(", ") : tr("None above a pickup: a high-resistance or low-current fault.", "Không dao nào vượt ngưỡng: sự cố điện trở cao hoặc dòng nhỏ."), it.fpi_flagged.length ? "" : "p2"),
+      zr ? bItem(tr(`Zone ${pz} recall / precision`, `Vùng ${pz}: recall / precision`), `${pct(zr.recall)} / ${pct(zr.precision)}`, tr("Over every simulated fault in the study, not this one alone.", "Trên mọi sự cố mô phỏng của nghiên cứu, không riêng sự cố này.")) : "",
+      conf ? bItem(tr("Most common mix-up", "Nhầm lẫn hay gặp nhất"), `${conf[0]} · ${conf[1]}`, tr("True zone → guessed zone, number of simulated faults.", "Vùng thật → vùng đoán, số sự cố mô phỏng.")) : "",
+    ];
+  } else if (role === "crew") {
+    const z = ZI[pz];
+    L = [
+      bItem(tr("Assigned zone", "Vùng được giao"), s === 0 ? tr("not yet", "chưa giao") : pz, s === 0 ? tr("The dispatcher is isolating the faulted zone.", "Điều độ viên đang cô lập vùng sự cố.") : tr(`${fmt(z.load_points)} load points, ${fmt(+z.kW)} kW in the zone.`, `${fmt(z.load_points)} điểm tải, ${fmt(+z.kW)} kW trong vùng.`), s === 0 ? "p2" : ""),
+      bItem(tr("Patrol length", "Quãng tuần tra"), `${(+z.line_kft).toFixed(2)} kft`, tr(`All line in the zone. Average without a location: ${D.metrics.patrol_kft.no_location.toFixed(1)} kft.`, `Toàn bộ dây trong vùng. Trung bình khi không định vị: ${D.metrics.patrol_kft.no_location.toFixed(1)} kft.`)),
+      bItem(tr("Isolation points to lock and tag", "Điểm cô lập phải khóa, treo thẻ"), iso.join(", ") || tr("none", "không"), tr("Open and tagged before anyone works on the line.", "Phải mở và treo thẻ trước khi vào làm việc.")),
+      bItem(tr("Back-feed risk", "Nguy cơ cấp ngược"), ties.length ? ties.join(", ") : tr("none", "không"), ties.length ? tr("These ties are closed: the far side is energized. Ground both sides of the work.", "Các dao liên lạc này đang đóng: phía bên kia có điện. Tiếp địa hai đầu khu vực làm việc.") : tr("No tie is closed around this zone.", "Không có dao liên lạc nào đóng quanh vùng."), ties.length ? "p2" : ""),
+      bItem(tr("Fault the relays saw", "Sự cố theo rơ-le"), `${it.ftype}${it.phases ? ` · ${tr("phase", "pha")} ` + String(it.phases).split("").map(c => "abc"[+c - 1] || c).join("") : ""}`, tr("The resistance is known only once the fault is found.", "Điện trở chỉ biết khi đã tìm thấy điểm sự cố.")),
+      bItem(tr("Repair done by (assumed)", "Dự kiến sửa xong (giả định)"), `T+${tEnd} ${min}`, tr("From the study's assumed timing, not a field estimate.", "Theo thời gian giả định của nghiên cứu, không phải ước tính hiện trường.")),
+    ];
+  } else {
+    const nLow = D.incidents.filter(x => x.ml_top[0].p < THR).length, nWrong = D.incidents.filter(x => x.ml_top[0].zone !== x.zone).length;
+    L = [
+      bItem(tr("Load out now", "Tải đang mất điện"), `${fmt(kwOut)} kW · ${pct(kwOut / kwTot)}`, tr(`Of ${fmt(kwTot)} kW on the feeder.`, `Trên ${fmt(kwTot)} kW của tuyến.`), kwOut > 0 ? "p1" : "ok"),
+      bItem(tr("Healthy load back after", "Phần lành có điện lại sau"), restoreAt != null ? `T+${restoreAt} ${min}` : "–", tr(`Automated switching; manual ${TM.manual_min} min (assumed).`, `Đóng cắt tự động; thủ công ${TM.manual_min} phút (giả định).`)),
+      bItem(tr("Outage kW·min, this fault", "kW·phút mất điện, sự cố này"), fmt(out.kWmin_automated), tr(`Manual: ${fmt(out.kWmin_conventional)}, ${pct(1 - out.kWmin_automated / out.kWmin_conventional)} more.`, `Thủ công: ${fmt(out.kWmin_conventional)}, nhiều hơn ${pct(1 - out.kWmin_automated / out.kWmin_conventional)}.`)),
+      bItem(tr("Healthy load back through a tie", "Tải lành cấp qua dao liên lạc"), healthy ? pct(back / healthy) : "–", tr(`${fmt(back)} of ${fmt(healthy)} kW downstream of the fault.`, `${fmt(back)} / ${fmt(healthy)} kW phía sau sự cố.`)),
+      bItem(tr("Right zone: model / FPI rule", "Đúng vùng: mô hình / quy tắc FPI"), `${pct(D.metrics.ml_acc)} / ${pct(D.metrics.fpi_acc)}`, tr("Study result on buses left out of training.", "Kết quả nghiên cứu trên bus không dùng khi học.")),
+      bItem(tr("Replay incidents to watch", "Sự cố phát lại cần chú ý"), `${nLow} ${tr("review", "duyệt")} · ${nWrong} ${tr("wrong", "sai")} / ${D.incidents.length}`, tr(`${nLow} need an engineer review (p < ${THR.toFixed(2)}); the model names the wrong zone in ${nWrong}.`, `${nLow} cần kỹ sư duyệt (p < ${THR.toFixed(2)}); mô hình chọn sai vùng ở ${nWrong}.`)),
+    ];
+  }
+  return `<div class="brief">${L.join("")}</div>`;
+}
+function briefFeeder() {
+  const { m, b, dt } = fd(FEED), FS = window.FeederStats, q = FS.zoneStats(m, dt, null), ph = FS.phaseCounts(m, dt, null), ug = FS.ugCount(m, dt, null);
+  const kwSum = m.zones.reduce((a, z) => a + z.kw, 0), big = m.zones.reduce((a, z) => z.kw > a.kw ? z : a, m.zones[0]), most = m.zones.reduce((a, z) => z.buses > a.buses ? z : a, m.zones[0]);
+  const lab = esc(MAPS.feeders[REPLAY].label), bigI = bItem(tr("Zone with the most load", "Vùng tải lớn nhất"), `${big.name} · ${fmt(big.kw)} kW`, tr(`${pct(big.kw / kwSum)} of the feeder's load: a fault there puts the most load out.`, `${pct(big.kw / kwSum)} tải của lưới: sự cố ở đây làm mất nhiều tải nhất.`));
+  let L = [];
+  if (role === "disp") L = [
+    bItem(tr("Measuring devices / zones", "Thiết bị đo / vùng"), `${b.devices} / ${m.zones.length}`, tr("Each zone lies between measuring devices; isolating a fault opens the devices around its zone.", "Mỗi vùng nằm giữa các thiết bị đo; cô lập sự cố là mở các thiết bị quanh vùng đó.")),
+    bItem(tr("Switches in the model", "Dao trong mô hình"), q.S, tr("Switches and reclosers in this feeder's OpenDSS model.", "Dao và recloser có trong mô hình OpenDSS của lưới.")),
+    bigI,
+    bItem(tr("Right zone: model / FPI rule", "Đúng vùng: mô hình / quy tắc FPI"), `${pct(b.gbdt_acc)} / ${pct(b.fpi_acc)}`, tr(`Trained on ${lab}, applied here as it is.`, `Học trên ${lab}, áp thẳng sang lưới này.`)),
+    bItem(tr("Replayed faults", "Sự cố phát lại"), repF() ? `${repConv().length}` : "–", tr("Simulated faults of this feeder in the Replay tab: readings, FPI, model, isolation and restoration plan.", "Sự cố mô phỏng của lưới này trong tab Phát lại: số đo, FPI, mô hình, phương án cô lập và khôi phục.")),
+  ];
+  else if (role === "eng") L = [
+    bItem(tr("Right zone, all faults: GBDT / GNN / FPI", "Đúng vùng, mọi sự cố: GBDT / GNN / FPI"), `${pct(b.gbdt_acc)} / ${pct(b.gnn_acc)} / ${pct(b.fpi_acc)}`, tr(`Over ${fmt(b.events)} simulated faults; chance is ${pct(b.chance)}.`, `Trên ${fmt(b.events)} sự cố mô phỏng; đoán bừa ${pct(b.chance)}.`)),
+    bItem(tr("400 Ω ground fault: GBDT / FPI", "Chạm đất 400 Ω: GBDT / FPI"), `${pct(b.gbdt_slg400)} / ${pct(b.fpi_slg400)}`, tr("The weak faults a fixed threshold misses most.", "Sự cố yếu mà ngưỡng cố định hay bỏ sót nhất."), b.fpi_slg400 < 0.5 ? "p2" : ""),
+    bItem(tr("400 Ω fault current vs head load current", "Dòng sự cố 400 Ω so với dòng tải đầu tuyến"), pct(b.slg400_share), tr("The smaller this is, the harder a fixed pickup can see the fault.", "Càng nhỏ, ngưỡng cố định càng khó thấy sự cố.")),
+    bItem(tr("One sensor missing: GBDT", "Thiếu 1 cảm biến: GBDT"), pct(b.gbdt_miss), tr("Accuracy when one measuring device sends nothing.", "Độ chính xác khi một thiết bị đo không gửi số.")),
+    bItem(tr("Verdict of the study", "Kết luận của nghiên cứu"), vtxt(b.verdict), tr(`Model trained on ${lab}, applied here with no further training.`, `Mô hình học trên ${lab}, áp sang đây không học thêm.`), b.verdict === "Pass" ? "ok" : "p2"),
+  ];
+  else if (role === "crew") L = [
+    bItem(tr("Zone with the most buses", "Vùng nhiều bus nhất"), `${most.name} · ${fmt(most.buses)}`, tr("Usually the longest patrol; the drawing data has no line lengths for this feeder.", "Thường là vùng tuần tra lâu nhất; dữ liệu vẽ không có chiều dài dây của lưới này.")),
+    bItem(tr("Underground sections", "Đoạn cáp ngầm"), fmt(ug), ug ? tr("Cable faults need a cable fault locator, not a visual patrol.", "Sự cố cáp cần máy dò điểm sự cố cáp, không tuần tra bằng mắt được.") : tr("All line is overhead.", "Toàn bộ là dây trên không."), ug ? "p2" : ""),
+    bItem(tr("1 / 2 / 3-phase sections", "Đoạn 1 / 2 / 3 pha"), ph.map(fmt).join(" / "), tr("Single-phase taps carry one conductor; three-phase mains carry three.", "Nhánh rẽ một pha có một dây pha; trục ba pha có ba dây.")),
+    bItem(tr("Distribution transformers", "Máy biến áp phân phối"), fmt(q.T), tr("Each one is a point that may need checking on a patrol.", "Mỗi máy là một điểm có thể phải kiểm tra khi tuần tra.")),
+    bItem(tr("Voltage at the feeder head", "Điện áp đầu tuyến"), `${b.head_kv_ll} kV`, tr("Sets the test equipment and the approach distances.", "Quyết định dụng cụ thử điện và khoảng cách an toàn.")),
+  ];
+  else L = [
+    bItem(tr("Nominal load", "Tải danh định"), `${fmt(b.nominal_kw)} kW`, tr(`${fmt(q.loads.length)} load points on ${m.zones.length} zones.`, `${fmt(q.loads.length)} điểm tải trên ${m.zones.length} vùng.`)),
+    bigI,
+    bItem(tr("Right zone: model / FPI rule", "Đúng vùng: mô hình / quy tắc FPI"), `${pct(b.gbdt_acc)} / ${pct(b.fpi_acc)}`, tr(`Over ${fmt(b.events)} simulated faults.`, `Trên ${fmt(b.events)} sự cố mô phỏng.`)),
+    bItem(tr("Verdict of the study", "Kết luận của nghiên cứu"), vtxt(b.verdict), tr(`Trained on ${lab}, applied here as it is. Simulation only.`, `Học trên ${lab}, áp thẳng sang đây. Chỉ là mô phỏng.`), b.verdict === "Pass" ? "ok" : "p2"),
+    bItem(tr("Replayed faults", "Sự cố phát lại"), repF() ? `${repConv().length}` : "–", tr("Each with its outage kW, kW·min (assumed timing) and restoration plan, in the Replay tab.", "Mỗi sự cố có kW mất điện, kW·phút (giả định thời gian) và phương án khôi phục, trong tab Phát lại.")),
+  ];
+  return `<div class="brief">${L.join("")}</div>`;
+}
+function roleFeeder() {
+  $("role-h").textContent = tr("Your task · ", "Việc của bạn · ") + tr(...ROLES[role].n);
+  const lab = esc(MAPS.feeders[REPLAY].label);
+  $("b-role").innerHTML = briefFeeder() + `<p class="note">${tr(`Walk through this feeder's simulated faults in the Replay tab. Approving a zone, the safety checklist and step-by-step switching are on ${lab}.`, `Đi qua các sự cố mô phỏng của lưới này trong tab Phát lại. Duyệt vùng, bảng kiểm an toàn và thao tác từng lệnh có trên ${lab}.`)}</p><button class="btn" type="button" data-go-rep>${tr(`Open ${lab}`, `Mở ${lab}`)}</button>`;
+  const g = $("b-role").querySelector("[data-go-rep]"); if (g) g.addEventListener("click", () => setFeed(REPLAY, LAY === "C0" ? "C1" : LAY));
+}
+
 /* ---------- the task of each role ---------- */
 function rolePanel() {
   const r = ROLES[role], s = stage(), n = notes[it.id], top = it.ml_top[0], low = top.p < THR;
   $("role-h").textContent = tr("Your task · ", "Việc của bạn · ") + tr(...r.n);
-  let h = "";
+  let h = brief123() + `<div class="sec">${tr("What to do", "Việc cần làm")}</div>`;
   if (role === "disp") {
     h += `<p style="margin:0 0 6px">${s === 0 ? (low && !n.approved ? tr(`Lockout. The model's confidence (${f3(top.p)}) is below ${THR.toFixed(2)}: send it to the engineer before switching.`, `Lockout. Độ tự tin của mô hình (${f3(top.p)}) dưới ${THR.toFixed(2)}: chuyển kỹ sư duyệt trước khi đóng cắt.`) : tr(`Lockout. Confirm zone ${pz} and run the switching orders in order.`, `Lockout. Xác nhận vùng ${pz} rồi thực hiện tuần tự các lệnh thao tác.`))
       : s === 1 ? tr(`Healthy zones are back. Zone ${pz} waits for the crew; do not operate devices in the isolated section.`, `Vùng lành đã có điện. Vùng ${pz} chờ đội sửa; cấm thao tác thiết bị trong đoạn cô lập.`)
@@ -880,7 +1128,7 @@ function roleAct(a, zone) {
 }
 
 /* ---------- every test feeder ---------- */
-const kindCount = (dt, ch, zi, m) => { const s = dt.edge_kind || ""; let n = 0; for (let i = 0; i < s.length; i++) if (s[i] === ch && (zi == null || m.edges[i][2] === zi)) n++; return n; };
+const kindCount = FeederStats.kindCount;                 // per-zone counts: ../study/feeder_stats.js, shared with /lab/
 const verdTag = v => v === "Pass" ? vtxt(v) : v === "Train CV" ? `<span style="color:var(--muted)">${vtxt(v)}</span>` : `<span class="flag warn">${vtxt(v)}</span>`;
 const BCOL = { fpi: "var(--muted)", gbdt: "var(--accent)", gnn: "var(--ink2)" };
 function benchSvg(rows, W, LW) {
@@ -901,8 +1149,8 @@ function fleet() {
   const unseen = FEEDS.filter(k => fd(k).b.role && fd(k).b.role !== "train_cv");
   $("fl-sub").textContent = `${FEEDS.length} ${tr("feeders", "lưới")} · ${unseen.length} ${tr("not seen in training", "chưa thấy khi học")}`;
   const lab = esc(MAPS.feeders[REPLAY].label);
-  $("b-fleet").innerHTML = `<table><thead><tr><th>${tr("Feeder", "Lưới")}</th><th>${tr("Role", "Vai trò")}</th><th class="r">kV</th><th class="r">Hz</th><th class="r">${tr("Zones", "Vùng")}</th><th class="r">${tr("Buses drawn", "Bus vẽ")}</th><th class="r">${tr("Load kW", "Tải kW")}</th><th class="r">${tr("Simulated faults", "Sự cố mô phỏng")}</th><th class="r">FPI</th><th class="r">GBDT</th><th class="r">GNN</th><th>${tr("Verdict", "Kết luận")}</th><th>${tr("Replay", "Phát lại")}</th><th></th></tr></thead><tbody>${FEEDS.map(k => { const { m, b } = fd(k);
-    return `<tr class="click ${k === FEED ? "cur" : ""}" data-fk="${k}" tabindex="0"><td><b>${esc(m.label)}</b></td><td>${rtxt(b.role)}${/semi_looped/.test(b.status || "") ? tr(" · semi-looped", " · bán mạch vòng") : ""}</td><td class="r">${b.head_kv_ll}</td><td class="r">${b.freq_hz}</td><td class="r">${b.zones}</td><td class="r">${fmt(m.buses_drawn)}</td><td class="r">${fmt(b.nominal_kw)}</td><td class="r">${fmt(b.events)}</td><td class="r">${pct(b.fpi_acc)}</td><td class="r" style="color:var(--accent)">${pct(b.gbdt_acc)}</td><td class="r">${pct(b.gnn_acc)}</td><td>${verdTag(b.verdict)}</td><td>${k === REPLAY ? `<span class="flag bad">${D.incidents.length} ${tr("incidents", "sự cố")}</span>` : `<span style="color:var(--muted)">${tr("none", "không có")}</span>`}</td><td><button class="abtn" type="button" data-open="${k}">${tr("Open ›", "Mở ›")}</button></td></tr>`; }).join("")}</tbody></table>
+  $("b-fleet").innerHTML = `<table><thead><tr><th>${tr("Feeder", "Lưới")}</th><th class="r">kV</th><th class="r">Hz</th><th class="r">${tr("Zones", "Vùng")}</th><th class="r">${tr("Buses drawn", "Bus vẽ")}</th><th class="r">${tr("Load kW", "Tải kW")}</th><th class="r">${tr("Simulated faults", "Sự cố mô phỏng")}</th><th class="r">FPI</th><th class="r">GBDT</th><th class="r">GNN</th><th>${tr("Verdict", "Kết luận")}</th><th>${tr("Replay", "Phát lại")}</th><th></th></tr></thead><tbody>${FEEDS.map(k => { const { m, b } = fd(k);
+    return `<tr class="click ${k === FEED ? "cur" : ""}" data-fk="${k}" tabindex="0"><td><b>${esc(m.label)}</b>${/semi_looped/.test(b.status || "") ? ` <small style="color:var(--muted)">${tr("semi-looped", "bán mạch vòng")}</small>` : ""}</td><td class="r">${b.head_kv_ll}</td><td class="r">${b.freq_hz}</td><td class="r">${b.zones}</td><td class="r">${fmt(m.buses_drawn)}</td><td class="r">${fmt(b.nominal_kw)}</td><td class="r">${fmt(b.events)}</td><td class="r">${pct(b.fpi_acc)}</td><td class="r" style="color:var(--accent)">${pct(b.gbdt_acc)}</td><td class="r">${pct(b.gnn_acc)}</td><td>${verdTag(b.verdict)}</td><td>${k === REPLAY ? `<span class="flag bad">${D.incidents.length} ${tr("incidents", "sự cố")}</span>` : `<span style="color:var(--muted)">${tr("none", "không có")}</span>`}</td><td><button class="abtn" type="button" data-open="${k}">${tr("Open ›", "Mở ›")}</button></td></tr>`; }).join("")}</tbody></table>
     <p class="note">${tr(`${lab} is the training feeder (5-fold cross-validation, test buses held out). On every other feeder the model trained on ${lab} is applied as it is, with no further training. Only ${lab} has replay incidents; the others show their structure and their evaluation. Click a row to see it in 3D, "Open" to go down.`,
       `${lab} là lưới học (kiểm định chéo 5 lần, bus thử không có trong lần học). Trên mọi lưới khác, mô hình học trên ${lab} được áp thẳng sang, không học thêm. Chỉ ${lab} có sự cố phát lại; lưới khác hiện cấu trúc và kết quả đánh giá. Bấm một dòng để xem 3D, "Mở" để đi sâu.`)}</p>`;
   $("b-fleet").querySelectorAll("tr[data-fk]").forEach(r => r.addEventListener("click", () => setFeed(r.dataset.fk, "C0")));
@@ -923,7 +1171,7 @@ function fbench() {
 function finfo() {
   const { m, b, dt } = fd(FEED);
   $("fi-h").textContent = m.label;
-  $("b-finfo").innerHTML = `<div class="kv"><span>${tr("Test feeder family", "Họ lưới thử")}</span><span>${esc(b.family || "")}</span><span>${tr("Role in the study", "Vai trò trong nghiên cứu")}</span><span>${rtxt(b.role)}</span>
+  $("b-finfo").innerHTML = `<div class="kv"><span>${tr("Test feeder family", "Họ lưới thử")}</span><span>${esc(b.family || "")}</span>
     <span>${tr("Voltage at the feeder head", "Điện áp đầu tuyến")}</span><span>${b.head_kv_ll} kV</span><span>${tr(`Source voltage (bus ${m.root})`, `Điện áp nguồn (bus ${m.root})`)}</span><span>${m.root_kv_ll} kV</span><span>${tr("Frequency", "Tần số")}</span><span>${b.freq_hz} Hz</span>
     <span>${tr("Buses in the model / drawn", "Bus trong mô hình / được vẽ")}</span><span>${fmt(m.buses_in_model)} / ${fmt(m.buses_drawn)}</span><span>${tr("Buses with coordinates in the data", "Bus có tọa độ trong dữ liệu")}</span><span>${pct(m.coord_share)}</span>
     <span>${tr("Line sections drawn", "Đoạn nối được vẽ")}</span><span>${fmt(m.edges.length)}</span><span>${tr("Switches / regulators / transformers", "Dao / điều áp / máy biến áp")}</span><span>${kindCount(dt, "S")} / ${kindCount(dt, "R")} / ${kindCount(dt, "T")}</span>
@@ -941,10 +1189,7 @@ function fbench1() {
     <span>${tr("Simulated faults / fault buses", "Sự cố mô phỏng / bus đặt sự cố")}</span><span>${fmt(b.events)} / ${fmt(b.fault_buses)}</span><span>${tr("400 Ω ground-fault current vs head load current", "Dòng chạm đất 400 Ω so với dòng tải đầu tuyến")}</span><span>${pct(b.slg400_share)}</span></div>
     <p class="note">${FEED === REPLAY ? tr("Training feeder: figures are 5-fold cross-validation by bus.", "Lưới học: số là kiểm định chéo 5 lần theo bus.") : tr(`The model trained on ${lab} is applied to ${esc(m.label)} as it is, with no further training.`, `Mô hình học trên ${lab}, áp thẳng sang ${esc(m.label)} không học thêm.`)} ${tr("Every fault is an OpenDSS simulation.", "Mọi sự cố là mô phỏng OpenDSS.")}</p>`;
 }
-function zoneStats(m, dt, zi) {
-  const loads = (dt.loads || []).filter(l => m.buses[l[0]] && m.buses[l[0]][3] === zi), caps = (dt.caps || []).filter(c => m.buses[c[0]] && m.buses[c[0]][3] === zi);
-  return { loads, caps, S: kindCount(dt, "S", zi, m), R: kindCount(dt, "R", zi, m), T: kindCount(dt, "T", zi, m) };
-}
+const zoneStats = FeederStats.zoneStats;
 function fzones() {
   const { m, dt } = fd(FEED);
   $("fz-h").textContent = `${m.zones.length} ${tr("zones", "vùng")} · ${m.label}`;
@@ -956,15 +1201,17 @@ function fzones() {
 function fzone() {
   const { m, dt } = fd(FEED), zi = m.zones.findIndex(z => z.name === selZone), z = m.zones[zi];
   if (!z) { $("b-fzone").innerHTML = ""; return; }
-  const q = zoneStats(m, dt, zi), path = []; let p = z; while (p) { path.unshift(p.name); p = m.zones.find(x => x.name === p.parent); }
-  const kids = m.zones.filter(x => x.parent === z.name).map(x => x.name), ph = [1, 2, 3].map(n => (dt.edge_phases || []).filter((v, i) => v === n && m.edges[i] && m.edges[i][2] === zi).length);
-  const top = q.loads.slice().sort((a, c) => c[1] - a[1]).slice(0, 8);
+  const q = zoneStats(m, dt, zi), path = FeederStats.zonePath(m, z);
+  const kids = FeederStats.childZones(m, z), ph = FeederStats.phaseCounts(m, dt, zi);
+  const top = FeederStats.topLoads(q.loads, 8);
   $("fz1-h").textContent = `${tr("Zone", "Vùng")} ${z.name} · ${m.label}`;
   $("b-fzone").innerHTML = `<div class="kv"><span>${tr("Path from the substation", "Đường cấp từ trạm")}</span><span>${path.join(" › ")}</span><span>${tr("Child zones", "Vùng con")}</span><span>${kids.join(", ") || tr("none", "không có")}</span>
     <span>${tr("Element feeding the zone", "Phần tử cấp vào vùng")}</span><span>${esc(z.line)}</span><span>${tr("First bus of the zone", "Bus đầu vùng")}</span><span>${m.buses[z.start] ? esc(m.buses[z.start][0]) : ""}</span>
     <span>${tr("Voltage", "Điện áp")}</span><span>${z.kv_ll} kV</span><span>${tr("Load in the zone", "Tải trong vùng")}</span><span>${fmt(z.kw)} kW</span><span>${tr("Buses / load points", "Bus / điểm tải")}</span><span>${fmt(z.buses)} / ${fmt(q.loads.length)}</span>
     <span>${tr("1 / 2 / 3-phase sections", "Đoạn 1 / 2 / 3 pha")}</span><span>${ph.join(" / ")}</span><span>${tr("Switches / regulators / transformers", "Dao / điều áp / máy biến áp")}</span><span>${q.S} / ${q.R} / ${q.T}</span>
-    <span>${tr("Capacitors", "Tụ bù")}</span><span>${q.caps.map(c => `${esc(m.buses[c[0]][0])} (${fmt(c[1])} kvar)`).join(", ") || tr("none", "không có")}</span></div>
+    <span>${tr("Capacitors", "Tụ bù")}</span><span>${q.caps.map(c => `${esc(m.buses[c[0]][0])} (${fmt(c[1])} kvar)`).join(", ") || tr("none", "không có")}</span>
+    ${(() => { const det = detOf(FEED); if (!det || !window.FeederEval) return ""; const zz = FeederEval.zone(det, z.name), f = v => v == null ? "–" : pct(v);
+      return `<span>${tr("Right zone here: FPI / GBDT / GNN", "Đúng vùng ở đây: FPI / GBDT / GNN")}</span><span>${f(zz.acc.fpi)} / ${f(zz.acc.gbdt)} / ${f(zz.acc.gnn)}</span><span>${tr("All faults, this zone's device missing: FPI / GBDT / GNN", "Mọi sự cố, thiếu thiết bị đo của vùng: FPI / GBDT / GNN")}</span><span>${f(zz.miss.fpi)} / ${f(zz.miss.gbdt)} / ${f(zz.miss.gnn)}</span>`; })()}</div>
     ${top.length ? `<div class="sec">${tr("Largest load points in the zone", "Điểm tải lớn nhất trong vùng")}</div><table><thead><tr><th>Bus</th><th class="r">kW</th></tr></thead><tbody>${top.map(l => `<tr><td class="mono">${esc(m.buses[l[0]][0])}</td><td class="r">${fmt(l[1])}</td></tr>`).join("")}</tbody></table>` : ""}
     <p class="note">${tr("This feeder has no replay incidents; level 3 shows the zone's structure from the test feeder data.", "Lưới này không có sự cố phát lại; tầng 3 hiện cấu trúc vùng theo dữ liệu lưới mẫu.")}</p>`;
 }
@@ -977,9 +1224,9 @@ function paintFeeder() {
     <div><span class="k">${tr("Right zone: GBDT / GNN / FPI", "Đúng vùng: GBDT / GNN / FPI")}</span><span class="v">${pct(b.gbdt_acc)} / ${pct(b.gnn_acc)} / ${pct(b.fpi_acc)}</span></div>
     <div><span class="k">${tr("Verdict", "Kết luận")}</span><span class="v" style="font-family:var(--f)">${vtxt(b.verdict)}</span></div>`;
   $("banner").className = "banner ok";
-  $("banner").innerHTML = `<span class="bt">${tr(`Only ${r} has replay incidents (${D.incidents.length}). This feeder shows its structure and how the model did on ${fmt(b.events)} simulated faults.`, `Chỉ ${r} có sự cố phát lại (${D.incidents.length}). Lưới này hiện cấu trúc và kết quả mô hình trên ${fmt(b.events)} sự cố mô phỏng.`)}</span><span class="sp"></span><button class="abtn" type="button" id="go-rep">${tr("See the incidents on ", "Xem sự cố trên ")}${r}</button>`;
+  $("banner").innerHTML = `<span class="bt">${tr(`This feeder: ${repF() ? repConv().length : "40"} replayed simulated faults (Replay tab) and the model's evaluation on ${fmt(b.events)} simulated faults. The two-tier HIF sensor demo runs on ${r}.`, `Lưới này: ${repF() ? repConv().length : "40"} sự cố mô phỏng phát lại (tab Phát lại) và kết quả mô hình trên ${fmt(b.events)} sự cố mô phỏng. Demo hai tầng có cảm biến HIF chạy trên ${r}.`)}</span><span class="sp"></span><button class="abtn" type="button" id="go-rep">${tr("See the incidents on ", "Xem sự cố trên ")}${r}</button>`;
   $("go-rep").addEventListener("click", () => setFeed(REPLAY, "C1"));
-  finfo(); fbench1(); fzones(); fzone();
+  finfo(); fbench1(); fzones(); fzone(); roleFeeder(); facc(); frep();
 }
 
 /* ---------- 3D (feeder3d.js): one scene at a time, rebuilt when the feeder or scene style changes ---------- */
@@ -1017,15 +1264,19 @@ function paint3d() {
   const { m } = fd(FEED), rep = FEED === REPLAY && it, P = tw.PAL, c = tw.counts;
   const ZST = { live: [tr(...ZS.live[0]), hex(P.live)], dark: [tr(...ZS.dark[0]), hex(P.dark)], iso: [tr(...ZS.iso[0]), hex(P.iso)], tie: [tr(...ZS.tie[0]), hex(P.tie)] };
   const showAlert = rep && (OVR ? !!(DEMO.active || DEMO.done) && !(MQTT_ST.activeView && MQTT_ST.lastState) : stage() < 2);
-  tw.setZones(rep ? (z => zoneState(z)) : null, twLayer);
-  tw.setAlert(showAlert ? String(it.bus) : null);
+  const det3 = detOf(FEED), accOf = z => det3 ? ((det3.gbdt || {}).by_zone || {})[z] : null, accL = twLayer === "acc" && det3 && window.FeederEval;
+  const rpx = FEED !== REPLAY && repF() ? repInc() : null;
+  tw.setZones(rep && !accL ? (z => zoneState(z)) : rpx && !accL ? (z => repZoneState(z)) : null, accL ? "state" : twLayer, accL ? (z => accOf(z) != null ? FeederEval.ramp(accOf(z)) : null) : null);
+  tw.setAlert(showAlert ? String(it.bus) : rpx && RS.step >= 1 ? String(rpx.bus) : null);
   const selz = rep ? (ZONES.includes(selDev) ? selDev : pz) : selZone; tw.setSelected(selz);
   $("tw-chips").querySelectorAll(".chip3").forEach(ch => { const k = ch.dataset.z;
-    if (k === "alert") { ch.dataset.on = showAlert ? "1" : "0"; ch.querySelector("small").textContent = rep ? `bus ${it.bus} · ${it.ftype} · ${it.r_ohm} Ω` : ""; return; }
+    if (k === "alert") { const on = showAlert || (rpx && RS.step >= 1); ch.dataset.on = on ? "1" : "0"; ch.querySelector("small").textContent = rep ? `bus ${it.bus} · ${it.ftype} · ${it.r_ohm} Ω` : rpx ? `bus ${rpx.bus} · ${rpx.ftype} · ${rpx.r_ohm} Ω` : ""; return; }
     const z = m.zones.find(q => q.name === k); if (!z) return; const st = rep ? zoneState(k) : "live";
+    if (accL) { const a = accOf(k); ch.querySelector("i").style.background = a != null ? FeederEval.ramp(a) : ZST.live[1]; ch.querySelector("small").textContent = a != null ? `GBDT ${pct(a)}` : "–"; ch.classList.toggle("sel", k === selz); return; }
+    if (rpx) { const s2 = repZoneState(k); ch.querySelector("i").style.background = ZST[s2][1]; ch.querySelector("small").textContent = ZST[s2][0]; ch.classList.toggle("sel", k === selz); return; }
     ch.querySelector("i").style.background = ZST[st][1]; ch.querySelector("small").textContent = rep ? ZST[st][0] : `${fmt(z.kw)} kW`; ch.classList.toggle("sel", k === selz); });
   const dot = (col, txt) => `<span><i style="background:${col}"></i>${txt}</span>`;
-  $("tw-leg").innerHTML = (rep && twLayer === "state" ? Object.values(ZST).map(([t1, col]) => dot(col, t1)).join("") : twLayer === "zone" ? `<span>${tr("Line and district colour by zone", "Màu dây và khu vực theo vùng")}</span>` : `<span>${tr("Every zone energized (no replay incidents)", "Mọi vùng có điện (không có sự cố phát lại)")}</span>`)
+  $("tw-leg").innerHTML = (rpx && !accL && twLayer === "state" ? Object.values(ZST).map(([t1, col]) => dot(col, t1)).join("") : accL ? `<span><i style="background:linear-gradient(90deg,${FeederEval.ramp(0)},${FeederEval.ramp(0.5)},${FeederEval.ramp(1)});width:46px"></i>${tr("Zone colour: share of the simulated faults in that zone that GBDT puts in the right zone (red low, green high). FPI and GNN: Detail panel.", "Màu vùng: tỉ lệ sự cố mô phỏng trong vùng mà GBDT chỉ đúng vùng (đỏ thấp, xanh cao). FPI và GNN: bảng Chi tiết.")}</span>` : rep && twLayer === "state" ? Object.values(ZST).map(([t1, col]) => dot(col, t1)).join("") : twLayer === "zone" ? `<span>${tr("Line and district colour by zone", "Màu dây và khu vực theo vùng")}</span>` : `<span>${tr("Every zone energized (no replay incidents)", "Mọi vùng có điện (không có sự cố phát lại)")}</span>`)
     + dot(hex(P.sw), `${tr("switches", "dao")} ${c.switches}`) + dot(hex(P.reg), `${tr("regulators", "điều áp")} ${c.regulators}`) + dot(hex(P.xf), `${tr("transformers", "máy biến áp")} ${c.transformers}`) + dot(hex(P.cap), `${tr("capacitors", "tụ")} ${c.caps}`) + (c.ug ? dot(tw.ugColour, tr(`underground cable sections ${fmt(c.ug)} (line code ug_…; riser poles and pad-mounted units follow from it)`, `đoạn cáp ngầm ${fmt(c.ug)} (mã dây ug_…; cột chuyển nổi–ngầm và tủ đặt nền suy ra từ đó)`)) : "")
     + `<span>${tr("buildings = load points", "nhà = điểm tải")} ${fmt(c.buildings)}</span><span class="ill">${tr("Map from the OpenDSS bus coordinates (rescaled, no units, north up). One building per load point, its kind from the load's kW band; pole kind from the line's phase count. Pole spacing, cable pit covers, roads, districts, hills, trees, street lights, cars and birds are illustration.", "Bản đồ theo tọa độ bus trong OpenDSS (đã quy đổi, không có đơn vị, hướng bắc lên trên). Mỗi điểm tải là một nhà, loại nhà theo dải kW của tải; loại cột theo số pha của đường dây. Khoảng cách cột, nắp hố cáp, đường, khu vực, đồi, cây, đèn đường, xe và chim là minh họa.")}</span>`;
   $("tw-sub").textContent = `${m.label} · ${fmt(c.lines)} ${tr("line sections", "đoạn nối")} · ${m.zones.length} ${tr("zones", "vùng")}`;
@@ -1073,12 +1324,13 @@ function stopTwoTierDemo(silent) {
   updateDemoButton(); if (was && !silent) paint();
 }
 function updateDemoButton() {
-  const label = DEMO.active ? tr(`■ Stop 10s Demo (${Math.min(10, (performance.now() - DEMO.startMs) / 1000).toFixed(1)}s / 10s)`, `■ Dừng Demo 10s (${Math.min(10, (performance.now() - DEMO.startMs) / 1000).toFixed(1)}s / 10s)`)
+  const label = FEED !== REPLAY ? (RS.timer && RS.demo ? tr("■ Stop the demo", "■ Dừng demo") : tr("▶ Demo on this feeder (high-resistance fault → FLISR)", "▶ Demo trên lưới này (sự cố điện trở cao → FLISR)")) : DEMO.active ? tr(`■ Stop 10s Demo (${Math.min(10, (performance.now() - DEMO.startMs) / 1000).toFixed(1)}s / 10s)`, `■ Dừng Demo 10s (${Math.min(10, (performance.now() - DEMO.startMs) / 1000).toFixed(1)}s / 10s)`)
     : tr("▶ 10s Two-Tier Demo (HIF Arc → ESP32 → FLISR)", "▶ Demo hai tầng 10s (hồ quang HIF → ESP32 → FLISR)");
   [$("demo-10s"), $("login-demo-btn")].forEach(b => { b.textContent = label; b.classList.toggle("running", DEMO.active); });
 }
 function startTwoTierDemo() {
   if (DEMO.active) { stopTwoTierDemo(); return; }
+  if (FEED !== REPLAY) { if (RS.timer) { repStop(); paint(); } else startFeederDemo(); return; }
   closeIntro(); stopPlay(); if (MQTT_ST.client) toggleMqtt();
   const src = pickDemoHifIncident(); FEED = REPLAY; load(D.incidents.indexOf(src));
   DEMO.zf = src.zone; DEMO.steps = planSteps(src.zone);
@@ -1265,7 +1517,7 @@ function renderRoles() {
   $("intro-roles").innerHTML = Object.entries(ROLES).map(([k, r]) => `<button type="button" data-role="${k}" class="${k === role ? "on" : ""}"><b>${tr(...r.n)}</b><small>${tr(...r.b)}</small></button>`).join("");
   $("intro-roles").querySelectorAll("[data-role]").forEach(b => b.addEventListener("click", () => setRole(b.dataset.role)));
 }
-function setRole(r) { role = r; store.set("role2", r); renderRoles(); dockTab.s = "role"; paint(); }
+function setRole(r) { role = r; store.set("role2", r); renderRoles(); applyLayout(); }
 function openIntro() { $("intro").hidden = false; $("intro-go").focus(); }
 function closeIntro() { if ($("intro").hidden) return; $("intro").hidden = true; store.set("intro2", true); }
 $("intro-go").addEventListener("click", closeIntro);

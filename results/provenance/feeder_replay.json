@@ -1,0 +1,11 @@
+{
+  "producer": "feeder_replay",
+  "command": "multi_feeder_replay.py --merge",
+  "written_utc": "2026-11-28T22:37:22+00:00",
+  "git_commit": "898a6501fda0d209d8e6652f964716a8f5231321",
+  "source_clean": false,
+  "python": "3.13.2",
+  "files": {
+    "results/feeders/replay.json": "77125631c18a16605b3213f642dad55b5d196e2a32a7b1ebfa56d00e9441b12b"
+  }
+}
