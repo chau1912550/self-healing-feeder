@@ -318,7 +318,7 @@ source = "cad/drawing_substation.dwg"
 export = "exports/drawing_substation.png"
 supports = "substation: A3 technical drawing (PNG preview)"
 
-# Zone-level A3 one-line diagrams for the 11 other official IEEE/EPRI test feeders
+# A3 one-line diagrams (every line at its OpenDSS bus coordinates) for the 11 other official IEEE/EPRI test feeders
 # (scripts/export_feeder_onelines.py --register from results/feeders/feeder_maps.json).
 [[asset]]
 id = "oneline-ieee34-pdf"
@@ -326,7 +326,7 @@ tool = "AutoCAD 2027"
 from = "cad/oneline_ieee34.dxf"
 source = "cad/oneline_ieee34.dwg"
 export = "exports/oneline_ieee34.pdf"
-supports = "IEEE 34-bus: A3 zone-level one-line diagram (PDF)"
+supports = "IEEE 34-bus: A3 one-line diagram, every line (PDF)"
 
 [[asset]]
 id = "oneline-ieee37-pdf"
@@ -334,7 +334,7 @@ tool = "AutoCAD 2027"
 from = "cad/oneline_ieee37.dxf"
 source = "cad/oneline_ieee37.dwg"
 export = "exports/oneline_ieee37.pdf"
-supports = "IEEE 37-bus: A3 zone-level one-line diagram (PDF)"
+supports = "IEEE 37-bus: A3 one-line diagram, every line (PDF)"
 
 [[asset]]
 id = "oneline-ieee13-pdf"
@@ -342,7 +342,7 @@ tool = "AutoCAD 2027"
 from = "cad/oneline_ieee13.dxf"
 source = "cad/oneline_ieee13.dwg"
 export = "exports/oneline_ieee13.pdf"
-supports = "IEEE 13-bus: A3 zone-level one-line diagram (PDF)"
+supports = "IEEE 13-bus: A3 one-line diagram, every line (PDF)"
 
 [[asset]]
 id = "oneline-eu-lv-pdf"
@@ -350,7 +350,7 @@ tool = "AutoCAD 2027"
 from = "cad/oneline_eu_lv.dxf"
 source = "cad/oneline_eu_lv.dwg"
 export = "exports/oneline_eu_lv.pdf"
-supports = "IEEE European LV: A3 zone-level one-line diagram (PDF)"
+supports = "IEEE European LV: A3 one-line diagram, every line (PDF)"
 
 [[asset]]
 id = "oneline-ieee8500-pdf"
@@ -358,7 +358,7 @@ tool = "AutoCAD 2027"
 from = "cad/oneline_ieee8500.dxf"
 source = "cad/oneline_ieee8500.dwg"
 export = "exports/oneline_ieee8500.pdf"
-supports = "IEEE 8500-Node: A3 zone-level one-line diagram (PDF)"
+supports = "IEEE 8500-Node: A3 one-line diagram, every line (PDF)"
 
 [[asset]]
 id = "oneline-epri-ckt5-pdf"
@@ -366,7 +366,7 @@ tool = "AutoCAD 2027"
 from = "cad/oneline_epri_ckt5.dxf"
 source = "cad/oneline_epri_ckt5.dwg"
 export = "exports/oneline_epri_ckt5.pdf"
-supports = "EPRI Ckt5: A3 zone-level one-line diagram (PDF)"
+supports = "EPRI Ckt5: A3 one-line diagram, every line (PDF)"
 
 [[asset]]
 id = "oneline-epri-ckt7-pdf"
@@ -374,7 +374,7 @@ tool = "AutoCAD 2027"
 from = "cad/oneline_epri_ckt7.dxf"
 source = "cad/oneline_epri_ckt7.dwg"
 export = "exports/oneline_epri_ckt7.pdf"
-supports = "EPRI Ckt7: A3 zone-level one-line diagram (PDF)"
+supports = "EPRI Ckt7: A3 one-line diagram, every line (PDF)"
 
 [[asset]]
 id = "oneline-epri-ckt24-pdf"
@@ -382,7 +382,7 @@ tool = "AutoCAD 2027"
 from = "cad/oneline_epri_ckt24.dxf"
 source = "cad/oneline_epri_ckt24.dwg"
 export = "exports/oneline_epri_ckt24.pdf"
-supports = "EPRI Ckt24: A3 zone-level one-line diagram (PDF)"
+supports = "EPRI Ckt24: A3 one-line diagram, every line (PDF)"
 
 [[asset]]
 id = "oneline-epri-j1-pdf"
@@ -390,7 +390,7 @@ tool = "AutoCAD 2027"
 from = "cad/oneline_epri_j1.dxf"
 source = "cad/oneline_epri_j1.dwg"
 export = "exports/oneline_epri_j1.pdf"
-supports = "EPRI J1: A3 zone-level one-line diagram (PDF)"
+supports = "EPRI J1: A3 one-line diagram, every line (PDF)"
 
 [[asset]]
 id = "oneline-epri-k1-pdf"
@@ -398,7 +398,7 @@ tool = "AutoCAD 2027"
 from = "cad/oneline_epri_k1.dxf"
 source = "cad/oneline_epri_k1.dwg"
 export = "exports/oneline_epri_k1.pdf"
-supports = "EPRI K1: A3 zone-level one-line diagram (PDF)"
+supports = "EPRI K1: A3 one-line diagram, every line (PDF)"
 
 [[asset]]
 id = "oneline-epri-m1-pdf"
@@ -406,7 +406,95 @@ tool = "AutoCAD 2027"
 from = "cad/oneline_epri_m1.dxf"
 source = "cad/oneline_epri_m1.dwg"
 export = "exports/oneline_epri_m1.pdf"
-supports = "EPRI M1: A3 zone-level one-line diagram (PDF)"
+supports = "EPRI M1: A3 one-line diagram, every line (PDF)"
+
+[[asset]]
+id = "oneline-ieee34-png"
+tool = "AutoCAD 2027"
+from = "cad/oneline_ieee34.dxf"
+source = "cad/oneline_ieee34.dwg"
+export = "exports/oneline_ieee34.png"
+supports = "ieee34: one-line diagram picture on the report page (PNG)"
+
+[[asset]]
+id = "oneline-ieee37-png"
+tool = "AutoCAD 2027"
+from = "cad/oneline_ieee37.dxf"
+source = "cad/oneline_ieee37.dwg"
+export = "exports/oneline_ieee37.png"
+supports = "ieee37: one-line diagram picture on the report page (PNG)"
+
+[[asset]]
+id = "oneline-ieee13-png"
+tool = "AutoCAD 2027"
+from = "cad/oneline_ieee13.dxf"
+source = "cad/oneline_ieee13.dwg"
+export = "exports/oneline_ieee13.png"
+supports = "ieee13: one-line diagram picture on the report page (PNG)"
+
+[[asset]]
+id = "oneline-eu-lv-png"
+tool = "AutoCAD 2027"
+from = "cad/oneline_eu_lv.dxf"
+source = "cad/oneline_eu_lv.dwg"
+export = "exports/oneline_eu_lv.png"
+supports = "eu_lv: one-line diagram picture on the report page (PNG)"
+
+[[asset]]
+id = "oneline-ieee8500-png"
+tool = "AutoCAD 2027"
+from = "cad/oneline_ieee8500.dxf"
+source = "cad/oneline_ieee8500.dwg"
+export = "exports/oneline_ieee8500.png"
+supports = "ieee8500: one-line diagram picture on the report page (PNG)"
+
+[[asset]]
+id = "oneline-epri-ckt5-png"
+tool = "AutoCAD 2027"
+from = "cad/oneline_epri_ckt5.dxf"
+source = "cad/oneline_epri_ckt5.dwg"
+export = "exports/oneline_epri_ckt5.png"
+supports = "epri_ckt5: one-line diagram picture on the report page (PNG)"
+
+[[asset]]
+id = "oneline-epri-ckt7-png"
+tool = "AutoCAD 2027"
+from = "cad/oneline_epri_ckt7.dxf"
+source = "cad/oneline_epri_ckt7.dwg"
+export = "exports/oneline_epri_ckt7.png"
+supports = "epri_ckt7: one-line diagram picture on the report page (PNG)"
+
+[[asset]]
+id = "oneline-epri-ckt24-png"
+tool = "AutoCAD 2027"
+from = "cad/oneline_epri_ckt24.dxf"
+source = "cad/oneline_epri_ckt24.dwg"
+export = "exports/oneline_epri_ckt24.png"
+supports = "epri_ckt24: one-line diagram picture on the report page (PNG)"
+
+[[asset]]
+id = "oneline-epri-j1-png"
+tool = "AutoCAD 2027"
+from = "cad/oneline_epri_j1.dxf"
+source = "cad/oneline_epri_j1.dwg"
+export = "exports/oneline_epri_j1.png"
+supports = "epri_j1: one-line diagram picture on the report page (PNG)"
+
+[[asset]]
+id = "oneline-epri-k1-png"
+tool = "AutoCAD 2027"
+from = "cad/oneline_epri_k1.dxf"
+source = "cad/oneline_epri_k1.dwg"
+export = "exports/oneline_epri_k1.png"
+supports = "epri_k1: one-line diagram picture on the report page (PNG)"
+
+[[asset]]
+id = "oneline-epri-m1-png"
+tool = "AutoCAD 2027"
+from = "cad/oneline_epri_m1.dxf"
+source = "cad/oneline_epri_m1.dwg"
+export = "exports/oneline_epri_m1.png"
+supports = "epri_m1: one-line diagram picture on the report page (PNG)"
 
 # Feeder lab scenery: mech/fusion/lab_assets.py runs inside Autodesk Fusion (Scripts and Add-Ins, or the local
 # Fusion MCP server) and builds generic poles, buildings and trees, saves mech/fusion/lab_assets.f3d and writes one

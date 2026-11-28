@@ -25,7 +25,7 @@ SHF_INPUT_SHA256
   9
 $CUSTOMPROPERTY
   1
-ca3151d6943bac7ace4bcefbbebbd8aeac64d827dadc22e191fbe4a386601a60
+98948e53d80c60089e69d2d9adc915d91419347d335ff47b3aa00a1dc617f5dd
   9
 $CUSTOMPROPERTYTAG
   1
@@ -33,7 +33,7 @@ SHF_SOURCE
   9
 $CUSTOMPROPERTY
   1
-scripts/export_feeder_onelines.py from results/feeders/feeder_maps.json
+scripts/export_feeder_onelines.py from results/feeders/feeder_maps.json, feeder_details.json, replay.json
   9
 $REQUIREDVERSIONS
 160
@@ -569,7 +569,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-175
+211
   9
 $SURFTAB1
  70
@@ -1393,7 +1393,7 @@ AcDbSymbolTable
   0
 VPORT
   5
-15A
+1F6
 330
 8
 100
@@ -1413,9 +1413,9 @@ AcDbViewportTableRecord
  21
 1.0
  12
-154.0
+189.0
  22
-115.0
+111.5
  13
 0.0
  23
@@ -1441,7 +1441,7 @@ AcDbViewportTableRecord
  37
 0.0
  40
-182.70000000000002
+242.55
  41
 1.34
  42
@@ -2273,7 +2273,7 @@ LAYER
 100
 AcDbSymbolTable
  70
-20
+26
   0
 LAYER
   5
@@ -2335,41 +2335,11 @@ AcDbSymbolTableRecord
 100
 AcDbLayerTableRecord
   2
-BUS-TRUNK
- 70
-0
- 62
-7
-  6
-Continuous
-370
-40
-390
-13
-347
-21
-1001
-AcAecLayerStandard
-1000
-
-1000
-zone-tree orthogonal trunk connections
-  0
-LAYER
-  5
-8D
-330
-1
-100
-AcDbSymbolTableRecord
-100
-AcDbLayerTableRecord
-  2
 SOURCE
  70
 0
  62
-1
+7
   6
 Continuous
 370
@@ -2387,7 +2357,7 @@ feeder source / substation
   0
 LAYER
   5
-8E
+8D
 330
 1
 100
@@ -2417,7 +2387,7 @@ feeder-head recloser
   0
 LAYER
   5
-8F
+8E
 330
 1
 100
@@ -2443,11 +2413,221 @@ AcAecLayerStandard
 1000
 
 1000
-automated sectionalizing switches
+measuring devices at the zone heads (study's placement rule)
+  0
+LAYER
+  5
+8F
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+DEV-SW-MODEL
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+18
+390
+13
+347
+21
+1001
+AcAecLayerStandard
+1000
+
+1000
+switch elements in the OpenDSS model
   0
 LAYER
   5
 90
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+DEV-TIE
+ 70
+0
+ 62
+1
+  6
+Continuous
+370
+25
+390
+13
+347
+21
+1001
+AcAecLayerStandard
+1000
+
+1000
+normally-open tie switches in the OpenDSS model
+  0
+LAYER
+  5
+91
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+DEV-REG
+ 70
+0
+ 62
+4
+  6
+Continuous
+370
+18
+390
+13
+347
+21
+1001
+AcAecLayerStandard
+1000
+
+1000
+voltage regulators
+  0
+LAYER
+  5
+92
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+DEV-XF
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+9
+390
+13
+347
+21
+1001
+AcAecLayerStandard
+1000
+
+1000
+transformers
+  0
+LAYER
+  5
+93
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+DEV-CAP
+ 70
+0
+ 62
+5
+  6
+Continuous
+370
+18
+390
+13
+347
+21
+1001
+AcAecLayerStandard
+1000
+
+1000
+capacitor banks
+  0
+LAYER
+  5
+94
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+LOADS
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+9
+390
+13
+347
+21
+1001
+AcAecLayerStandard
+1000
+
+1000
+load points
+  0
+LAYER
+  5
+95
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+TEXT-BUS
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+9
+390
+13
+347
+21
+1001
+AcAecLayerStandard
+1000
+
+1000
+bus names
+  0
+LAYER
+  5
+96
 330
 1
 100
@@ -2477,7 +2657,7 @@ primary labels and zone names
   0
 LAYER
   5
-91
+97
 330
 1
 100
@@ -2507,7 +2687,7 @@ secondary metadata (kW, buses, line)
   0
 LAYER
   5
-92
+98
 330
 1
 100
@@ -2537,7 +2717,7 @@ zone schedule table and legend
   0
 LAYER
   5
-93
+99
 330
 1
 100
@@ -2567,7 +2747,7 @@ A3 sheet border and title block (paper space)
   0
 LAYER
   5
-94
+9A
 330
 1
 100
@@ -2585,7 +2765,7 @@ ZONE-D1
   6
 Continuous
 370
-35
+-3
 390
 13
 347
@@ -2595,11 +2775,11 @@ AcAecLayerStandard
 1000
 
 1000
-zone D1 busbar and symbol
+lines of switching zone D1
   0
 LAYER
   5
-95
+9B
 330
 1
 100
@@ -2617,7 +2797,7 @@ ZONE-D2
   6
 Continuous
 370
-35
+-3
 390
 13
 347
@@ -2627,11 +2807,11 @@ AcAecLayerStandard
 1000
 
 1000
-zone D2 busbar and symbol
+lines of switching zone D2
   0
 LAYER
   5
-96
+9C
 330
 1
 100
@@ -2649,7 +2829,7 @@ ZONE-D3
   6
 Continuous
 370
-35
+-3
 390
 13
 347
@@ -2659,11 +2839,11 @@ AcAecLayerStandard
 1000
 
 1000
-zone D3 busbar and symbol
+lines of switching zone D3
   0
 LAYER
   5
-97
+9D
 330
 1
 100
@@ -2681,7 +2861,7 @@ ZONE-D4
   6
 Continuous
 370
-35
+-3
 390
 13
 347
@@ -2691,11 +2871,11 @@ AcAecLayerStandard
 1000
 
 1000
-zone D4 busbar and symbol
+lines of switching zone D4
   0
 LAYER
   5
-98
+9E
 330
 1
 100
@@ -2713,7 +2893,7 @@ ZONE-D5
   6
 Continuous
 370
-35
+-3
 390
 13
 347
@@ -2723,11 +2903,11 @@ AcAecLayerStandard
 1000
 
 1000
-zone D5 busbar and symbol
+lines of switching zone D5
   0
 LAYER
   5
-99
+9F
 330
 1
 100
@@ -2745,7 +2925,7 @@ ZONE-D6
   6
 Continuous
 370
-35
+-3
 390
 13
 347
@@ -2755,11 +2935,11 @@ AcAecLayerStandard
 1000
 
 1000
-zone D6 busbar and symbol
+lines of switching zone D6
   0
 LAYER
   5
-9A
+A0
 330
 1
 100
@@ -2777,7 +2957,7 @@ ZONE-D7
   6
 Continuous
 370
-35
+-3
 390
 13
 347
@@ -2787,11 +2967,11 @@ AcAecLayerStandard
 1000
 
 1000
-zone D7 busbar and symbol
+lines of switching zone D7
   0
 LAYER
   5
-9B
+A1
 330
 1
 100
@@ -2809,7 +2989,7 @@ ZONE-D8
   6
 Continuous
 370
-35
+-3
 390
 13
 347
@@ -2819,11 +2999,11 @@ AcAecLayerStandard
 1000
 
 1000
-zone D8 busbar and symbol
+lines of switching zone D8
   0
 LAYER
   5
-9C
+A2
 330
 1
 100
@@ -2841,7 +3021,7 @@ ZONE-D9
   6
 Continuous
 370
-35
+-3
 390
 13
 347
@@ -2851,11 +3031,11 @@ AcAecLayerStandard
 1000
 
 1000
-zone D9 busbar and symbol
+lines of switching zone D9
   0
 LAYER
   5
-9D
+A3
 330
 1
 100
@@ -2873,7 +3053,7 @@ ZONE-D10
   6
 Continuous
 370
-35
+-3
 390
 13
 347
@@ -2883,7 +3063,7 @@ AcAecLayerStandard
 1000
 
 1000
-zone D10 busbar and symbol
+lines of switching zone D10
   0
 ENDTAB
   0
@@ -3727,7 +3907,7 @@ AcAecLayerStandard
   0
 APPID
   5
-172
+20E
 330
 3
 100
@@ -3741,7 +3921,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-173
+20F
 330
 3
 100
@@ -5443,7 +5623,7 @@ BLOCK_RECORD
 100
 AcDbSymbolTable
  70
-8
+14
   0
 BLOCK_RECORD
   5
@@ -5527,7 +5707,7 @@ _CLOSEDBLANK
   0
 BLOCK_RECORD
   5
-9E
+A4
 330
 9
 100
@@ -5547,7 +5727,7 @@ SOURCE
   0
 BLOCK_RECORD
   5
-A3
+A9
 330
 9
 100
@@ -5567,7 +5747,7 @@ RECLOSER
   0
 BLOCK_RECORD
   5
-A8
+AE
 330
 9
 100
@@ -5587,7 +5767,127 @@ SW_NC
   0
 BLOCK_RECORD
   5
-15B
+B3
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+SW_EL
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+B7
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+SW_NO
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+BC
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+REG
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+C1
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+XF
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+C6
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+CAP
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+D0
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+LOAD
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+1F7
 330
 9
 100
@@ -5597,7 +5897,7 @@ AcDbBlockTableRecord
   2
 *Paper_Space
 340
-15E
+1FA
  70
 0
 280
@@ -5869,9 +6169,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-9F
+A5
 330
-9E
+A4
 100
 AcDbEntity
   8
@@ -5895,9 +6195,9 @@ SOURCE
   0
 CIRCLE
   5
-A1
+A7
 330
-9E
+A4
 100
 AcDbEntity
   8
@@ -5919,9 +6219,9 @@ AcDbCircle
   0
 LWPOLYLINE
   5
-A2
+A8
 330
-9E
+A4
 100
 AcDbEntity
   8
@@ -6023,9 +6323,9 @@ AcDbPolyline
   0
 ENDBLK
   5
-A0
+A6
 330
-9E
+A4
 100
 AcDbEntity
   8
@@ -6035,9 +6335,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-A4
+AA
 330
-A3
+A9
 100
 AcDbEntity
   8
@@ -6061,9 +6361,9 @@ RECLOSER
   0
 LWPOLYLINE
   5
-A6
+AC
 330
-A3
+A9
 100
 AcDbEntity
   8
@@ -6097,9 +6397,9 @@ AcDbPolyline
   0
 TEXT
   5
-A7
+AD
 330
-A3
+A9
 100
 AcDbEntity
   8
@@ -6135,9 +6435,9 @@ AcDbText
   0
 ENDBLK
   5
-A5
+AB
 330
-A3
+A9
 100
 AcDbEntity
   8
@@ -6147,9 +6447,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-A9
+AF
 330
-A8
+AE
 100
 AcDbEntity
   8
@@ -6173,9 +6473,9 @@ SW_NC
   0
 LWPOLYLINE
   5
-AB
+B1
 330
-A8
+AE
 100
 AcDbEntity
   8
@@ -6209,9 +6509,9 @@ AcDbPolyline
   0
 HATCH
   5
-AC
+B2
 330
-A8
+AE
 100
 AcDbEntity
   8
@@ -6275,9 +6575,9 @@ SOLID
   0
 ENDBLK
   5
-AA
+B0
 330
-A8
+AE
 100
 AcDbEntity
   8
@@ -6287,9 +6587,705 @@ AcDbBlockEnd
   0
 BLOCK
   5
-15C
+B4
 330
-15B
+B3
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+SW_EL
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+SW_EL
+  1
+
+  0
+LWPOLYLINE
+  5
+B6
+330
+B3
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+-2.0
+ 20
+-2.0
+ 10
+2.0
+ 20
+-2.0
+ 10
+2.0
+ 20
+2.0
+ 10
+-2.0
+ 20
+2.0
+  0
+ENDBLK
+  5
+B5
+330
+B3
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+B8
+330
+B7
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+SW_NO
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+SW_NO
+  1
+
+  0
+LWPOLYLINE
+  5
+BA
+330
+B7
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+-2.6
+ 20
+-2.6
+ 10
+2.6
+ 20
+-2.6
+ 10
+2.6
+ 20
+2.6
+ 10
+-2.6
+ 20
+2.6
+  0
+LINE
+  5
+BB
+330
+B7
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbLine
+ 10
+-2.6
+ 20
+-2.6
+ 30
+0.0
+ 11
+2.6
+ 21
+2.6
+ 31
+0.0
+  0
+ENDBLK
+  5
+B9
+330
+B7
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+BD
+330
+BC
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+REG
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+REG
+  1
+
+  0
+CIRCLE
+  5
+BF
+330
+BC
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbCircle
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 40
+2.6
+  0
+TEXT
+  5
+C0
+330
+BC
+100
+AcDbEntity
+  8
+0
+ 62
+0
+100
+AcDbText
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 40
+2.0
+  1
+VR
+  7
+SHF
+ 72
+1
+ 11
+0.0
+ 21
+0.0
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+  0
+ENDBLK
+  5
+BE
+330
+BC
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+C2
+330
+C1
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+XF
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+XF
+  1
+
+  0
+CIRCLE
+  5
+C4
+330
+C1
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbCircle
+ 10
+-1.0
+ 20
+0.0
+ 30
+0.0
+ 40
+1.4
+  0
+CIRCLE
+  5
+C5
+330
+C1
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbCircle
+ 10
+1.0
+ 20
+0.0
+ 30
+0.0
+ 40
+1.4
+  0
+ENDBLK
+  5
+C3
+330
+C1
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+C7
+330
+C6
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+CAP
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+CAP
+  1
+
+  0
+LINE
+  5
+C9
+330
+C6
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbLine
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 11
+0.0
+ 21
+-3.0
+ 31
+0.0
+  0
+LINE
+  5
+CA
+330
+C6
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbLine
+ 10
+-2.2
+ 20
+-3.0
+ 30
+0.0
+ 11
+2.2
+ 21
+-3.0
+ 31
+0.0
+  0
+LINE
+  5
+CB
+330
+C6
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbLine
+ 10
+-2.2
+ 20
+-4.2
+ 30
+0.0
+ 11
+2.2
+ 21
+-4.2
+ 31
+0.0
+  0
+LINE
+  5
+CC
+330
+C6
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbLine
+ 10
+0.0
+ 20
+-4.2
+ 30
+0.0
+ 11
+0.0
+ 21
+-6.4
+ 31
+0.0
+  0
+LINE
+  5
+CD
+330
+C6
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbLine
+ 10
+-1.8
+ 20
+-6.4
+ 30
+0.0
+ 11
+1.8
+ 21
+-6.4
+ 31
+0.0
+  0
+LINE
+  5
+CE
+330
+C6
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbLine
+ 10
+-1.1
+ 20
+-7.2
+ 30
+0.0
+ 11
+1.1
+ 21
+-7.2
+ 31
+0.0
+  0
+LINE
+  5
+CF
+330
+C6
+100
+AcDbEntity
+  8
+0
+ 62
+0
+370
+-2
+100
+AcDbLine
+ 10
+-0.4
+ 20
+-8.0
+ 30
+0.0
+ 11
+0.4
+ 21
+-8.0
+ 31
+0.0
+  0
+ENDBLK
+  5
+C8
+330
+C6
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+D1
+330
+D0
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+LOAD
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+LOAD
+  1
+
+  0
+HATCH
+  5
+D3
+330
+D0
+100
+AcDbEntity
+  8
+0
+ 62
+0
+100
+AcDbHatch
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+210
+0.0
+220
+0.0
+230
+1.0
+  2
+SOLID
+ 70
+1
+ 71
+0
+ 91
+1
+ 92
+3
+ 72
+0
+ 73
+1
+ 93
+3
+ 10
+0.0
+ 20
+-1.0
+ 10
+0.9
+ 20
+0.6
+ 10
+-0.9
+ 20
+0.6
+ 97
+0
+ 75
+0
+ 76
+1
+ 98
+0
+  0
+ENDBLK
+  5
+D2
+330
+D0
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+1F8
+330
+1F7
 100
 AcDbEntity
   8
@@ -6313,9 +7309,9 @@ AcDbBlockBegin
   0
 ENDBLK
   5
-15D
+1F9
 330
-15B
+1F7
 100
 AcDbEntity
   8
@@ -6329,921 +7325,7 @@ SECTION
   2
 ENTITIES
   0
-TEXT
-  5
-AD
-330
-17
-100
-AcDbEntity
-  8
-TEXT-MAIN
-100
-AcDbText
- 10
-14.0
- 20
-194.0
- 30
-0.0
- 40
-4.6
-  1
-IEEE 37-BUS — ZONE-LEVEL ONE-LINE DIAGRAM
-  7
-SHF
- 11
-14.0
- 21
-194.0
- 31
-0.0
-100
-AcDbText
-  0
-TEXT
-  5
-AE
-330
-17
-100
-AcDbEntity
-  8
-TEXT-SUB
-100
-AcDbText
- 10
-14.0
- 20
-187.5
- 30
-0.0
- 40
-2.7
-  1
-Source bus sourcebus · 230 kV L-L · 60 Hz · 10 zones · 2,457 kW · 39 buses (OpenDSS official model, simulation only)
-  7
-SHF
- 11
-14.0
- 21
-187.5
- 31
-0.0
-100
-AcDbText
-  0
-INSERT
-  5
-AF
-330
-17
-100
-AcDbEntity
-  8
-SOURCE
-100
-AcDbBlockReference
-  2
-SOURCE
- 10
-18.0
- 20
-180.0
- 30
-0.0
-  0
-TEXT
-  5
-B1
-330
-17
-100
-AcDbEntity
-  8
-TEXT-MAIN
-100
-AcDbText
- 10
-26.5
- 20
-180.0
- 30
-0.0
- 40
-3.4
-  1
-SOURCE  sourcebus  (230 kV · 60 Hz)
-  7
-SHF
- 11
-26.5
- 21
-180.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LINE
-  5
-B2
-330
-17
-100
-AcDbEntity
-  8
-BUS-TRUNK
-370
-35
-100
-AcDbLine
- 10
-18.0
- 20
-175.0
- 30
-0.0
- 11
-18.0
- 21
-166.0
- 31
-0.0
-  0
-LINE
-  5
-B3
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D1
-370
-40
-100
-AcDbLine
- 10
-18.0
- 20
-166.0
- 30
-0.0
- 11
-28.8
- 21
-166.0
- 31
-0.0
-  0
-INSERT
-  5
-B4
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D1
-100
-AcDbBlockReference
-  2
-RECLOSER
- 10
-32.0
- 20
-166.0
- 30
-0.0
-  0
-LINE
-  5
-B6
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D1
-370
-50
-100
-AcDbLine
- 10
-35.2
- 20
-166.0
- 30
-0.0
- 11
-42.0
- 21
-166.0
- 31
-0.0
-  0
-TEXT
-  5
-B7
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D1
-100
-AcDbText
- 10
-44.5
- 20
-166.0
- 30
-0.0
- 40
-3.4
-  1
-D1
-  7
-SHF
- 11
-44.5
- 21
-166.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-TEXT
-  5
-B8
-330
-17
-100
-AcDbEntity
-  8
-TEXT-SUB
-100
-AcDbText
- 10
-57.5
- 20
-166.0
- 30
-0.0
- 40
-2.5
-  1
-630 kW · 2 buses · 4.8 kV · l35
-  7
-SHF
- 11
-57.5
- 21
-166.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-LINE
-  5
-B9
-330
-17
-100
-AcDbEntity
-  8
-BUS-TRUNK
-370
-35
-100
-AcDbLine
- 10
-32.0
- 20
-163.0
- 30
-0.0
- 11
-32.0
- 21
-152.0
- 31
-0.0
-  0
-LINE
-  5
-BA
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D2
-370
-40
-100
-AcDbLine
- 10
-32.0
- 20
-152.0
- 30
-0.0
- 11
-42.8
- 21
-152.0
- 31
-0.0
-  0
-INSERT
-  5
-BB
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D2
-100
-AcDbBlockReference
-  2
-SW_NC
- 10
-46.0
- 20
-152.0
- 30
-0.0
-  0
-LINE
-  5
-BD
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D2
-370
-50
-100
-AcDbLine
- 10
-49.2
- 20
-152.0
- 30
-0.0
- 11
-56.0
- 21
-152.0
- 31
-0.0
-  0
-TEXT
-  5
-BE
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D2
-100
-AcDbText
- 10
-58.5
- 20
-152.0
- 30
-0.0
- 40
-3.4
-  1
-D2
-  7
-SHF
- 11
-58.5
- 21
-152.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-TEXT
-  5
-BF
-330
-17
-100
-AcDbEntity
-  8
-TEXT-SUB
-100
-AcDbText
- 10
-71.5
- 20
-152.0
- 30
-0.0
- 40
-2.5
-  1
-178 kW · 3 buses · 4.8 kV · l2
-  7
-SHF
- 11
-71.5
- 21
-152.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-LINE
-  5
-C0
-330
-17
-100
-AcDbEntity
-  8
-BUS-TRUNK
-370
-35
-100
-AcDbLine
- 10
-32.0
- 20
-163.0
- 30
-0.0
- 11
-32.0
- 21
-138.0
- 31
-0.0
-  0
-LINE
-  5
-C1
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D3
-370
-40
-100
-AcDbLine
- 10
-32.0
- 20
-138.0
- 30
-0.0
- 11
-42.8
- 21
-138.0
- 31
-0.0
-  0
-INSERT
-  5
-C2
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D3
-100
-AcDbBlockReference
-  2
-SW_NC
- 10
-46.0
- 20
-138.0
- 30
-0.0
-  0
-LINE
-  5
-C4
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D3
-370
-50
-100
-AcDbLine
- 10
-49.2
- 20
-138.0
- 30
-0.0
- 11
-56.0
- 21
-138.0
- 31
-0.0
-  0
-TEXT
-  5
-C5
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D3
-100
-AcDbText
- 10
-58.5
- 20
-138.0
- 30
-0.0
- 40
-3.4
-  1
-D3
-  7
-SHF
- 11
-58.5
- 21
-138.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-TEXT
-  5
-C6
-330
-17
-100
-AcDbEntity
-  8
-TEXT-SUB
-100
-AcDbText
- 10
-71.5
- 20
-138.0
- 30
-0.0
- 40
-2.5
-  1
-85 kW · 2 buses · 4.8 kV · l3
-  7
-SHF
- 11
-71.5
- 21
-138.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-LINE
-  5
-C7
-330
-17
-100
-AcDbEntity
-  8
-BUS-TRUNK
-370
-35
-100
-AcDbLine
- 10
-46.0
- 20
-135.0
- 30
-0.0
- 11
-46.0
- 21
-124.0
- 31
-0.0
-  0
-LINE
-  5
-C8
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D7
-370
-40
-100
-AcDbLine
- 10
-46.0
- 20
-124.0
- 30
-0.0
- 11
-56.8
- 21
-124.0
- 31
-0.0
-  0
-INSERT
-  5
-C9
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D7
-100
-AcDbBlockReference
-  2
-SW_NC
- 10
-60.0
- 20
-124.0
- 30
-0.0
-  0
-LINE
-  5
-CB
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D7
-370
-50
-100
-AcDbLine
- 10
-63.2
- 20
-124.0
- 30
-0.0
- 11
-70.0
- 21
-124.0
- 31
-0.0
-  0
-TEXT
-  5
-CC
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D7
-100
-AcDbText
- 10
-72.5
- 20
-124.0
- 30
-0.0
- 40
-3.4
-  1
-D7
-  7
-SHF
- 11
-72.5
- 21
-124.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-TEXT
-  5
-CD
-330
-17
-100
-AcDbEntity
-  8
-TEXT-SUB
-100
-AcDbText
- 10
-85.5
- 20
-124.0
- 30
-0.0
- 40
-2.5
-  1
-123 kW · 2 buses · 4.8 kV · l7
-  7
-SHF
- 11
-85.5
- 21
-124.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-LINE
-  5
-CE
-330
-17
-100
-AcDbEntity
-  8
-BUS-TRUNK
-370
-35
-100
-AcDbLine
- 10
-46.0
- 20
-135.0
- 30
-0.0
- 11
-46.0
- 21
-110.0
- 31
-0.0
-  0
-LINE
-  5
-CF
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D8
-370
-40
-100
-AcDbLine
- 10
-46.0
- 20
-110.0
- 30
-0.0
- 11
-56.8
- 21
-110.0
- 31
-0.0
-  0
-INSERT
-  5
-D0
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D8
-100
-AcDbBlockReference
-  2
-SW_NC
- 10
-60.0
- 20
-110.0
- 30
-0.0
-  0
-LINE
-  5
-D2
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D8
-370
-50
-100
-AcDbLine
- 10
-63.2
- 20
-110.0
- 30
-0.0
- 11
-70.0
- 21
-110.0
- 31
-0.0
-  0
-TEXT
-  5
-D3
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D8
-100
-AcDbText
- 10
-72.5
- 20
-110.0
- 30
-0.0
- 40
-3.4
-  1
-D8
-  7
-SHF
- 11
-72.5
- 21
-110.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-TEXT
   5
 D4
 330
@@ -7251,31 +7333,23 @@ D4
 100
 AcDbEntity
   8
-TEXT-SUB
+ZONE-D1
+370
+50
 100
-AcDbText
+AcDbLine
  10
-85.5
+111.778
  20
-110.0
+145.755
  30
 0.0
- 40
-2.5
-  1
-330 kW · 6 buses · 4.8 kV · l8
-  7
-SHF
  11
-85.5
+111.778
  21
-110.0
+115.415
  31
 0.0
-100
-AcDbText
- 73
-2
   0
 LINE
   5
@@ -7285,21 +7359,21 @@ D5
 100
 AcDbEntity
   8
-BUS-TRUNK
+ZONE-D1
 370
-35
+50
 100
 AcDbLine
  10
-32.0
+111.778
  20
-163.0
+145.755
  30
 0.0
  11
-32.0
+111.778
  21
-96.0
+204.59
  31
 0.0
   0
@@ -7311,25 +7385,25 @@ D6
 100
 AcDbEntity
   8
-ZONE-D4
+ZONE-D2
 370
-40
+50
 100
 AcDbLine
  10
-32.0
+111.778
  20
-96.0
+115.415
  30
 0.0
  11
-42.8
+99.067
  21
-96.0
+115.415
  31
 0.0
   0
-INSERT
+LINE
   5
 D7
 330
@@ -7337,21 +7411,27 @@ D7
 100
 AcDbEntity
   8
-ZONE-D4
+ZONE-D3
+370
+50
 100
-AcDbBlockReference
-  2
-SW_NC
+AcDbLine
  10
-46.0
+111.778
  20
-96.0
+115.415
  30
+0.0
+ 11
+123.052
+ 21
+115.415
+ 31
 0.0
   0
 LINE
   5
-D9
+D8
 330
 17
 100
@@ -7363,19 +7443,45 @@ ZONE-D4
 100
 AcDbLine
  10
-49.2
+111.778
  20
-96.0
+115.415
  30
 0.0
  11
-56.0
+111.778
  21
-96.0
+73.595
  31
 0.0
   0
-TEXT
+LINE
+  5
+D9
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D2
+370
+50
+100
+AcDbLine
+ 10
+99.067
+ 20
+115.415
+ 30
+0.0
+ 11
+89.022
+ 21
+115.415
+ 31
+0.0
+  0
+LINE
   5
 DA
 330
@@ -7383,33 +7489,25 @@ DA
 100
 AcDbEntity
   8
-ZONE-D4
+ZONE-D2
+370
+50
 100
-AcDbText
+AcDbLine
  10
-58.5
+99.067
  20
-96.0
+115.415
  30
 0.0
- 40
-3.4
-  1
-D4
-  7
-SHF
  11
-58.5
+99.067
  21
-96.0
+123.0
  31
 0.0
-100
-AcDbText
- 73
-2
   0
-TEXT
+LINE
   5
 DB
 330
@@ -7417,31 +7515,23 @@ DB
 100
 AcDbEntity
   8
-TEXT-SUB
+ZONE-D3
+370
+50
 100
-AcDbText
+AcDbLine
  10
-71.5
+123.052
  20
-96.0
+115.415
  30
 0.0
- 40
-2.5
-  1
-0 kW · 1 buses · 4.8 kV · l4
-  7
-SHF
  11
-71.5
+139.657
  21
-96.0
+115.415
  31
 0.0
-100
-AcDbText
- 73
-2
   0
 LINE
   5
@@ -7451,21 +7541,21 @@ DC
 100
 AcDbEntity
   8
-BUS-TRUNK
+ZONE-D5
 370
-35
+50
 100
 AcDbLine
  10
-46.0
+111.778
  20
-93.0
+73.595
  30
 0.0
  11
-46.0
+104.192
  21
-82.0
+73.595
  31
 0.0
   0
@@ -7477,47 +7567,27 @@ DD
 100
 AcDbEntity
   8
-ZONE-D5
+ZONE-D6
 370
-40
+50
 100
 AcDbLine
  10
-46.0
+111.778
  20
-82.0
+73.595
  30
 0.0
  11
-56.8
+111.778
  21
-82.0
+54.53
  31
-0.0
-  0
-INSERT
-  5
-DE
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D5
-100
-AcDbBlockReference
-  2
-SW_NC
- 10
-60.0
- 20
-82.0
- 30
 0.0
   0
 LINE
   5
-E0
+DE
 330
 17
 100
@@ -7529,19 +7599,71 @@ ZONE-D5
 100
 AcDbLine
  10
-63.2
+104.192
  20
-82.0
+73.595
  30
 0.0
  11
-70.0
+95.172
  21
-82.0
+73.595
  31
 0.0
   0
-TEXT
+LINE
+  5
+DF
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D6
+370
+50
+100
+AcDbLine
+ 10
+111.778
+ 20
+54.53
+ 30
+0.0
+ 11
+111.778
+ 21
+48.175
+ 31
+0.0
+  0
+LINE
+  5
+E0
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D7
+370
+50
+100
+AcDbLine
+ 10
+139.657
+ 20
+115.415
+ 30
+0.0
+ 11
+139.657
+ 21
+112.75
+ 31
+0.0
+  0
+LINE
   5
 E1
 330
@@ -7549,33 +7671,25 @@ E1
 100
 AcDbEntity
   8
-ZONE-D5
+ZONE-D8
+370
+50
 100
-AcDbText
+AcDbLine
  10
-72.5
+139.657
  20
-82.0
+115.415
  30
 0.0
- 40
-3.4
-  1
-D5
-  7
-SHF
  11
-72.5
+164.873
  21
-82.0
+115.415
  31
 0.0
-100
-AcDbText
- 73
-2
   0
-TEXT
+LINE
   5
 E2
 330
@@ -7583,31 +7697,23 @@ E2
 100
 AcDbEntity
   8
-TEXT-SUB
+ZONE-D7
+370
+50
 100
-AcDbText
+AcDbLine
  10
-85.5
+139.657
  20
-82.0
+112.75
  30
 0.0
- 40
-2.5
-  1
-252 kW · 4 buses · 4.8 kV · l5
-  7
-SHF
  11
-85.5
+139.657
  21
-82.0
+96.35
  31
 0.0
-100
-AcDbText
- 73
-2
   0
 LINE
   5
@@ -7617,21 +7723,21 @@ E3
 100
 AcDbEntity
   8
-BUS-TRUNK
+ZONE-D8
 370
-35
+50
 100
 AcDbLine
  10
-46.0
+164.873
  20
-93.0
+115.415
  30
 0.0
  11
-46.0
+164.873
  21
-68.0
+144.525
  31
 0.0
   0
@@ -7643,25 +7749,25 @@ E4
 100
 AcDbEntity
   8
-ZONE-D6
+ZONE-D8
 370
-40
+50
 100
 AcDbLine
  10
-46.0
+164.873
  20
-68.0
+115.415
  30
 0.0
  11
-56.8
+164.873
  21
-68.0
+96.35
  31
 0.0
   0
-INSERT
+LINE
   5
 E5
 330
@@ -7669,21 +7775,79 @@ E5
 100
 AcDbEntity
   8
-ZONE-D6
+ZONE-D8
+370
+50
 100
-AcDbBlockReference
-  2
-SW_NC
+AcDbLine
  10
-60.0
+164.873
  20
-68.0
+96.35
  30
+0.0
+ 11
+164.873
+ 21
+87.535
+ 31
+0.0
+  0
+LINE
+  5
+E6
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D8
+370
+50
+100
+AcDbLine
+ 10
+164.873
+ 20
+144.525
+ 30
+0.0
+ 11
+164.873
+ 21
+168.51
+ 31
 0.0
   0
 LINE
   5
 E7
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D8
+370
+50
+100
+AcDbLine
+ 10
+164.873
+ 20
+144.525
+ 30
+0.0
+ 11
+161.183
+ 21
+144.525
+ 31
+0.0
+  0
+LINE
+  5
+E8
 330
 17
 100
@@ -7695,53 +7859,19 @@ ZONE-D6
 100
 AcDbLine
  10
-63.2
+101.528
  20
-68.0
+48.175
  30
 0.0
  11
-70.0
+101.528
  21
-68.0
+37.925
  31
 0.0
   0
-TEXT
-  5
-E8
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D6
-100
-AcDbText
- 10
-72.5
- 20
-68.0
- 30
-0.0
- 40
-3.4
-  1
-D6
-  7
-SHF
- 11
-72.5
- 21
-68.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-TEXT
+LINE
   5
 E9
 330
@@ -7749,31 +7879,23 @@ E9
 100
 AcDbEntity
   8
-TEXT-SUB
+ZONE-D6
+370
+50
 100
-AcDbText
+AcDbLine
  10
-85.5
+101.528
  20
-68.0
+48.175
  30
 0.0
- 40
-2.5
-  1
-339 kW · 8 buses · 4.8 kV · l6
-  7
-SHF
  11
-85.5
+91.483
  21
-68.0
+48.175
  31
 0.0
-100
-AcDbText
- 73
-2
   0
 LINE
   5
@@ -7783,21 +7905,21 @@ EA
 100
 AcDbEntity
   8
-BUS-TRUNK
+ZONE-D6
 370
-35
+50
 100
 AcDbLine
  10
-60.0
+101.528
  20
-65.0
+48.175
  30
 0.0
  11
-60.0
+111.778
  21
-54.0
+48.175
  31
 0.0
   0
@@ -7809,25 +7931,25 @@ EB
 100
 AcDbEntity
   8
-ZONE-D9
+ZONE-D6
 370
-40
+50
 100
 AcDbLine
  10
-60.0
+101.528
  20
-54.0
+37.925
  30
 0.0
  11
-70.8
+101.528
  21
-54.0
+20.295
  31
 0.0
   0
-INSERT
+LINE
   5
 EC
 330
@@ -7835,21 +7957,131 @@ EC
 100
 AcDbEntity
   8
-ZONE-D9
+ZONE-D6
+370
+50
 100
-AcDbBlockReference
-  2
-SW_NC
+AcDbLine
  10
-74.0
+111.778
  20
-54.0
+48.175
  30
+0.0
+ 11
+130.843
+ 21
+48.175
+ 31
+0.0
+  0
+LINE
+  5
+ED
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D6
+370
+50
+100
+AcDbLine
+ 10
+111.778
+ 20
+48.175
+ 30
+0.0
+ 11
+111.778
+ 21
+47.765
+ 31
 0.0
   0
 LINE
   5
 EE
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D10
+370
+50
+100
+AcDbLine
+ 10
+85.127
+ 20
+20.295
+ 30
+0.0
+ 11
+85.127
+ 21
+13.94
+ 31
+0.0
+  0
+LINE
+  5
+EF
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D10
+370
+50
+100
+AcDbLine
+ 10
+85.127
+ 20
+20.295
+ 30
+0.0
+ 11
+85.127
+ 21
+60.885
+ 31
+0.0
+  0
+LINE
+  5
+F0
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D6
+370
+50
+100
+AcDbLine
+ 10
+85.127
+ 20
+20.295
+ 30
+0.0
+ 11
+101.528
+ 21
+20.295
+ 31
+0.0
+  0
+LINE
+  5
+F1
 330
 17
 100
@@ -7861,109 +8093,15 @@ ZONE-D9
 100
 AcDbLine
  10
-77.2
+126.947
  20
-54.0
+0.0
  30
 0.0
  11
-84.0
+139.657
  21
-54.0
- 31
 0.0
-  0
-TEXT
-  5
-EF
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D9
-100
-AcDbText
- 10
-86.5
- 20
-54.0
- 30
-0.0
- 40
-3.4
-  1
-D9
-  7
-SHF
- 11
-86.5
- 21
-54.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-TEXT
-  5
-F0
-330
-17
-100
-AcDbEntity
-  8
-TEXT-SUB
-100
-AcDbText
- 10
-99.5
- 20
-54.0
- 30
-0.0
- 40
-2.5
-  1
-393 kW · 5 buses · 4.8 kV · l29
-  7
-SHF
- 11
-99.5
- 21
-54.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-LINE
-  5
-F1
-330
-17
-100
-AcDbEntity
-  8
-BUS-TRUNK
-370
-35
-100
-AcDbLine
- 10
-60.0
- 20
-65.0
- 30
-0.0
- 11
-60.0
- 21
-40.0
  31
 0.0
   0
@@ -7975,27 +8113,3035 @@ F2
 100
 AcDbEntity
   8
-ZONE-D10
+ZONE-D9
 370
-40
+50
 100
 AcDbLine
  10
-60.0
+126.947
  20
-40.0
+0.0
  30
 0.0
  11
-70.8
+126.947
  21
-40.0
+6.355
+ 31
+0.0
+  0
+LINE
+  5
+F3
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D9
+370
+50
+100
+AcDbLine
+ 10
+126.947
+ 20
+0.0
+ 30
+0.0
+ 11
+114.237
+ 21
+0.0
+ 31
+0.0
+  0
+LINE
+  5
+F4
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D5
+370
+50
+100
+AcDbLine
+ 10
+95.172
+ 20
+73.595
+ 30
+0.0
+ 11
+95.172
+ 21
+67.24
+ 31
+0.0
+  0
+LINE
+  5
+F5
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D5
+370
+50
+100
+AcDbLine
+ 10
+95.172
+ 20
+73.595
+ 30
+0.0
+ 11
+86.358
+ 21
+73.595
+ 31
+0.0
+  0
+LINE
+  5
+F6
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D9
+370
+50
+100
+AcDbLine
+ 10
+101.528
+ 20
+20.295
+ 30
+0.0
+ 11
+101.528
+ 21
+0.0
+ 31
+0.0
+  0
+LINE
+  5
+F7
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D9
+370
+50
+100
+AcDbLine
+ 10
+101.528
+ 20
+0.0
+ 30
+0.0
+ 11
+114.237
+ 21
+0.0
+ 31
+0.0
+  0
+LINE
+  5
+F8
+330
+17
+100
+AcDbEntity
+  8
+SOURCE
+370
+18
+100
+AcDbLine
+ 10
+111.778
+ 20
+204.59
+ 30
+0.0
+ 11
+111.778
+ 21
+204.59
+ 31
+0.0
+  0
+LINE
+  5
+F9
+330
+17
+100
+AcDbEntity
+  8
+SOURCE
+370
+50
+100
+AcDbLine
+ 10
+111.778
+ 20
+204.59
+ 30
+0.0
+ 11
+111.778
+ 21
+205.0
  31
 0.0
   0
 INSERT
   5
-F3
+FA
+330
+17
+100
+AcDbEntity
+  8
+DEV-XF
+100
+AcDbBlockReference
+  2
+XF
+ 10
+111.778
+ 20
+47.97
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+FC
+330
+17
+100
+AcDbEntity
+  8
+DEV-REG
+100
+AcDbBlockReference
+  2
+REG
+ 10
+111.778
+ 20
+204.59
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+FE
+330
+17
+100
+AcDbEntity
+  8
+DEV-XF
+100
+AcDbBlockReference
+  2
+XF
+ 10
+111.778
+ 20
+204.79500000000002
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+100
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+111.778
+ 20
+145.755
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+102
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+99.067
+ 20
+123.0
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+104
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+123.052
+ 20
+115.415
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+106
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+139.657
+ 20
+112.75
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+108
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+139.657
+ 20
+96.35
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+10A
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+164.873
+ 20
+115.415
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+10C
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+161.183
+ 20
+144.525
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+10E
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+164.873
+ 20
+168.51
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+110
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+164.873
+ 20
+87.535
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+112
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+104.192
+ 20
+73.595
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+114
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+95.172
+ 20
+67.24
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+116
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+86.358
+ 20
+73.595
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+118
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+111.778
+ 20
+54.53
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+11A
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+130.843
+ 20
+48.175
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+11C
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+91.483
+ 20
+48.175
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+11E
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+101.528
+ 20
+37.925
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+120
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+101.528
+ 20
+20.295
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+122
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+85.127
+ 20
+13.94
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+124
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+85.127
+ 20
+60.885
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+126
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+101.528
+ 20
+0.0
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+128
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+114.237
+ 20
+0.0
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+12A
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+126.947
+ 20
+6.355
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+12C
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+139.657
+ 20
+0.0
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+12E
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+89.022
+ 20
+115.415
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+INSERT
+  5
+130
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+95.172
+ 20
+73.595
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+TEXT
+  5
+132
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+112.67800000000001
+ 20
+146.655
+ 30
+0.0
+ 40
+1.5
+  1
+701
+  7
+SHF
+ 11
+112.67800000000001
+ 21
+146.655
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+133
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+112.67800000000001
+ 20
+116.31500000000001
+ 30
+0.0
+ 40
+1.5
+  1
+702
+  7
+SHF
+ 11
+112.67800000000001
+ 21
+116.31500000000001
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+134
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+112.67800000000001
+ 20
+74.495
+ 30
+0.0
+ 40
+1.5
+  1
+703
+  7
+SHF
+ 11
+112.67800000000001
+ 21
+74.495
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+135
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+140.55700000000002
+ 20
+116.31500000000001
+ 30
+0.0
+ 40
+1.5
+  1
+704
+  7
+SHF
+ 11
+140.55700000000002
+ 21
+116.31500000000001
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+136
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+99.967
+ 20
+116.31500000000001
+ 30
+0.0
+ 40
+1.5
+  1
+705
+  7
+SHF
+ 11
+99.967
+ 21
+116.31500000000001
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+137
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+165.773
+ 20
+97.25
+ 30
+0.0
+ 40
+1.5
+  1
+706
+  7
+SHF
+ 11
+165.773
+ 21
+97.25
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+138
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+165.773
+ 20
+145.425
+ 30
+0.0
+ 40
+1.5
+  1
+707
+  7
+SHF
+ 11
+165.773
+ 21
+145.425
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+139
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+102.42800000000001
+ 20
+49.074999999999996
+ 30
+0.0
+ 40
+1.5
+  1
+708
+  7
+SHF
+ 11
+102.42800000000001
+ 21
+49.074999999999996
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+13A
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+112.67800000000001
+ 20
+49.074999999999996
+ 30
+0.0
+ 40
+1.5
+  1
+709
+  7
+SHF
+ 11
+112.67800000000001
+ 21
+49.074999999999996
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+13B
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+86.027
+ 20
+21.195
+ 30
+0.0
+ 40
+1.5
+  1
+710
+  7
+SHF
+ 11
+86.027
+ 21
+21.195
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+13C
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+127.84700000000001
+ 20
+0.9
+ 30
+0.0
+ 40
+1.5
+  1
+711
+  7
+SHF
+ 11
+127.84700000000001
+ 21
+0.9
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+13D
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+99.967
+ 20
+123.9
+ 30
+0.0
+ 40
+1.5
+  1
+712
+  7
+SHF
+ 11
+99.967
+ 21
+123.9
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+13E
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+123.95200000000001
+ 20
+116.31500000000001
+ 30
+0.0
+ 40
+1.5
+  1
+713
+  7
+SHF
+ 11
+123.95200000000001
+ 21
+116.31500000000001
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+13F
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+140.55700000000002
+ 20
+113.65
+ 30
+0.0
+ 40
+1.5
+  1
+714
+  7
+SHF
+ 11
+140.55700000000002
+ 21
+113.65
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+140
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+140.55700000000002
+ 20
+97.25
+ 30
+0.0
+ 40
+1.5
+  1
+718
+  7
+SHF
+ 11
+140.55700000000002
+ 21
+97.25
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+141
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+165.773
+ 20
+116.31500000000001
+ 30
+0.0
+ 40
+1.5
+  1
+720
+  7
+SHF
+ 11
+165.773
+ 21
+116.31500000000001
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+142
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+162.083
+ 20
+145.425
+ 30
+0.0
+ 40
+1.5
+  1
+722
+  7
+SHF
+ 11
+162.083
+ 21
+145.425
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+143
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+165.773
+ 20
+169.41
+ 30
+0.0
+ 40
+1.5
+  1
+724
+  7
+SHF
+ 11
+165.773
+ 21
+169.41
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+144
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+165.773
+ 20
+88.435
+ 30
+0.0
+ 40
+1.5
+  1
+725
+  7
+SHF
+ 11
+165.773
+ 21
+88.435
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+145
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+105.092
+ 20
+74.495
+ 30
+0.0
+ 40
+1.5
+  1
+727
+  7
+SHF
+ 11
+105.092
+ 21
+74.495
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+146
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+96.072
+ 20
+68.14
+ 30
+0.0
+ 40
+1.5
+  1
+728
+  7
+SHF
+ 11
+96.072
+ 21
+68.14
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+147
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+87.25800000000001
+ 20
+74.495
+ 30
+0.0
+ 40
+1.5
+  1
+729
+  7
+SHF
+ 11
+87.25800000000001
+ 21
+74.495
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+148
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+112.67800000000001
+ 20
+55.43
+ 30
+0.0
+ 40
+1.5
+  1
+730
+  7
+SHF
+ 11
+112.67800000000001
+ 21
+55.43
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+149
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+131.743
+ 20
+49.074999999999996
+ 30
+0.0
+ 40
+1.5
+  1
+731
+  7
+SHF
+ 11
+131.743
+ 21
+49.074999999999996
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+14A
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+92.38300000000001
+ 20
+49.074999999999996
+ 30
+0.0
+ 40
+1.5
+  1
+732
+  7
+SHF
+ 11
+92.38300000000001
+ 21
+49.074999999999996
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+14B
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+102.42800000000001
+ 20
+38.824999999999996
+ 30
+0.0
+ 40
+1.5
+  1
+733
+  7
+SHF
+ 11
+102.42800000000001
+ 21
+38.824999999999996
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+14C
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+102.42800000000001
+ 20
+21.195
+ 30
+0.0
+ 40
+1.5
+  1
+734
+  7
+SHF
+ 11
+102.42800000000001
+ 21
+21.195
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+14D
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+86.027
+ 20
+14.84
+ 30
+0.0
+ 40
+1.5
+  1
+735
+  7
+SHF
+ 11
+86.027
+ 21
+14.84
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+14E
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+86.027
+ 20
+61.785
+ 30
+0.0
+ 40
+1.5
+  1
+736
+  7
+SHF
+ 11
+86.027
+ 21
+61.785
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+14F
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+102.42800000000001
+ 20
+0.9
+ 30
+0.0
+ 40
+1.5
+  1
+737
+  7
+SHF
+ 11
+102.42800000000001
+ 21
+0.9
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+150
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+115.137
+ 20
+0.9
+ 30
+0.0
+ 40
+1.5
+  1
+738
+  7
+SHF
+ 11
+115.137
+ 21
+0.9
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+151
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+127.84700000000001
+ 20
+7.255000000000001
+ 30
+0.0
+ 40
+1.5
+  1
+740
+  7
+SHF
+ 11
+127.84700000000001
+ 21
+7.255000000000001
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+152
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+140.55700000000002
+ 20
+0.9
+ 30
+0.0
+ 40
+1.5
+  1
+741
+  7
+SHF
+ 11
+140.55700000000002
+ 21
+0.9
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+153
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+89.92200000000001
+ 20
+116.31500000000001
+ 30
+0.0
+ 40
+1.5
+  1
+742
+  7
+SHF
+ 11
+89.92200000000001
+ 21
+116.31500000000001
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+154
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+96.072
+ 20
+74.495
+ 30
+0.0
+ 40
+1.5
+  1
+744
+  7
+SHF
+ 11
+96.072
+ 21
+74.495
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+155
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+112.67800000000001
+ 20
+48.665
+ 30
+0.0
+ 40
+1.5
+  1
+775
+  7
+SHF
+ 11
+112.67800000000001
+ 21
+48.665
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+156
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+112.67800000000001
+ 20
+205.49
+ 30
+0.0
+ 40
+1.5
+  1
+799
+  7
+SHF
+ 11
+112.67800000000001
+ 21
+205.49
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+157
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+112.67800000000001
+ 20
+205.49
+ 30
+0.0
+ 40
+1.5
+  1
+799r
+  7
+SHF
+ 11
+112.67800000000001
+ 21
+205.49
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+158
+330
+17
+100
+AcDbEntity
+  8
+TEXT-BUS
+100
+AcDbText
+ 10
+112.67800000000001
+ 20
+205.9
+ 30
+0.0
+ 40
+1.5
+  1
+sourcebus
+  7
+SHF
+ 11
+112.67800000000001
+ 21
+205.9
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+INSERT
+  5
+159
+330
+17
+100
+AcDbEntity
+  8
+DEV-RECLOSER
+100
+AcDbBlockReference
+  2
+RECLOSER
+ 10
+111.778
+ 20
+145.755
+ 30
+0.0
+ 41
+0.55
+ 42
+0.55
+  0
+TEXT
+  5
+15B
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D1
+100
+AcDbText
+ 10
+113.378
+ 20
+148.555
+ 30
+0.0
+ 40
+3.2
+  1
+D1
+  7
+SHF
+ 11
+113.378
+ 21
+148.555
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+15C
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D1
+100
+AcDbText
+ 10
+113.378
+ 20
+146.95499999999998
+ 30
+0.0
+ 40
+2.0
+  1
+630 kW
+  7
+SHF
+ 11
+113.378
+ 21
+146.95499999999998
+ 31
+0.0
+100
+AcDbText
+ 73
+3
+  0
+INSERT
+  5
+15D
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D2
+100
+AcDbBlockReference
+  2
+SW_NC
+ 10
+99.067
+ 20
+115.415
+ 30
+0.0
+ 41
+0.55
+ 42
+0.55
+  0
+TEXT
+  5
+15F
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D2
+100
+AcDbText
+ 10
+100.66699999999999
+ 20
+118.215
+ 30
+0.0
+ 40
+3.2
+  1
+D2
+  7
+SHF
+ 11
+100.66699999999999
+ 21
+118.215
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+160
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D2
+100
+AcDbText
+ 10
+100.66699999999999
+ 20
+116.61500000000001
+ 30
+0.0
+ 40
+2.0
+  1
+178 kW
+  7
+SHF
+ 11
+100.66699999999999
+ 21
+116.61500000000001
+ 31
+0.0
+100
+AcDbText
+ 73
+3
+  0
+INSERT
+  5
+161
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D3
+100
+AcDbBlockReference
+  2
+SW_NC
+ 10
+123.052
+ 20
+115.415
+ 30
+0.0
+ 41
+0.55
+ 42
+0.55
+  0
+TEXT
+  5
+163
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D3
+100
+AcDbText
+ 10
+124.652
+ 20
+118.215
+ 30
+0.0
+ 40
+3.2
+  1
+D3
+  7
+SHF
+ 11
+124.652
+ 21
+118.215
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+164
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D3
+100
+AcDbText
+ 10
+124.652
+ 20
+116.61500000000001
+ 30
+0.0
+ 40
+2.0
+  1
+85 kW
+  7
+SHF
+ 11
+124.652
+ 21
+116.61500000000001
+ 31
+0.0
+100
+AcDbText
+ 73
+3
+  0
+INSERT
+  5
+165
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D4
+100
+AcDbBlockReference
+  2
+SW_NC
+ 10
+111.778
+ 20
+73.595
+ 30
+0.0
+ 41
+0.55
+ 42
+0.55
+  0
+TEXT
+  5
+167
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D4
+100
+AcDbText
+ 10
+113.378
+ 20
+76.395
+ 30
+0.0
+ 40
+3.2
+  1
+D4
+  7
+SHF
+ 11
+113.378
+ 21
+76.395
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+168
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D4
+100
+AcDbText
+ 10
+113.378
+ 20
+74.795
+ 30
+0.0
+ 40
+2.0
+  1
+0 kW
+  7
+SHF
+ 11
+113.378
+ 21
+74.795
+ 31
+0.0
+100
+AcDbText
+ 73
+3
+  0
+INSERT
+  5
+169
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D5
+100
+AcDbBlockReference
+  2
+SW_NC
+ 10
+104.192
+ 20
+73.595
+ 30
+0.0
+ 41
+0.55
+ 42
+0.55
+  0
+TEXT
+  5
+16B
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D5
+100
+AcDbText
+ 10
+96.77199999999999
+ 20
+76.395
+ 30
+0.0
+ 40
+3.2
+  1
+D5
+  7
+SHF
+ 11
+96.77199999999999
+ 21
+76.395
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+16C
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D5
+100
+AcDbText
+ 10
+96.77199999999999
+ 20
+74.795
+ 30
+0.0
+ 40
+2.0
+  1
+252 kW
+  7
+SHF
+ 11
+96.77199999999999
+ 21
+74.795
+ 31
+0.0
+100
+AcDbText
+ 73
+3
+  0
+INSERT
+  5
+16D
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D6
+100
+AcDbBlockReference
+  2
+SW_NC
+ 10
+111.778
+ 20
+54.53
+ 30
+0.0
+ 41
+0.55
+ 42
+0.55
+  0
+TEXT
+  5
+16F
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D6
+100
+AcDbText
+ 10
+113.378
+ 20
+50.565
+ 30
+0.0
+ 40
+3.2
+  1
+D6
+  7
+SHF
+ 11
+113.378
+ 21
+50.565
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+170
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D6
+100
+AcDbText
+ 10
+113.378
+ 20
+48.965
+ 30
+0.0
+ 40
+2.0
+  1
+339 kW
+  7
+SHF
+ 11
+113.378
+ 21
+48.965
+ 31
+0.0
+100
+AcDbText
+ 73
+3
+  0
+INSERT
+  5
+171
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D7
+100
+AcDbBlockReference
+  2
+SW_NC
+ 10
+139.657
+ 20
+112.75
+ 30
+0.0
+ 41
+0.55
+ 42
+0.55
+  0
+TEXT
+  5
+173
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D7
+100
+AcDbText
+ 10
+141.257
+ 20
+115.55
+ 30
+0.0
+ 40
+3.2
+  1
+D7
+  7
+SHF
+ 11
+141.257
+ 21
+115.55
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+174
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D7
+100
+AcDbText
+ 10
+141.257
+ 20
+113.95
+ 30
+0.0
+ 40
+2.0
+  1
+123 kW
+  7
+SHF
+ 11
+141.257
+ 21
+113.95
+ 31
+0.0
+100
+AcDbText
+ 73
+3
+  0
+INSERT
+  5
+175
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D8
+100
+AcDbBlockReference
+  2
+SW_NC
+ 10
+164.873
+ 20
+115.415
+ 30
+0.0
+ 41
+0.55
+ 42
+0.55
+  0
+TEXT
+  5
+177
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D8
+100
+AcDbText
+ 10
+166.47299999999998
+ 20
+118.215
+ 30
+0.0
+ 40
+3.2
+  1
+D8
+  7
+SHF
+ 11
+166.47299999999998
+ 21
+118.215
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+178
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D8
+100
+AcDbText
+ 10
+166.47299999999998
+ 20
+116.61500000000001
+ 30
+0.0
+ 40
+2.0
+  1
+330 kW
+  7
+SHF
+ 11
+166.47299999999998
+ 21
+116.61500000000001
+ 31
+0.0
+100
+AcDbText
+ 73
+3
+  0
+INSERT
+  5
+179
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D9
+100
+AcDbBlockReference
+  2
+SW_NC
+ 10
+101.528
+ 20
+0.0
+ 30
+0.0
+ 41
+0.55
+ 42
+0.55
+  0
+TEXT
+  5
+17B
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D9
+100
+AcDbText
+ 10
+128.547
+ 20
+2.8
+ 30
+0.0
+ 40
+3.2
+  1
+D9
+  7
+SHF
+ 11
+128.547
+ 21
+2.8
+ 31
+0.0
+100
+AcDbText
+ 73
+1
+  0
+TEXT
+  5
+17C
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D9
+100
+AcDbText
+ 10
+128.547
+ 20
+1.2
+ 30
+0.0
+ 40
+2.0
+  1
+393 kW
+  7
+SHF
+ 11
+128.547
+ 21
+1.2
+ 31
+0.0
+100
+AcDbText
+ 73
+3
+  0
+INSERT
+  5
+17D
 330
 17
 100
@@ -8007,41 +11153,19 @@ AcDbBlockReference
   2
 SW_NC
  10
-74.0
+85.127
  20
-40.0
+20.295
  30
 0.0
-  0
-LINE
-  5
-F5
-330
-17
-100
-AcDbEntity
-  8
-ZONE-D10
-370
-50
-100
-AcDbLine
- 10
-77.2
- 20
-40.0
- 30
-0.0
- 11
-84.0
- 21
-40.0
- 31
-0.0
+ 41
+0.55
+ 42
+0.55
   0
 TEXT
   5
-F6
+17F
 330
 17
 100
@@ -8051,31 +11175,147 @@ ZONE-D10
 100
 AcDbText
  10
-86.5
+86.72699999999999
  20
-40.0
+23.095000000000002
  30
 0.0
  40
-3.4
+3.2
   1
 D10
   7
 SHF
  11
-86.5
+86.72699999999999
  21
-40.0
+23.095000000000002
  31
 0.0
 100
 AcDbText
  73
-2
+1
   0
 TEXT
   5
-F7
+180
+330
+17
+100
+AcDbEntity
+  8
+ZONE-D10
+100
+AcDbText
+ 10
+86.72699999999999
+ 20
+21.495
+ 30
+0.0
+ 40
+2.0
+  1
+127 kW
+  7
+SHF
+ 11
+86.72699999999999
+ 21
+21.495
+ 31
+0.0
+100
+AcDbText
+ 73
+3
+  0
+INSERT
+  5
+181
+330
+17
+100
+AcDbEntity
+  8
+SOURCE
+100
+AcDbBlockReference
+  2
+SOURCE
+ 10
+104.778
+ 20
+145.755
+ 30
+0.0
+ 41
+0.8
+ 42
+0.8
+  0
+LINE
+  5
+183
+330
+17
+100
+AcDbEntity
+  8
+SOURCE
+370
+35
+100
+AcDbLine
+ 10
+108.778
+ 20
+145.755
+ 30
+0.0
+ 11
+111.778
+ 21
+145.755
+ 31
+0.0
+  0
+TEXT
+  5
+184
+330
+17
+100
+AcDbEntity
+  8
+TEXT-MAIN
+100
+AcDbText
+ 10
+0.0
+ 20
+220.0
+ 30
+0.0
+ 40
+4.6
+  1
+IEEE 37-BUS ONE-LINE DIAGRAM
+  7
+SHF
+ 11
+0.0
+ 21
+220.0
+ 31
+0.0
+100
+AcDbText
+  0
+TEXT
+  5
+185
 330
 17
 100
@@ -8085,31 +11325,61 @@ TEXT-SUB
 100
 AcDbText
  10
-99.5
+0.0
  20
-40.0
+213.5
  30
 0.0
  40
-2.5
+2.4
   1
-127 kW · 3 buses · 4.8 kV · l30
+Source bus sourcebus · 230 kV L-L · 60 Hz · 10 zones · 2,457 kW · 39 buses · 38 lines at their OpenDSS bus coordinates (official model, simulation only)
   7
 SHF
  11
-99.5
+0.0
  21
-40.0
+213.5
  31
 0.0
 100
 AcDbText
- 73
-2
   0
 TEXT
   5
-F8
+186
+330
+17
+100
+AcDbEntity
+  8
+TEXT-SUB
+100
+AcDbText
+ 10
+0.0
+ 20
+209.0
+ 30
+0.0
+ 40
+2.2
+  1
+97.4% of the buses have coordinates in the model; the others are drawn at their nearest upstream bus.
+  7
+SHF
+ 11
+0.0
+ 21
+209.0
+ 31
+0.0
+100
+AcDbText
+  0
+TEXT
+  5
+187
 330
 17
 100
@@ -8119,9 +11389,9 @@ TABLE
 100
 AcDbText
  10
-166.0
+262.0
  20
-188.0
+215.0
  30
 0.0
  40
@@ -8131,9 +11401,9 @@ ZONE SCHEDULE (5%-LOAD PLACEMENT RULE)
   7
 SHF
  11
-166.0
+262.0
  21
-188.0
+215.0
  31
 0.0
 100
@@ -8141,7 +11411,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-F9
+188
 330
 17
 100
@@ -8157,25 +11427,25 @@ AcDbPolyline
  70
 1
  10
-166.0
+262.0
  20
-184.0
+211.0
  10
-290.0
+386.0
  20
-184.0
+211.0
  10
-290.0
+386.0
  20
-176.8
+204.0
  10
-166.0
+262.0
  20
-176.8
+204.0
   0
 TEXT
   5
-FA
+189
 330
 17
 100
@@ -8185,9 +11455,9 @@ TABLE
 100
 AcDbText
  10
-168.0
+264.0
  20
-180.4
+207.5
  30
 0.0
  40
@@ -8197,9 +11467,9 @@ ZONE
   7
 SHF
  11
-168.0
+264.0
  21
-180.4
+207.5
  31
 0.0
 100
@@ -8209,7 +11479,7 @@ AcDbText
   0
 TEXT
   5
-FB
+18A
 330
 17
 100
@@ -8219,9 +11489,9 @@ TABLE
 100
 AcDbText
  10
-186.0
+282.0
  20
-180.4
+207.5
  30
 0.0
  40
@@ -8231,9 +11501,9 @@ UPSTREAM
   7
 SHF
  11
-186.0
+282.0
  21
-180.4
+207.5
  31
 0.0
 100
@@ -8243,7 +11513,7 @@ AcDbText
   0
 TEXT
   5
-FC
+18B
 330
 17
 100
@@ -8253,9 +11523,9 @@ TABLE
 100
 AcDbText
  10
-204.0
+300.0
  20
-180.4
+207.5
  30
 0.0
  40
@@ -8265,9 +11535,9 @@ SWITCH LINE
   7
 SHF
  11
-204.0
+300.0
  21
-180.4
+207.5
  31
 0.0
 100
@@ -8277,7 +11547,7 @@ AcDbText
   0
 TEXT
   5
-FD
+18C
 330
 17
 100
@@ -8287,9 +11557,9 @@ TABLE
 100
 AcDbText
  10
-238.0
+334.0
  20
-180.4
+207.5
  30
 0.0
  40
@@ -8299,9 +11569,9 @@ LOAD (kW)
   7
 SHF
  11
-238.0
+334.0
  21
-180.4
+207.5
  31
 0.0
 100
@@ -8311,7 +11581,7 @@ AcDbText
   0
 TEXT
   5
-FE
+18D
 330
 17
 100
@@ -8321,9 +11591,9 @@ TABLE
 100
 AcDbText
  10
-260.0
+356.0
  20
-180.4
+207.5
  30
 0.0
  40
@@ -8333,9 +11603,9 @@ BUSES
   7
 SHF
  11
-260.0
+356.0
  21
-180.4
+207.5
  31
 0.0
 100
@@ -8345,7 +11615,7 @@ AcDbText
   0
 TEXT
   5
-FF
+18E
 330
 17
 100
@@ -8355,9 +11625,9 @@ TABLE
 100
 AcDbText
  10
-276.0
+372.0
  20
-180.4
+207.5
  30
 0.0
  40
@@ -8367,9 +11637,9 @@ kV
   7
 SHF
  11
-276.0
+372.0
  21
-180.4
+207.5
  31
 0.0
 100
@@ -8379,7 +11649,7 @@ AcDbText
   0
 LINE
   5
-100
+18F
 330
 17
 100
@@ -8391,21 +11661,21 @@ TABLE
 100
 AcDbLine
  10
-166.0
+262.0
  20
-169.60000000000002
+197.0
  30
 0.0
  11
-290.0
+386.0
  21
-169.60000000000002
+197.0
  31
 0.0
   0
 TEXT
   5
-101
+190
 330
 17
 100
@@ -8415,9 +11685,9 @@ ZONE-D1
 100
 AcDbText
  10
-168.0
+264.0
  20
-173.20000000000002
+200.5
  30
 0.0
  40
@@ -8427,9 +11697,9 @@ D1
   7
 SHF
  11
-168.0
+264.0
  21
-173.20000000000002
+200.5
  31
 0.0
 100
@@ -8439,7 +11709,7 @@ AcDbText
   0
 TEXT
   5
-102
+191
 330
 17
 100
@@ -8449,9 +11719,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-186.0
+282.0
  20
-173.20000000000002
+200.5
  30
 0.0
  40
@@ -8461,9 +11731,9 @@ Source
   7
 SHF
  11
-186.0
+282.0
  21
-173.20000000000002
+200.5
  31
 0.0
 100
@@ -8473,7 +11743,7 @@ AcDbText
   0
 TEXT
   5
-103
+192
 330
 17
 100
@@ -8483,9 +11753,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-204.0
+300.0
  20
-173.20000000000002
+200.5
  30
 0.0
  40
@@ -8495,9 +11765,9 @@ l35
   7
 SHF
  11
-204.0
+300.0
  21
-173.20000000000002
+200.5
  31
 0.0
 100
@@ -8507,7 +11777,7 @@ AcDbText
   0
 TEXT
   5
-104
+193
 330
 17
 100
@@ -8517,9 +11787,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-256.0
+352.0
  20
-173.20000000000002
+200.5
  30
 0.0
  40
@@ -8531,9 +11801,9 @@ SHF
  72
 2
  11
-256.0
+352.0
  21
-173.20000000000002
+200.5
  31
 0.0
 100
@@ -8543,7 +11813,7 @@ AcDbText
   0
 TEXT
   5
-105
+194
 330
 17
 100
@@ -8553,9 +11823,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-272.0
+368.0
  20
-173.20000000000002
+200.5
  30
 0.0
  40
@@ -8567,9 +11837,9 @@ SHF
  72
 2
  11
-272.0
+368.0
  21
-173.20000000000002
+200.5
  31
 0.0
 100
@@ -8579,7 +11849,7 @@ AcDbText
   0
 TEXT
   5
-106
+195
 330
 17
 100
@@ -8589,9 +11859,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-288.0
+384.0
  20
-173.20000000000002
+200.5
  30
 0.0
  40
@@ -8603,9 +11873,9 @@ SHF
  72
 2
  11
-288.0
+384.0
  21
-173.20000000000002
+200.5
  31
 0.0
 100
@@ -8615,7 +11885,7 @@ AcDbText
   0
 LINE
   5
-107
+196
 330
 17
 100
@@ -8627,21 +11897,21 @@ TABLE
 100
 AcDbLine
  10
-166.0
+262.0
  20
-162.4
+190.0
  30
 0.0
  11
-290.0
+386.0
  21
-162.4
+190.0
  31
 0.0
   0
 TEXT
   5
-108
+197
 330
 17
 100
@@ -8651,9 +11921,9 @@ ZONE-D2
 100
 AcDbText
  10
-168.0
+264.0
  20
-166.0
+193.5
  30
 0.0
  40
@@ -8663,9 +11933,9 @@ D2
   7
 SHF
  11
-168.0
+264.0
  21
-166.0
+193.5
  31
 0.0
 100
@@ -8675,7 +11945,7 @@ AcDbText
   0
 TEXT
   5
-109
+198
 330
 17
 100
@@ -8685,9 +11955,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-186.0
+282.0
  20
-166.0
+193.5
  30
 0.0
  40
@@ -8697,9 +11967,9 @@ D1
   7
 SHF
  11
-186.0
+282.0
  21
-166.0
+193.5
  31
 0.0
 100
@@ -8709,7 +11979,7 @@ AcDbText
   0
 TEXT
   5
-10A
+199
 330
 17
 100
@@ -8719,9 +11989,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-204.0
+300.0
  20
-166.0
+193.5
  30
 0.0
  40
@@ -8731,9 +12001,9 @@ l2
   7
 SHF
  11
-204.0
+300.0
  21
-166.0
+193.5
  31
 0.0
 100
@@ -8743,7 +12013,7 @@ AcDbText
   0
 TEXT
   5
-10B
+19A
 330
 17
 100
@@ -8753,9 +12023,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-256.0
+352.0
  20
-166.0
+193.5
  30
 0.0
  40
@@ -8767,9 +12037,9 @@ SHF
  72
 2
  11
-256.0
+352.0
  21
-166.0
+193.5
  31
 0.0
 100
@@ -8779,7 +12049,7 @@ AcDbText
   0
 TEXT
   5
-10C
+19B
 330
 17
 100
@@ -8789,9 +12059,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-272.0
+368.0
  20
-166.0
+193.5
  30
 0.0
  40
@@ -8803,9 +12073,9 @@ SHF
  72
 2
  11
-272.0
+368.0
  21
-166.0
+193.5
  31
 0.0
 100
@@ -8815,7 +12085,7 @@ AcDbText
   0
 TEXT
   5
-10D
+19C
 330
 17
 100
@@ -8825,9 +12095,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-288.0
+384.0
  20
-166.0
+193.5
  30
 0.0
  40
@@ -8839,9 +12109,9 @@ SHF
  72
 2
  11
-288.0
+384.0
  21
-166.0
+193.5
  31
 0.0
 100
@@ -8851,7 +12121,7 @@ AcDbText
   0
 LINE
   5
-10E
+19D
 330
 17
 100
@@ -8863,21 +12133,21 @@ TABLE
 100
 AcDbLine
  10
-166.0
+262.0
  20
-155.20000000000002
+183.0
  30
 0.0
  11
-290.0
+386.0
  21
-155.20000000000002
+183.0
  31
 0.0
   0
 TEXT
   5
-10F
+19E
 330
 17
 100
@@ -8887,9 +12157,9 @@ ZONE-D3
 100
 AcDbText
  10
-168.0
+264.0
  20
-158.8
+186.5
  30
 0.0
  40
@@ -8899,9 +12169,9 @@ D3
   7
 SHF
  11
-168.0
+264.0
  21
-158.8
+186.5
  31
 0.0
 100
@@ -8911,7 +12181,7 @@ AcDbText
   0
 TEXT
   5
-110
+19F
 330
 17
 100
@@ -8921,9 +12191,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-186.0
+282.0
  20
-158.8
+186.5
  30
 0.0
  40
@@ -8933,9 +12203,9 @@ D1
   7
 SHF
  11
-186.0
+282.0
  21
-158.8
+186.5
  31
 0.0
 100
@@ -8945,7 +12215,7 @@ AcDbText
   0
 TEXT
   5
-111
+1A0
 330
 17
 100
@@ -8955,9 +12225,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-204.0
+300.0
  20
-158.8
+186.5
  30
 0.0
  40
@@ -8967,9 +12237,9 @@ l3
   7
 SHF
  11
-204.0
+300.0
  21
-158.8
+186.5
  31
 0.0
 100
@@ -8979,7 +12249,7 @@ AcDbText
   0
 TEXT
   5
-112
+1A1
 330
 17
 100
@@ -8989,9 +12259,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-256.0
+352.0
  20
-158.8
+186.5
  30
 0.0
  40
@@ -9003,9 +12273,9 @@ SHF
  72
 2
  11
-256.0
+352.0
  21
-158.8
+186.5
  31
 0.0
 100
@@ -9015,7 +12285,7 @@ AcDbText
   0
 TEXT
   5
-113
+1A2
 330
 17
 100
@@ -9025,9 +12295,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-272.0
+368.0
  20
-158.8
+186.5
  30
 0.0
  40
@@ -9039,9 +12309,9 @@ SHF
  72
 2
  11
-272.0
+368.0
  21
-158.8
+186.5
  31
 0.0
 100
@@ -9051,7 +12321,7 @@ AcDbText
   0
 TEXT
   5
-114
+1A3
 330
 17
 100
@@ -9061,9 +12331,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-288.0
+384.0
  20
-158.8
+186.5
  30
 0.0
  40
@@ -9075,9 +12345,9 @@ SHF
  72
 2
  11
-288.0
+384.0
  21
-158.8
+186.5
  31
 0.0
 100
@@ -9087,7 +12357,7 @@ AcDbText
   0
 LINE
   5
-115
+1A4
 330
 17
 100
@@ -9099,21 +12369,21 @@ TABLE
 100
 AcDbLine
  10
-166.0
+262.0
  20
-148.0
+176.0
  30
 0.0
  11
-290.0
+386.0
  21
-148.0
+176.0
  31
 0.0
   0
 TEXT
   5
-116
+1A5
 330
 17
 100
@@ -9123,9 +12393,9 @@ ZONE-D4
 100
 AcDbText
  10
-168.0
+264.0
  20
-151.6
+179.5
  30
 0.0
  40
@@ -9135,9 +12405,9 @@ D4
   7
 SHF
  11
-168.0
+264.0
  21
-151.6
+179.5
  31
 0.0
 100
@@ -9147,7 +12417,7 @@ AcDbText
   0
 TEXT
   5
-117
+1A6
 330
 17
 100
@@ -9157,9 +12427,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-186.0
+282.0
  20
-151.6
+179.5
  30
 0.0
  40
@@ -9169,9 +12439,9 @@ D1
   7
 SHF
  11
-186.0
+282.0
  21
-151.6
+179.5
  31
 0.0
 100
@@ -9181,7 +12451,7 @@ AcDbText
   0
 TEXT
   5
-118
+1A7
 330
 17
 100
@@ -9191,9 +12461,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-204.0
+300.0
  20
-151.6
+179.5
  30
 0.0
  40
@@ -9203,9 +12473,9 @@ l4
   7
 SHF
  11
-204.0
+300.0
  21
-151.6
+179.5
  31
 0.0
 100
@@ -9215,7 +12485,7 @@ AcDbText
   0
 TEXT
   5
-119
+1A8
 330
 17
 100
@@ -9225,9 +12495,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-256.0
+352.0
  20
-151.6
+179.5
  30
 0.0
  40
@@ -9239,9 +12509,9 @@ SHF
  72
 2
  11
-256.0
+352.0
  21
-151.6
+179.5
  31
 0.0
 100
@@ -9251,7 +12521,7 @@ AcDbText
   0
 TEXT
   5
-11A
+1A9
 330
 17
 100
@@ -9261,9 +12531,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-272.0
+368.0
  20
-151.6
+179.5
  30
 0.0
  40
@@ -9275,9 +12545,9 @@ SHF
  72
 2
  11
-272.0
+368.0
  21
-151.6
+179.5
  31
 0.0
 100
@@ -9287,7 +12557,7 @@ AcDbText
   0
 TEXT
   5
-11B
+1AA
 330
 17
 100
@@ -9297,9 +12567,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-288.0
+384.0
  20
-151.6
+179.5
  30
 0.0
  40
@@ -9311,9 +12581,9 @@ SHF
  72
 2
  11
-288.0
+384.0
  21
-151.6
+179.5
  31
 0.0
 100
@@ -9323,7 +12593,7 @@ AcDbText
   0
 LINE
   5
-11C
+1AB
 330
 17
 100
@@ -9335,21 +12605,21 @@ TABLE
 100
 AcDbLine
  10
-166.0
+262.0
  20
-140.8
+169.0
  30
 0.0
  11
-290.0
+386.0
  21
-140.8
+169.0
  31
 0.0
   0
 TEXT
   5
-11D
+1AC
 330
 17
 100
@@ -9359,9 +12629,9 @@ ZONE-D5
 100
 AcDbText
  10
-168.0
+264.0
  20
-144.4
+172.5
  30
 0.0
  40
@@ -9371,9 +12641,9 @@ D5
   7
 SHF
  11
-168.0
+264.0
  21
-144.4
+172.5
  31
 0.0
 100
@@ -9383,7 +12653,7 @@ AcDbText
   0
 TEXT
   5
-11E
+1AD
 330
 17
 100
@@ -9393,9 +12663,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-186.0
+282.0
  20
-144.4
+172.5
  30
 0.0
  40
@@ -9405,9 +12675,9 @@ D4
   7
 SHF
  11
-186.0
+282.0
  21
-144.4
+172.5
  31
 0.0
 100
@@ -9417,7 +12687,7 @@ AcDbText
   0
 TEXT
   5
-11F
+1AE
 330
 17
 100
@@ -9427,9 +12697,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-204.0
+300.0
  20
-144.4
+172.5
  30
 0.0
  40
@@ -9439,9 +12709,9 @@ l5
   7
 SHF
  11
-204.0
+300.0
  21
-144.4
+172.5
  31
 0.0
 100
@@ -9451,7 +12721,7 @@ AcDbText
   0
 TEXT
   5
-120
+1AF
 330
 17
 100
@@ -9461,9 +12731,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-256.0
+352.0
  20
-144.4
+172.5
  30
 0.0
  40
@@ -9475,9 +12745,9 @@ SHF
  72
 2
  11
-256.0
+352.0
  21
-144.4
+172.5
  31
 0.0
 100
@@ -9487,7 +12757,7 @@ AcDbText
   0
 TEXT
   5
-121
+1B0
 330
 17
 100
@@ -9497,9 +12767,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-272.0
+368.0
  20
-144.4
+172.5
  30
 0.0
  40
@@ -9511,9 +12781,9 @@ SHF
  72
 2
  11
-272.0
+368.0
  21
-144.4
+172.5
  31
 0.0
 100
@@ -9523,7 +12793,7 @@ AcDbText
   0
 TEXT
   5
-122
+1B1
 330
 17
 100
@@ -9533,9 +12803,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-288.0
+384.0
  20
-144.4
+172.5
  30
 0.0
  40
@@ -9547,9 +12817,9 @@ SHF
  72
 2
  11
-288.0
+384.0
  21
-144.4
+172.5
  31
 0.0
 100
@@ -9559,7 +12829,7 @@ AcDbText
   0
 LINE
   5
-123
+1B2
 330
 17
 100
@@ -9571,21 +12841,21 @@ TABLE
 100
 AcDbLine
  10
-166.0
+262.0
  20
-133.60000000000002
+162.0
  30
 0.0
  11
-290.0
+386.0
  21
-133.60000000000002
+162.0
  31
 0.0
   0
 TEXT
   5
-124
+1B3
 330
 17
 100
@@ -9595,9 +12865,9 @@ ZONE-D6
 100
 AcDbText
  10
-168.0
+264.0
  20
-137.20000000000002
+165.5
  30
 0.0
  40
@@ -9607,9 +12877,9 @@ D6
   7
 SHF
  11
-168.0
+264.0
  21
-137.20000000000002
+165.5
  31
 0.0
 100
@@ -9619,7 +12889,7 @@ AcDbText
   0
 TEXT
   5
-125
+1B4
 330
 17
 100
@@ -9629,9 +12899,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-186.0
+282.0
  20
-137.20000000000002
+165.5
  30
 0.0
  40
@@ -9641,9 +12911,9 @@ D4
   7
 SHF
  11
-186.0
+282.0
  21
-137.20000000000002
+165.5
  31
 0.0
 100
@@ -9653,7 +12923,7 @@ AcDbText
   0
 TEXT
   5
-126
+1B5
 330
 17
 100
@@ -9663,9 +12933,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-204.0
+300.0
  20
-137.20000000000002
+165.5
  30
 0.0
  40
@@ -9675,9 +12945,9 @@ l6
   7
 SHF
  11
-204.0
+300.0
  21
-137.20000000000002
+165.5
  31
 0.0
 100
@@ -9687,7 +12957,7 @@ AcDbText
   0
 TEXT
   5
-127
+1B6
 330
 17
 100
@@ -9697,9 +12967,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-256.0
+352.0
  20
-137.20000000000002
+165.5
  30
 0.0
  40
@@ -9711,9 +12981,9 @@ SHF
  72
 2
  11
-256.0
+352.0
  21
-137.20000000000002
+165.5
  31
 0.0
 100
@@ -9723,7 +12993,7 @@ AcDbText
   0
 TEXT
   5
-128
+1B7
 330
 17
 100
@@ -9733,9 +13003,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-272.0
+368.0
  20
-137.20000000000002
+165.5
  30
 0.0
  40
@@ -9747,9 +13017,9 @@ SHF
  72
 2
  11
-272.0
+368.0
  21
-137.20000000000002
+165.5
  31
 0.0
 100
@@ -9759,7 +13029,7 @@ AcDbText
   0
 TEXT
   5
-129
+1B8
 330
 17
 100
@@ -9769,9 +13039,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-288.0
+384.0
  20
-137.20000000000002
+165.5
  30
 0.0
  40
@@ -9783,9 +13053,9 @@ SHF
  72
 2
  11
-288.0
+384.0
  21
-137.20000000000002
+165.5
  31
 0.0
 100
@@ -9795,7 +13065,7 @@ AcDbText
   0
 LINE
   5
-12A
+1B9
 330
 17
 100
@@ -9807,21 +13077,21 @@ TABLE
 100
 AcDbLine
  10
-166.0
+262.0
  20
-126.39999999999999
+155.0
  30
 0.0
  11
-290.0
+386.0
  21
-126.39999999999999
+155.0
  31
 0.0
   0
 TEXT
   5
-12B
+1BA
 330
 17
 100
@@ -9831,9 +13101,9 @@ ZONE-D7
 100
 AcDbText
  10
-168.0
+264.0
  20
-130.0
+158.5
  30
 0.0
  40
@@ -9843,9 +13113,9 @@ D7
   7
 SHF
  11
-168.0
+264.0
  21
-130.0
+158.5
  31
 0.0
 100
@@ -9855,7 +13125,7 @@ AcDbText
   0
 TEXT
   5
-12C
+1BB
 330
 17
 100
@@ -9865,9 +13135,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-186.0
+282.0
  20
-130.0
+158.5
  30
 0.0
  40
@@ -9877,9 +13147,9 @@ D3
   7
 SHF
  11
-186.0
+282.0
  21
-130.0
+158.5
  31
 0.0
 100
@@ -9889,7 +13159,7 @@ AcDbText
   0
 TEXT
   5
-12D
+1BC
 330
 17
 100
@@ -9899,9 +13169,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-204.0
+300.0
  20
-130.0
+158.5
  30
 0.0
  40
@@ -9911,9 +13181,9 @@ l7
   7
 SHF
  11
-204.0
+300.0
  21
-130.0
+158.5
  31
 0.0
 100
@@ -9923,7 +13193,7 @@ AcDbText
   0
 TEXT
   5
-12E
+1BD
 330
 17
 100
@@ -9933,9 +13203,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-256.0
+352.0
  20
-130.0
+158.5
  30
 0.0
  40
@@ -9947,9 +13217,9 @@ SHF
  72
 2
  11
-256.0
+352.0
  21
-130.0
+158.5
  31
 0.0
 100
@@ -9959,7 +13229,7 @@ AcDbText
   0
 TEXT
   5
-12F
+1BE
 330
 17
 100
@@ -9969,9 +13239,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-272.0
+368.0
  20
-130.0
+158.5
  30
 0.0
  40
@@ -9983,9 +13253,9 @@ SHF
  72
 2
  11
-272.0
+368.0
  21
-130.0
+158.5
  31
 0.0
 100
@@ -9995,7 +13265,7 @@ AcDbText
   0
 TEXT
   5
-130
+1BF
 330
 17
 100
@@ -10005,9 +13275,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-288.0
+384.0
  20
-130.0
+158.5
  30
 0.0
  40
@@ -10019,9 +13289,9 @@ SHF
  72
 2
  11
-288.0
+384.0
  21
-130.0
+158.5
  31
 0.0
 100
@@ -10031,7 +13301,7 @@ AcDbText
   0
 LINE
   5
-131
+1C0
 330
 17
 100
@@ -10043,21 +13313,21 @@ TABLE
 100
 AcDbLine
  10
-166.0
+262.0
  20
-119.2
+148.0
  30
 0.0
  11
-290.0
+386.0
  21
-119.2
+148.0
  31
 0.0
   0
 TEXT
   5
-132
+1C1
 330
 17
 100
@@ -10067,9 +13337,9 @@ ZONE-D8
 100
 AcDbText
  10
-168.0
+264.0
  20
-122.80000000000001
+151.5
  30
 0.0
  40
@@ -10079,9 +13349,9 @@ D8
   7
 SHF
  11
-168.0
+264.0
  21
-122.80000000000001
+151.5
  31
 0.0
 100
@@ -10091,7 +13361,7 @@ AcDbText
   0
 TEXT
   5
-133
+1C2
 330
 17
 100
@@ -10101,9 +13371,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-186.0
+282.0
  20
-122.80000000000001
+151.5
  30
 0.0
  40
@@ -10113,9 +13383,9 @@ D3
   7
 SHF
  11
-186.0
+282.0
  21
-122.80000000000001
+151.5
  31
 0.0
 100
@@ -10125,7 +13395,7 @@ AcDbText
   0
 TEXT
   5
-134
+1C3
 330
 17
 100
@@ -10135,9 +13405,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-204.0
+300.0
  20
-122.80000000000001
+151.5
  30
 0.0
  40
@@ -10147,9 +13417,9 @@ l8
   7
 SHF
  11
-204.0
+300.0
  21
-122.80000000000001
+151.5
  31
 0.0
 100
@@ -10159,7 +13429,7 @@ AcDbText
   0
 TEXT
   5
-135
+1C4
 330
 17
 100
@@ -10169,9 +13439,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-256.0
+352.0
  20
-122.80000000000001
+151.5
  30
 0.0
  40
@@ -10183,9 +13453,9 @@ SHF
  72
 2
  11
-256.0
+352.0
  21
-122.80000000000001
+151.5
  31
 0.0
 100
@@ -10195,7 +13465,7 @@ AcDbText
   0
 TEXT
   5
-136
+1C5
 330
 17
 100
@@ -10205,9 +13475,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-272.0
+368.0
  20
-122.80000000000001
+151.5
  30
 0.0
  40
@@ -10219,9 +13489,9 @@ SHF
  72
 2
  11
-272.0
+368.0
  21
-122.80000000000001
+151.5
  31
 0.0
 100
@@ -10231,7 +13501,7 @@ AcDbText
   0
 TEXT
   5
-137
+1C6
 330
 17
 100
@@ -10241,9 +13511,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-288.0
+384.0
  20
-122.80000000000001
+151.5
  30
 0.0
  40
@@ -10255,9 +13525,9 @@ SHF
  72
 2
  11
-288.0
+384.0
  21
-122.80000000000001
+151.5
  31
 0.0
 100
@@ -10267,7 +13537,7 @@ AcDbText
   0
 LINE
   5
-138
+1C7
 330
 17
 100
@@ -10279,21 +13549,21 @@ TABLE
 100
 AcDbLine
  10
-166.0
+262.0
  20
-112.0
+141.0
  30
 0.0
  11
-290.0
+386.0
  21
-112.0
+141.0
  31
 0.0
   0
 TEXT
   5
-139
+1C8
 330
 17
 100
@@ -10303,9 +13573,9 @@ ZONE-D9
 100
 AcDbText
  10
-168.0
+264.0
  20
-115.6
+144.5
  30
 0.0
  40
@@ -10315,9 +13585,9 @@ D9
   7
 SHF
  11
-168.0
+264.0
  21
-115.6
+144.5
  31
 0.0
 100
@@ -10327,7 +13597,7 @@ AcDbText
   0
 TEXT
   5
-13A
+1C9
 330
 17
 100
@@ -10337,9 +13607,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-186.0
+282.0
  20
-115.6
+144.5
  30
 0.0
  40
@@ -10349,9 +13619,9 @@ D6
   7
 SHF
  11
-186.0
+282.0
  21
-115.6
+144.5
  31
 0.0
 100
@@ -10361,7 +13631,7 @@ AcDbText
   0
 TEXT
   5
-13B
+1CA
 330
 17
 100
@@ -10371,9 +13641,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-204.0
+300.0
  20
-115.6
+144.5
  30
 0.0
  40
@@ -10383,9 +13653,9 @@ l29
   7
 SHF
  11
-204.0
+300.0
  21
-115.6
+144.5
  31
 0.0
 100
@@ -10395,7 +13665,7 @@ AcDbText
   0
 TEXT
   5
-13C
+1CB
 330
 17
 100
@@ -10405,9 +13675,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-256.0
+352.0
  20
-115.6
+144.5
  30
 0.0
  40
@@ -10419,9 +13689,9 @@ SHF
  72
 2
  11
-256.0
+352.0
  21
-115.6
+144.5
  31
 0.0
 100
@@ -10431,7 +13701,7 @@ AcDbText
   0
 TEXT
   5
-13D
+1CC
 330
 17
 100
@@ -10441,9 +13711,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-272.0
+368.0
  20
-115.6
+144.5
  30
 0.0
  40
@@ -10455,9 +13725,9 @@ SHF
  72
 2
  11
-272.0
+368.0
  21
-115.6
+144.5
  31
 0.0
 100
@@ -10467,7 +13737,7 @@ AcDbText
   0
 TEXT
   5
-13E
+1CD
 330
 17
 100
@@ -10477,9 +13747,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-288.0
+384.0
  20
-115.6
+144.5
  30
 0.0
  40
@@ -10491,9 +13761,9 @@ SHF
  72
 2
  11
-288.0
+384.0
  21
-115.6
+144.5
  31
 0.0
 100
@@ -10503,7 +13773,7 @@ AcDbText
   0
 LINE
   5
-13F
+1CE
 330
 17
 100
@@ -10515,21 +13785,21 @@ TABLE
 100
 AcDbLine
  10
-166.0
+262.0
  20
-104.8
+134.0
  30
 0.0
  11
-290.0
+386.0
  21
-104.8
+134.0
  31
 0.0
   0
 TEXT
   5
-140
+1CF
 330
 17
 100
@@ -10539,9 +13809,9 @@ ZONE-D10
 100
 AcDbText
  10
-168.0
+264.0
  20
-108.4
+137.5
  30
 0.0
  40
@@ -10551,9 +13821,9 @@ D10
   7
 SHF
  11
-168.0
+264.0
  21
-108.4
+137.5
  31
 0.0
 100
@@ -10563,7 +13833,7 @@ AcDbText
   0
 TEXT
   5
-141
+1D0
 330
 17
 100
@@ -10573,9 +13843,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-186.0
+282.0
  20
-108.4
+137.5
  30
 0.0
  40
@@ -10585,9 +13855,9 @@ D6
   7
 SHF
  11
-186.0
+282.0
  21
-108.4
+137.5
  31
 0.0
 100
@@ -10597,7 +13867,7 @@ AcDbText
   0
 TEXT
   5
-142
+1D1
 330
 17
 100
@@ -10607,9 +13877,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-204.0
+300.0
  20
-108.4
+137.5
  30
 0.0
  40
@@ -10619,9 +13889,9 @@ l30
   7
 SHF
  11
-204.0
+300.0
  21
-108.4
+137.5
  31
 0.0
 100
@@ -10631,7 +13901,7 @@ AcDbText
   0
 TEXT
   5
-143
+1D2
 330
 17
 100
@@ -10641,9 +13911,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-256.0
+352.0
  20
-108.4
+137.5
  30
 0.0
  40
@@ -10655,9 +13925,9 @@ SHF
  72
 2
  11
-256.0
+352.0
  21
-108.4
+137.5
  31
 0.0
 100
@@ -10667,7 +13937,7 @@ AcDbText
   0
 TEXT
   5
-144
+1D3
 330
 17
 100
@@ -10677,9 +13947,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-272.0
+368.0
  20
-108.4
+137.5
  30
 0.0
  40
@@ -10691,9 +13961,9 @@ SHF
  72
 2
  11
-272.0
+368.0
  21
-108.4
+137.5
  31
 0.0
 100
@@ -10703,7 +13973,7 @@ AcDbText
   0
 TEXT
   5
-145
+1D4
 330
 17
 100
@@ -10713,9 +13983,9 @@ TEXT-MAIN
 100
 AcDbText
  10
-288.0
+384.0
  20
-108.4
+137.5
  30
 0.0
  40
@@ -10727,9 +13997,9 @@ SHF
  72
 2
  11
-288.0
+384.0
  21
-108.4
+137.5
  31
 0.0
 100
@@ -10739,7 +14009,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-146
+1D5
 330
 17
 100
@@ -10755,25 +14025,25 @@ AcDbPolyline
  70
 1
  10
-166.0
+262.0
  20
-184.0
+211.0
  10
-290.0
+386.0
  20
-184.0
+211.0
  10
-290.0
+386.0
  20
-97.6
+127.0
  10
-166.0
+262.0
  20
-97.6
+127.0
   0
 LINE
   5
-147
+1D6
 330
 17
 100
@@ -10785,21 +14055,21 @@ TABLE
 100
 AcDbLine
  10
-184.0
+280.0
  20
-184.0
+211.0
  30
 0.0
  11
-184.0
+280.0
  21
-97.6
+127.0
  31
 0.0
   0
 LINE
   5
-148
+1D7
 330
 17
 100
@@ -10811,21 +14081,21 @@ TABLE
 100
 AcDbLine
  10
-202.0
+298.0
  20
-184.0
+211.0
  30
 0.0
  11
-202.0
+298.0
  21
-97.6
+127.0
  31
 0.0
   0
 LINE
   5
-149
+1D8
 330
 17
 100
@@ -10837,21 +14107,21 @@ TABLE
 100
 AcDbLine
  10
-236.0
+332.0
  20
-184.0
+211.0
  30
 0.0
  11
-236.0
+332.0
  21
-97.6
+127.0
  31
 0.0
   0
 LINE
   5
-14A
+1D9
 330
 17
 100
@@ -10863,21 +14133,21 @@ TABLE
 100
 AcDbLine
  10
-258.0
+354.0
  20
-184.0
+211.0
  30
 0.0
  11
-258.0
+354.0
  21
-97.6
+127.0
  31
 0.0
   0
 LINE
   5
-14B
+1DA
 330
 17
 100
@@ -10889,21 +14159,21 @@ TABLE
 100
 AcDbLine
  10
-274.0
+370.0
  20
-184.0
+211.0
  30
 0.0
  11
-274.0
+370.0
  21
-97.6
+127.0
  31
 0.0
   0
 TEXT
   5
-14C
+1DB
 330
 17
 100
@@ -10913,9 +14183,9 @@ TABLE
 100
 AcDbText
  10
-168.0
+264.0
  20
-101.19999999999999
+130.5
  30
 0.0
  40
@@ -10925,9 +14195,9 @@ TOTAL
   7
 SHF
  11
-168.0
+264.0
  21
-101.19999999999999
+130.5
  31
 0.0
 100
@@ -10937,7 +14207,7 @@ AcDbText
   0
 TEXT
   5
-14D
+1DC
 330
 17
 100
@@ -10947,9 +14217,9 @@ TEXT-SUB
 100
 AcDbText
  10
-186.0
+282.0
  20
-101.19999999999999
+130.5
  30
 0.0
  40
@@ -10959,9 +14229,9 @@ AcDbText
   7
 SHF
  11
-186.0
+282.0
  21
-101.19999999999999
+130.5
  31
 0.0
 100
@@ -10971,7 +14241,7 @@ AcDbText
   0
 TEXT
   5
-14E
+1DD
 330
 17
 100
@@ -10981,9 +14251,9 @@ TABLE
 100
 AcDbText
  10
-256.0
+352.0
  20
-101.19999999999999
+130.5
  30
 0.0
  40
@@ -10995,9 +14265,9 @@ SHF
  72
 2
  11
-256.0
+352.0
  21
-101.19999999999999
+130.5
  31
 0.0
 100
@@ -11007,7 +14277,7 @@ AcDbText
   0
 TEXT
   5
-14F
+1DE
 330
 17
 100
@@ -11017,9 +14287,9 @@ TABLE
 100
 AcDbText
  10
-272.0
+368.0
  20
-101.19999999999999
+130.5
  30
 0.0
  40
@@ -11031,9 +14301,9 @@ SHF
  72
 2
  11
-272.0
+368.0
  21
-101.19999999999999
+130.5
  31
 0.0
 100
@@ -11043,7 +14313,7 @@ AcDbText
   0
 TEXT
   5
-150
+1DF
 330
 17
 100
@@ -11053,9 +14323,9 @@ TABLE
 100
 AcDbText
  10
-166.0
+262.0
  20
-88.6
+120.0
  30
 0.0
  40
@@ -11065,9 +14335,9 @@ LEGEND
   7
 SHF
  11
-166.0
+262.0
  21
-88.6
+120.0
  31
 0.0
 100
@@ -11075,7 +14345,7 @@ AcDbText
   0
 INSERT
   5
-151
+1E0
 330
 17
 100
@@ -11087,15 +14357,19 @@ AcDbBlockReference
   2
 SOURCE
  10
-171.5
+267.5
  20
-80.1
+114.5
  30
 0.0
+ 41
+0.6
+ 42
+0.6
   0
 TEXT
   5
-153
+1E2
 330
 17
 100
@@ -11105,21 +14379,21 @@ TEXT-SUB
 100
 AcDbText
  10
-180.0
+276.0
  20
-80.1
+114.5
  30
 0.0
  40
-2.3
+2.2
   1
-Substation / feeder source
+Substation / feeder source (bus sourcebus)
   7
 SHF
  11
-180.0
+276.0
  21
-80.1
+114.5
  31
 0.0
 100
@@ -11129,7 +14403,7 @@ AcDbText
   0
 INSERT
   5
-154
+1E3
 330
 17
 100
@@ -11141,15 +14415,19 @@ AcDbBlockReference
   2
 RECLOSER
  10
-171.5
+267.5
  20
-70.6
+108.5
  30
 0.0
+ 41
+0.55
+ 42
+0.55
   0
 TEXT
   5
-156
+1E5
 330
 17
 100
@@ -11159,21 +14437,21 @@ TEXT-SUB
 100
 AcDbText
  10
-180.0
+276.0
  20
-70.6
+108.5
  30
 0.0
  40
-2.3
+2.2
   1
 Feeder-head recloser (zone D1)
   7
 SHF
  11
-180.0
+276.0
  21
-70.6
+108.5
  31
 0.0
 100
@@ -11183,7 +14461,7 @@ AcDbText
   0
 INSERT
   5
-157
+1E6
 330
 17
 100
@@ -11195,15 +14473,19 @@ AcDbBlockReference
   2
 SW_NC
  10
-171.5
+267.5
  20
-62.099999999999994
+102.5
  30
 0.0
+ 41
+0.55
+ 42
+0.55
   0
 TEXT
   5
-159
+1E8
 330
 17
 100
@@ -11213,21 +14495,307 @@ TEXT-SUB
 100
 AcDbText
  10
-180.0
+276.0
  20
-62.099999999999994
+102.5
  30
 0.0
  40
-2.3
+2.2
   1
-Automated switch (5%-load placement rule)
+Measuring device at each zone head (study's 5%-load rule)
   7
 SHF
  11
-180.0
+276.0
  21
-62.099999999999994
+102.5
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+  0
+LINE
+  5
+1E9
+330
+17
+100
+AcDbEntity
+  8
+TEXT-MAIN
+370
+50
+100
+AcDbLine
+ 10
+263.0
+ 20
+97.7
+ 30
+0.0
+ 11
+272.0
+ 21
+97.7
+ 31
+0.0
+  0
+LINE
+  5
+1EA
+330
+17
+100
+AcDbEntity
+  8
+TEXT-MAIN
+370
+35
+100
+AcDbLine
+ 10
+263.0
+ 20
+96.5
+ 30
+0.0
+ 11
+272.0
+ 21
+96.5
+ 31
+0.0
+  0
+LINE
+  5
+1EB
+330
+17
+100
+AcDbEntity
+  8
+TEXT-MAIN
+370
+18
+100
+AcDbLine
+ 10
+263.0
+ 20
+95.3
+ 30
+0.0
+ 11
+272.0
+ 21
+95.3
+ 31
+0.0
+  0
+TEXT
+  5
+1EC
+330
+17
+100
+AcDbEntity
+  8
+TEXT-SUB
+100
+AcDbText
+ 10
+276.0
+ 20
+96.5
+ 30
+0.0
+ 40
+2.2
+  1
+3-phase line (heavy), 2-phase, 1-phase (light); colour = zone
+  7
+SHF
+ 11
+276.0
+ 21
+96.5
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+  0
+INSERT
+  5
+1ED
+330
+17
+100
+AcDbEntity
+  8
+DEV-REG
+100
+AcDbBlockReference
+  2
+REG
+ 10
+267.5
+ 20
+90.5
+ 30
+0.0
+ 41
+0.6
+ 42
+0.6
+  0
+TEXT
+  5
+1EF
+330
+17
+100
+AcDbEntity
+  8
+TEXT-SUB
+100
+AcDbText
+ 10
+276.0
+ 20
+90.5
+ 30
+0.0
+ 40
+2.2
+  1
+Voltage regulator (1)
+  7
+SHF
+ 11
+276.0
+ 21
+90.5
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+  0
+INSERT
+  5
+1F0
+330
+17
+100
+AcDbEntity
+  8
+DEV-XF
+100
+AcDbBlockReference
+  2
+XF
+ 10
+267.5
+ 20
+84.5
+ 30
+0.0
+ 41
+0.8
+ 42
+0.8
+  0
+TEXT
+  5
+1F2
+330
+17
+100
+AcDbEntity
+  8
+TEXT-SUB
+100
+AcDbText
+ 10
+276.0
+ 20
+84.5
+ 30
+0.0
+ 40
+2.2
+  1
+Transformer (2)
+  7
+SHF
+ 11
+276.0
+ 21
+84.5
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+  0
+INSERT
+  5
+1F3
+330
+17
+100
+AcDbEntity
+  8
+LOADS
+100
+AcDbBlockReference
+  2
+LOAD
+ 10
+267.5
+ 20
+78.5
+ 30
+0.0
+ 41
+1.4
+ 42
+1.4
+  0
+TEXT
+  5
+1F5
+330
+17
+100
+AcDbEntity
+  8
+TEXT-SUB
+100
+AcDbText
+ 10
+276.0
+ 20
+78.5
+ 30
+0.0
+ 40
+2.2
+  1
+Load point (25)
+  7
+SHF
+ 11
+276.0
+ 21
+78.5
  31
 0.0
 100
@@ -11237,9 +14805,9 @@ AcDbText
   0
 VIEWPORT
   5
-15F
+1FB
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11341,9 +14909,9 @@ AcDbViewport
   0
 LWPOLYLINE
   5
-160
+1FC
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11377,9 +14945,9 @@ AcDbPolyline
   0
 VIEWPORT
   5
-161
+1FD
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11403,9 +14971,9 @@ AcDbViewport
  69
 3
  12
-154.0
+189.0
  22
-115.0
+111.5
  13
 0.0
  23
@@ -11437,7 +15005,7 @@ AcDbViewport
  44
 0.0
  45
-181.7478787878788
+252.70424242424244
  50
 0.0
  51
@@ -11481,9 +15049,9 @@ AcDbViewport
   0
 LINE
   5
-162
+1FE
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11509,9 +15077,9 @@ AcDbLine
   0
 LINE
   5
-163
+1FF
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11537,9 +15105,9 @@ AcDbLine
   0
 LINE
   5
-164
+200
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11565,9 +15133,9 @@ AcDbLine
   0
 LINE
   5
-165
+201
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11593,9 +15161,9 @@ AcDbLine
   0
 TEXT
   5
-166
+202
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11627,9 +15195,9 @@ AcDbText
   0
 TEXT
   5
-167
+203
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11647,7 +15215,7 @@ AcDbText
  40
 3.1
   1
-Zone-level one-line diagram (10 FLISR zones)
+One-line diagram, every line (10 FLISR zones)
   7
 SHF
  11
@@ -11661,9 +15229,9 @@ AcDbText
   0
 TEXT
   5
-168
+204
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11695,9 +15263,9 @@ AcDbText
   0
 TEXT
   5
-169
+205
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11729,9 +15297,9 @@ AcDbText
   0
 TEXT
   5
-16A
+206
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11763,9 +15331,9 @@ AcDbText
   0
 TEXT
   5
-16B
+207
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11797,9 +15365,9 @@ AcDbText
   0
 TEXT
   5
-16C
+208
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11831,9 +15399,9 @@ AcDbText
   0
 TEXT
   5
-16D
+209
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11865,9 +15433,9 @@ AcDbText
   0
 TEXT
   5
-16E
+20A
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11885,7 +15453,7 @@ AcDbText
  40
 2.5
   1
-OpenDSS official circuit (ieee37)
++ feeder_details.json · OpenDSS ieee37
   7
 SHF
  11
@@ -11899,9 +15467,9 @@ AcDbText
   0
 TEXT
   5
-16F
+20B
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11933,9 +15501,9 @@ AcDbText
   0
 TEXT
   5
-170
+20C
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -11953,7 +15521,7 @@ AcDbText
  40
 2.5
   1
-Scale: NTS (zone-tree schematic)
+Scale: NTS (OpenDSS bus coordinates)
   7
 SHF
  11
@@ -11967,9 +15535,9 @@ AcDbText
   0
 TEXT
   5
-171
+20D
 330
-15B
+1F7
 100
 AcDbEntity
  67
@@ -12099,7 +15667,7 @@ Model
   3
 A3 ONE-LINE
 350
-15E
+1FA
   0
 DICTIONARY
   5
@@ -12965,7 +16533,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-174
+210
   0
 DICTIONARYVAR
   5
@@ -19531,7 +23099,7 @@ strokes_ogs.tif
   0
 LAYOUT
   5
-15E
+1FA
 330
 D
 100
@@ -19653,13 +23221,13 @@ A3 ONE-LINE
  76
 1
 330
-15B
+1F7
 331
-15F
+1FB
   0
 DICTIONARYVAR
   5
-174
+210
 330
 2D
 100

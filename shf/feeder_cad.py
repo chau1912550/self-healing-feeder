@@ -1,13 +1,16 @@
-"""Zone-level A3 one-line DXF drawings for the 11 other test feeders (AutoCAD).
+"""Branch-level A3 one-line DXF drawings for the 11 other test feeders (AutoCAD).
 
-Drawn directly from results/feeders/feeder_maps.json (built by scripts/export_feeder_maps.py
-from the official OpenDSS test circuits), so every zone name, parent link, load kW, bus count,
-switch line and voltage matches the report and technical paper verbatim.
+Drawn directly from results/feeders/feeder_maps.json (bus positions from the OpenDSS bus coordinates,
+lines, zones), results/feeders/feeder_details.json (phases, switches, regulators, transformers,
+capacitors, loads and underground cables per line or bus) and the normally-open ties of
+results/feeders/replay.json, so every line of each published test circuit is on the sheet, coloured by
+its switching zone, next to the zone schedule. Buses without coordinates in the OpenDSS model are drawn
+at their nearest upstream bus (scripts/export_feeder_maps.py), as on the web pages.
 
     python scripts/export_feeder_onelines.py --dxf-only    # -> cad/oneline_<feeder>.dxf (11 files)
-    python scripts/export_feeder_onelines.py --register    # -> + AutoCAD .dwg & exports/*.pdf, registered
+    python scripts/export_feeder_onelines.py --register    # -> + AutoCAD .dwg & exports/*.pdf/.png, registered
 
-IEEE 123-bus already has its bus-level one-line diagram in shf/cad.py (cad/feeder_oneline.dxf).
+IEEE 123-bus has its own bus-level one-line diagram in shf/cad.py (cad/feeder_oneline.dxf).
 """
 from __future__ import annotations
 
@@ -22,6 +25,8 @@ from ezdxf.enums import TextEntityAlignment
 from . import cad, config
 
 MAPS_JSON = config.RESULTS / "feeders" / "feeder_maps.json"
+DETAILS_JSON = config.RESULTS / "feeders" / "feeder_details.json"
+REPLAY_JSON = config.RESULTS / "feeders" / "replay.json"
 OUT_DIR = config.ROOT / "cad"
 
 # The 11 official test feeders outside IEEE 123-bus (which has bus-level cad/feeder_oneline.dxf).
@@ -47,12 +52,21 @@ PALETTE = (
 )
 
 TEXT_STYLE = cad.TEXT_STYLE
+MAP_W, MAP_H = 250.0, 205.0          # drawing area of the network on the A3 sheet (mm, model space)
+
+
+def _inputs(maps_path: Path = MAPS_JSON) -> list[Path]:
+    """Every file a drawing is made from; details and replay sit next to the map file."""
+    return [maps_path, maps_path.with_name(DETAILS_JSON.name), maps_path.with_name(REPLAY_JSON.name)]
 
 
 def input_sha256(maps_path: Path = MAPS_JSON) -> str:
-    """Fingerprint of results/feeders/feeder_maps.json (stored in each DXF header)."""
+    """Fingerprint of the files the drawings are made from (stored in each DXF header)."""
     h = hashlib.sha256()
-    h.update(maps_path.read_bytes().replace(b"\r\n", b"\n"))
+    for f in _inputs(maps_path):
+        if f.exists():
+            h.update(f.name.encode())
+            h.update(f.read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
 
 
@@ -60,8 +74,8 @@ def dxf_path(feeder_id: str, out_dir: Path = OUT_DIR) -> Path:
     return out_dir / f"oneline_{feeder_id}.dxf"
 
 
-def asset_id(feeder_id: str) -> str:
-    return f"oneline-{feeder_id.replace('_', '-')}-pdf"
+def asset_id(feeder_id: str, kind: str = "pdf") -> str:
+    return f"oneline-{feeder_id.replace('_', '-')}-{kind}"
 
 
 def drawn_from(feeder_id: str, out_dir: Path = OUT_DIR) -> str | None:
@@ -79,6 +93,8 @@ def _text(space, s: str, xy, height: float, layer: str, align=TextEntityAlignmen
 
 
 def _add_blocks(doc) -> None:
+    """Symbols drawn around (0, 0) in millimetres, colour BYBLOCK; inserted with a scale that suits the
+    density of each network. Shapes follow the IEEE 123-bus sheet (shf/cad.py)."""
     byblock = {"color": 0, "lineweight": -2}
     sq = lambda a: [(-a, -a), (a, -a), (a, a), (-a, a)]  # noqa: E731
 
@@ -91,10 +107,34 @@ def _add_blocks(doc) -> None:
     b.add_lwpolyline(sq(3.2), close=True, dxfattribs=byblock)
     _text(b, "R", (0, 0), 3.6, "0", TextEntityAlignment.MIDDLE_CENTER, color=0)
 
-    b = doc.blocks.new("SW_NC")
+    b = doc.blocks.new("SW_NC")      # measuring device / automated switch at a zone head: filled square
     b.add_lwpolyline(sq(2.6), close=True, dxfattribs=byblock)
     hatch = b.add_hatch(color=0)
     hatch.paths.add_polyline_path(sq(2.6), is_closed=True)
+
+    b = doc.blocks.new("SW_EL")      # switch element in the OpenDSS model: hollow square
+    b.add_lwpolyline(sq(2.0), close=True, dxfattribs=byblock)
+
+    b = doc.blocks.new("SW_NO")      # normally-open tie: hollow square with a gap mark
+    b.add_lwpolyline(sq(2.6), close=True, dxfattribs=byblock)
+    b.add_line((-2.6, -2.6), (2.6, 2.6), dxfattribs=byblock)
+
+    b = doc.blocks.new("REG")        # voltage regulator
+    b.add_circle((0, 0), 2.6, dxfattribs=byblock)
+    _text(b, "VR", (0, 0), 2.0, "0", TextEntityAlignment.MIDDLE_CENTER, color=0)
+
+    b = doc.blocks.new("XF")         # transformer: two touching circles
+    b.add_circle((-1.0, 0), 1.4, dxfattribs=byblock)
+    b.add_circle((1.0, 0), 1.4, dxfattribs=byblock)
+
+    b = doc.blocks.new("CAP")        # shunt capacitor to ground, hanging below its bus
+    for seg in [((0, 0), (0, -3.0)), ((-2.2, -3.0), (2.2, -3.0)), ((-2.2, -4.2), (2.2, -4.2)), ((0, -4.2), (0, -6.4)),
+                ((-1.8, -6.4), (1.8, -6.4)), ((-1.1, -7.2), (1.1, -7.2)), ((-0.4, -8.0), (0.4, -8.0))]:
+        b.add_line(*seg, dxfattribs=byblock)
+
+    b = doc.blocks.new("LOAD")       # small arrow into the load
+    hatch = b.add_hatch(color=0)
+    hatch.paths.add_polyline_path([(0, -1.0), (0.9, 0.6), (-0.9, 0.6)], is_closed=True)
 
 
 def _fmt_kv(kv: float) -> str:
@@ -105,8 +145,10 @@ def _fmt_kv(kv: float) -> str:
     return f"{kv:.2f}".rstrip("0").rstrip(".")
 
 
-def build_feeder_oneline(feeder_id: str, fdata: dict) -> ezdxf.document.Drawing:
-    """Build a deterministic A3 landscape zone-level one-line diagram DXF (units: mm)."""
+def build_feeder_oneline(feeder_id: str, fdata: dict, det: dict | None = None, ties: dict | None = None) -> ezdxf.document.Drawing:
+    """Build a deterministic A3 landscape one-line DXF (units: mm): every line of the feeder at its OpenDSS
+    position, coloured by switching zone, with its devices, next to the zone schedule and a legend."""
+    det, ties = det or {}, ties or {}
     doc = ezdxf.new("R2018", setup=True, units=4)   # units: millimetres
     doc.styles.add(TEXT_STYLE, font="arial.ttf")
     doc.header["$LWDISPLAY"] = 1
@@ -114,10 +156,16 @@ def build_feeder_oneline(feeder_id: str, fdata: dict) -> ezdxf.document.Drawing:
     doc.header["$PSLTSCALE"] = 0
 
     base_layers = {
-        "BUS-TRUNK": (7, 40, "zone-tree orthogonal trunk connections"),
-        "SOURCE": (1, 35, "feeder source / substation"),
+        "SOURCE": (7, 35, "feeder source / substation"),
         "DEV-RECLOSER": (1, 35, "feeder-head recloser"),
-        "DEV-SWITCH": (7, 30, "automated sectionalizing switches"),
+        "DEV-SWITCH": (7, 30, "measuring devices at the zone heads (study's placement rule)"),
+        "DEV-SW-MODEL": (8, 18, "switch elements in the OpenDSS model"),
+        "DEV-TIE": (1, 25, "normally-open tie switches in the OpenDSS model"),
+        "DEV-REG": (4, 18, "voltage regulators"),
+        "DEV-XF": (8, 9, "transformers"),
+        "DEV-CAP": (5, 18, "capacitor banks"),
+        "LOADS": (8, 9, "load points"),
+        "TEXT-BUS": (8, 9, "bus names"),
         "TEXT-MAIN": (7, 18, "primary labels and zone names"),
         "TEXT-SUB": (8, 13, "secondary metadata (kW, buses, line)"),
         "TABLE": (7, 20, "zone schedule table and legend"),
@@ -128,142 +176,153 @@ def build_feeder_oneline(feeder_id: str, fdata: dict) -> ezdxf.document.Drawing:
         lay.description = desc
 
     zones: list[dict] = list(fdata["zones"])
-    z_index = {z["name"]: i for i, z in enumerate(zones)}
-    zone_rgb = {}
     for i, z in enumerate(zones):
-        rgb = cad._rgb(PALETTE[i % len(PALETTE)])
-        zone_rgb[z["name"]] = rgb
-        lay = doc.layers.add(f"ZONE-{z['name']}", color=7, lineweight=35)
-        lay.rgb = rgb
-        lay.description = f"zone {z['name']} busbar and symbol"
+        lay = doc.layers.add(f"ZONE-{z['name']}", color=7, lineweight=-3)
+        lay.rgb = cad._rgb(PALETTE[i % len(PALETTE)])
+        lay.description = f"lines of switching zone {z['name']}"
 
     _add_blocks(doc)
     msp = doc.modelspace()
+    buses, edges = fdata["buses"], fdata["edges"]
+    kinds, phases, ug = det.get("edge_kind", ""), det.get("edge_phases", []), set(det.get("ug_edges", []))
 
-    # Depth-first radial order matching docs/study/feeders.js drawOneLine()
-    kids: dict[str, list[str]] = {}
-    for z in zones:
-        par = z.get("parent") or "__src"
-        kids.setdefault(par, []).append(z["name"])
-    order: list[str] = []
-    depth_of: dict[str, int] = {}
+    # the network: OpenDSS coordinates (already rescaled to 0..1000 by export_feeder_maps.py) fitted into the map area
+    xs, ys = [b[1] for b in buses], [b[2] for b in buses]
+    bx0, bx1, by0, by1 = min(xs), max(xs), min(ys), max(ys)
+    k = min(MAP_W / ((bx1 - bx0) or 1), MAP_H / ((by1 - by0) or 1))
+    ox, oy = (MAP_W - (bx1 - bx0) * k) / 2, (MAP_H - (by1 - by0) * k) / 2
 
-    def walk(node: str, d: int) -> None:
-        order.append(node)
-        depth_of[node] = d
-        for ch in kids.get(node, []):
-            walk(ch, d + 1)
+    def P(i: int) -> tuple[float, float]:
+        return (round(ox + (buses[i][1] - bx0) * k, 3), round(oy + (buses[i][2] - by0) * k, 3))
 
-    walk("__src", 0)
-    # Append any orphan zone defensively (never drop a zone)
-    for z in zones:
-        if z["name"] not in depth_of:
-            order.append(z["name"])
-            depth_of[z["name"]] = 1
+    lens = sorted(math.dist(P(a), P(b)) for a, b, _z in edges if a != b)
+    med = lens[len(lens) // 2] if lens else 5.0
+    dense = len(edges) > 1500
+    sym = max(0.16, min(0.6, med / 7.0))                   # scale of the small symbols, from the typical span length
+    lw = {3: 25, 2: 18, 1: 9} if dense else {3: 50, 2: 35, 1: 18}
 
-    n_rows = len(order)
-    row_h = 14.0 if n_rows <= 12 else (11.5 if n_rows <= 16 else 10.0)
-    indent = 14.0
-    x0, y_top = 18.0, n_rows * row_h + 26.0
-    y_of = {node: y_top - idx * row_h for idx, node in enumerate(order)}
-    x_of = {node: x0 + depth_of[node] * indent for node in order}
+    def zname(zi):
+        return zones[zi]["name"] if zi is not None and 0 <= zi < len(zones) else None
 
-    # Section heading above tree
+    for e, (a, b, zi) in enumerate(edges):
+        if a == b:
+            continue
+        zn = zname(zi)
+        ph = phases[e] if e < len(phases) else 3
+        attrs = {"layer": f"ZONE-{zn}" if zn else "SOURCE", "lineweight": lw.get(ph, 18)}
+        if e in ug:
+            attrs["linetype"] = "DASHED"
+            attrs["ltscale"] = 2.0
+        msp.add_line(P(a), P(b), dxfattribs=attrs)
+
+    n_dev = {"S": 0, "R": 0, "T": 0}
+    sym_of = {"S": ("SW_EL", "DEV-SW-MODEL"), "R": ("REG", "DEV-REG"), "T": ("XF", "DEV-XF")}
+    for e, (a, b, _zi) in enumerate(edges):
+        kd = kinds[e] if e < len(kinds) else "L"
+        if kd not in n_dev:
+            continue
+        n_dev[kd] += 1
+        (x1, y1), (x2, y2) = P(a), P(b)
+        blk, lay = sym_of[kd]
+        msp.add_blockref(blk, ((x1 + x2) / 2, (y1 + y2) / 2), dxfattribs={"layer": lay, "xscale": sym, "yscale": sym})
+    for bi, _kw in det.get("loads", []):
+        if 0 <= bi < len(buses):
+            msp.add_blockref("LOAD", P(bi), dxfattribs={"layer": "LOADS", "xscale": sym, "yscale": sym})
+    caps = [c for c in det.get("caps", []) if 0 <= c[0] < len(buses)]
+    for bi, kvar in caps:
+        cs = max(sym, 0.35)
+        msp.add_blockref("CAP", P(bi), dxfattribs={"layer": "DEV-CAP", "xscale": cs, "yscale": cs})
+        if not dense:
+            x, y = P(bi)
+            _text(msp, f"{kvar:,.0f} kvar", (x + 1.4, y - 2.6), 1.5, "DEV-CAP", TextEntityAlignment.MIDDLE_LEFT)
+    name_at = {b[0]: i for i, b in enumerate(buses)}
+    tie_n = 0
+    for tname, t in sorted(ties.items()):
+        if t.get("bus1") in name_at and t.get("bus2") in name_at:
+            pa, pb = P(name_at[t["bus1"]]), P(name_at[t["bus2"]])
+            msp.add_line(pa, pb, dxfattribs={"layer": "DEV-TIE", "linetype": "DASHED", "ltscale": 2.0})
+            mid = ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
+            msp.add_blockref("SW_NO", mid, dxfattribs={"layer": "DEV-TIE", "xscale": 0.7, "yscale": 0.7})
+            _text(msp, f"{t.get('line', tname)} N.O.", (mid[0] + 2.4, mid[1] + 1.6), 1.8, "DEV-TIE", TextEntityAlignment.BOTTOM_LEFT)
+            tie_n += 1
+    if len(buses) <= 60:
+        for i, b in enumerate(buses):
+            x, y = P(i)
+            _text(msp, str(b[0]), (x + 0.9, y + 0.9), 1.5, "TEXT-BUS", TextEntityAlignment.BOTTOM_LEFT)
+
+    # zone heads: the measuring device the study placed at each zone's first bus, and the zone's name and load
+    head_name = next((z["name"] for z in zones if not z.get("parent")), zones[0]["name"] if zones else None)
+    for i, z in enumerate(zones):
+        if z.get("start") is None or not (0 <= z["start"] < len(buses)):
+            continue
+        hx, hy = P(z["start"])
+        lay = f"ZONE-{z['name']}"
+        if z["name"] == head_name:
+            msp.add_blockref("RECLOSER", (hx, hy), dxfattribs={"layer": "DEV-RECLOSER", "xscale": 0.55, "yscale": 0.55})
+        else:
+            msp.add_blockref("SW_NC", (hx, hy), dxfattribs={"layer": lay, "xscale": 0.55, "yscale": 0.55})
+        members = [P(j) for j, b in enumerate(buses) if b[3] == i]
+        if members:
+            cx = sum(p[0] for p in members) / len(members)
+            cy = sum(p[1] for p in members) / len(members)
+            lx, ly = min(members, key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2)
+        else:
+            lx, ly = hx, hy
+        _text(msp, z["name"], (lx + 1.6, ly + 2.8), 3.2, lay, TextEntityAlignment.BOTTOM_LEFT)
+        _text(msp, f"{float(z['kw']):,.0f} kW", (lx + 1.6, ly + 1.2), 2.0, lay, TextEntityAlignment.TOP_LEFT)
+
+    # source at the head bus
+    head_bus = fdata.get("head_bus", 0)
+    if not (0 <= head_bus < len(buses)):
+        head_bus = 0
+    sx, sy = P(head_bus)
+    msp.add_blockref("SOURCE", (sx - 7.0, sy), dxfattribs={"layer": "SOURCE", "xscale": 0.8, "yscale": 0.8})
+    msp.add_line((sx - 3.0, sy), (sx, sy), dxfattribs={"layer": "SOURCE", "lineweight": 35})
+
     label = str(fdata["label"])
     root_bus = str(fdata["root"])
     kv_s = _fmt_kv(float(fdata["root_kv_ll"]))
     hz_s = f"{int(round(float(fdata['hz'])))}"
     total_kw = sum(float(z["kw"]) for z in zones)
-    total_buses = int(fdata.get("buses_drawn", len(fdata.get("buses", []))))
+    total_buses = int(fdata.get("buses_drawn", len(buses)))
+    _text(msp, f"{label.upper()} ONE-LINE DIAGRAM", (0.0, MAP_H + 15.0), 4.6, "TEXT-MAIN")
+    sub = (f"Source bus {root_bus} · {kv_s} kV L-L · {hz_s} Hz · {len(zones)} zones · {total_kw:,.0f} kW · "
+           f"{total_buses:,} buses · {len(edges):,} lines at their OpenDSS bus coordinates (official model, simulation only)")
+    _text(msp, sub, (0.0, MAP_H + 8.5), 2.4, "TEXT-SUB")
+    if float(fdata.get("coord_share", 1)) < 1:
+        _text(msp, f"{100 * float(fdata['coord_share']):.1f}% of the buses have coordinates in the model; "
+                   "the others are drawn at their nearest upstream bus.", (0.0, MAP_H + 4.0), 2.2, "TEXT-SUB")
 
-    _text(msp, f"{label.upper()} — ZONE-LEVEL ONE-LINE DIAGRAM",
-          (x0 - 4.0, y_top + 14.0), 4.6, "TEXT-MAIN")
-    _text(msp, f"Source bus {root_bus} · {kv_s} kV L-L · {hz_s} Hz · {len(zones)} zones · {total_kw:,.0f} kW · {total_buses:,} buses (OpenDSS official model, simulation only)",
-          (x0 - 4.0, y_top + 7.5), 2.7, "TEXT-SUB")
-
-    # Source symbol at top of tree
-    sx, sy = x_of["__src"], y_of["__src"]
-    msp.add_blockref("SOURCE", (sx, sy), dxfattribs={"layer": "SOURCE"})
-    _text(msp, f"SOURCE  {root_bus}  ({kv_s} kV · {hz_s} Hz)",
-          (sx + 8.5, sy), 3.4, "TEXT-MAIN", TextEntityAlignment.MIDDLE_LEFT)
-
-    # Orthogonal tree wires & zone nodes
-    max_tree_x = sx + 95.0
-    for node in order[1:]:
-        z = zones[z_index[node]]
-        par = z.get("parent") or "__src"
-        if par not in x_of:
-            par = "__src"
-        px = x_of[par]
-        py = y_of[par] - (5.0 if par == "__src" else 3.0)
-        cx, cy = x_of[node], y_of[node]
-        lay = f"ZONE-{node}"
-        # Vertical trunk drop from parent to child row, then horizontal feed to switch symbol
-        msp.add_line((px, py), (px, cy), dxfattribs={"layer": "BUS-TRUNK", "lineweight": 35})
-        msp.add_line((px, cy), (cx - 3.2, cy), dxfattribs={"layer": lay, "lineweight": 40})
-        # Switch symbol (RECLOSER for head zone attached directly to source, SW_NC otherwise)
-        blk = "RECLOSER" if par == "__src" and node == zones[0]["name"] else "SW_NC"
-        msp.add_blockref(blk, (cx, cy), dxfattribs={"layer": lay})
-        # Short feeder busbar stub extending right of switch
-        stub_x = cx + 10.0
-        msp.add_line((cx + 3.2, cy), (stub_x, cy), dxfattribs={"layer": lay, "lineweight": 50})
-        # Primary zone name + concise engineering specs
-        z_kv = _fmt_kv(float(z.get("kv_ll", fdata["root_kv_ll"])))
-        z_kw = float(z["kw"])
-        z_bus = int(z["buses"])
-        z_line = str(z.get("line", ""))
-        _text(msp, node, (stub_x + 2.5, cy), 3.4, lay, TextEntityAlignment.MIDDLE_LEFT)
-        spec = f"{z_kw:,.0f} kW · {z_bus:,} buses · {z_kv} kV" + (f" · {z_line}" if z_line else "")
-        _text(msp, spec, (stub_x + 15.5, cy), 2.5, "TEXT-SUB", TextEntityAlignment.MIDDLE_LEFT)
-        max_tree_x = max(max_tree_x, stub_x + 15.5 + len(spec) * 1.65)
-
-    # Zone schedule table to the right of the radial tree
-    tx = max(max_tree_x + 14.0, x0 + 148.0)
+    # zone schedule table to the right of the map
+    tx = MAP_W + 12.0
     col_w = [18.0, 18.0, 34.0, 22.0, 16.0, 16.0]
     headers = ["ZONE", "UPSTREAM", "SWITCH LINE", "LOAD (kW)", "BUSES", "kV"]
     tw = sum(col_w)
-    tr_h = 7.2 if len(zones) <= 13 else 6.0
-    t_top = y_top + 4.0
+    tr_h = 7.0 if len(zones) <= 13 else 5.6
+    t_top = MAP_H + 6.0
     _text(msp, "ZONE SCHEDULE (5%-LOAD PLACEMENT RULE)", (tx, t_top + 4.0), 3.0, "TABLE")
-
-    # Table header row
-    msp.add_lwpolyline(
-        [(tx, t_top), (tx + tw, t_top), (tx + tw, t_top - tr_h), (tx, t_top - tr_h)],
-        close=True, dxfattribs={"layer": "TABLE", "lineweight": 30},
-    )
+    msp.add_lwpolyline([(tx, t_top), (tx + tw, t_top), (tx + tw, t_top - tr_h), (tx, t_top - tr_h)],
+                       close=True, dxfattribs={"layer": "TABLE", "lineweight": 30})
     cx_col = tx
     for h_txt, w in zip(headers, col_w):
         _text(msp, h_txt, (cx_col + 2.0, t_top - tr_h / 2), 2.2, "TABLE", TextEntityAlignment.MIDDLE_LEFT)
         cx_col += w
-
-    # Table body rows
     for idx, z in enumerate(zones):
         ry0 = t_top - (idx + 1) * tr_h
         ry1 = ry0 - tr_h
         msp.add_line((tx, ry1), (tx + tw, ry1), dxfattribs={"layer": "TABLE", "lineweight": 13})
-        vals = [
-            z["name"],
-            z.get("parent") or "Source",
-            str(z.get("line", "-"))[:18],
-            f"{float(z['kw']):,.0f}",
-            f"{int(z['buses']):,}",
-            _fmt_kv(float(z.get("kv_ll", fdata["root_kv_ll"]))),
-        ]
+        vals = [z["name"], z.get("parent") or "Source", str(z.get("line", "-"))[:18], f"{float(z['kw']):,.0f}",
+                f"{int(z['buses']):,}", _fmt_kv(float(z.get("kv_ll", fdata["root_kv_ll"])))]
         cx_col = tx
         for j, (val, w) in enumerate(zip(vals, col_w)):
             align = TextEntityAlignment.MIDDLE_RIGHT if j >= 3 else TextEntityAlignment.MIDDLE_LEFT
             px_t = cx_col + w - 2.0 if j >= 3 else cx_col + 2.0
-            lay_t = f"ZONE-{z['name']}" if j == 0 else "TEXT-MAIN"
-            _text(msp, val, (px_t, (ry0 + ry1) / 2), 2.2, lay_t, align)
+            _text(msp, val, (px_t, (ry0 + ry1) / 2), 2.2, f"ZONE-{z['name']}" if j == 0 else "TEXT-MAIN", align)
             cx_col += w
-
-    # Table total row & vertical gridlines
     t_bot = t_top - (len(zones) + 1) * tr_h
     tot_bot = t_bot - tr_h
-    msp.add_lwpolyline(
-        [(tx, t_top), (tx + tw, t_top), (tx + tw, tot_bot), (tx, tot_bot)],
-        close=True, dxfattribs={"layer": "TABLE", "lineweight": 25},
-    )
+    msp.add_lwpolyline([(tx, t_top), (tx + tw, t_top), (tx + tw, tot_bot), (tx, tot_bot)],
+                       close=True, dxfattribs={"layer": "TABLE", "lineweight": 25})
     cx_col = tx
     for w in col_w[:-1]:
         cx_col += w
@@ -273,21 +332,44 @@ def build_feeder_oneline(feeder_id: str, fdata: dict) -> ezdxf.document.Drawing:
     _text(msp, f"{total_kw:,.0f}", (tx + sum(col_w[:4]) - 2.0, (t_bot + tot_bot) / 2), 2.3, "TABLE", TextEntityAlignment.MIDDLE_RIGHT)
     _text(msp, f"{total_buses:,}", (tx + sum(col_w[:5]) - 2.0, (t_bot + tot_bot) / 2), 2.3, "TABLE", TextEntityAlignment.MIDDLE_RIGHT)
 
-    # Compact legend under the zone schedule table
-    ly = tot_bot - 9.0
+    # legend under the table: only what this sheet shows, each with its count
+    n_ug = len([e for e in ug if 0 <= e < len(edges)])
+    rows = [("SOURCE", "SOURCE", 0.6, f"Substation / feeder source (bus {root_bus})"),
+            ("RECLOSER", "DEV-RECLOSER", 0.55, f"Feeder-head recloser (zone {head_name})"),
+            ("SW_NC", "DEV-SWITCH", 0.55, "Measuring device at each zone head (study's 5%-load rule)"),
+            ("line3", None, None, "3-phase line (heavy), 2-phase, 1-phase (light); colour = zone")]
+    if n_ug:
+        rows.append(("ug", None, None, f"Underground cable, line code ug_ ({n_ug:,} sections)"))
+    if n_dev["S"]:
+        rows.append(("SW_EL", "DEV-SW-MODEL", 0.6, f"Switch element in the OpenDSS model ({n_dev['S']:,})"))
+    if tie_n:
+        rows.append(("SW_NO", "DEV-TIE", 0.6, f"Normally-open tie in the OpenDSS model ({tie_n})"))
+    if n_dev["R"]:
+        rows.append(("REG", "DEV-REG", 0.6, f"Voltage regulator ({n_dev['R']:,})"))
+    if n_dev["T"]:
+        rows.append(("XF", "DEV-XF", 0.8, f"Transformer ({n_dev['T']:,})"))
+    if caps:
+        rows.append(("CAP", "DEV-CAP", 0.5, f"Capacitor bank ({len(caps):,})"))
+    if det.get("loads"):
+        rows.append(("LOAD", "LOADS", 1.4, f"Load point ({len(det['loads']):,})"))
+    step = 6.0 if len(zones) <= 13 else 5.2
+    ly = tot_bot - 7.0
     _text(msp, "LEGEND", (tx, ly), 2.8, "TABLE")
-    msp.add_blockref("SOURCE", (tx + 5.5, ly - 8.5), dxfattribs={"layer": "SOURCE"})
-    _text(msp, "Substation / feeder source", (tx + 14.0, ly - 8.5), 2.3, "TEXT-SUB", TextEntityAlignment.MIDDLE_LEFT)
-    msp.add_blockref("RECLOSER", (tx + 5.5, ly - 18.0), dxfattribs={"layer": "DEV-RECLOSER"})
-    _text(msp, "Feeder-head recloser (zone D1)", (tx + 14.0, ly - 18.0), 2.3, "TEXT-SUB", TextEntityAlignment.MIDDLE_LEFT)
-    msp.add_blockref("SW_NC", (tx + 5.5, ly - 26.5), dxfattribs={"layer": "DEV-SWITCH"})
-    _text(msp, "Automated switch (5%-load placement rule)", (tx + 14.0, ly - 26.5), 2.3, "TEXT-SUB", TextEntityAlignment.MIDDLE_LEFT)
+    for r, (blk, lay, sc, txt) in enumerate(rows):
+        y = ly - 5.5 - r * step
+        if blk == "line3":
+            for j, w in enumerate((50, 35, 18)):
+                yy = y + 1.2 - j * 1.2
+                msp.add_line((tx + 1.0, yy), (tx + 10.0, yy), dxfattribs={"layer": "TEXT-MAIN", "lineweight": w})
+        elif blk == "ug":
+            msp.add_line((tx + 1.0, y), (tx + 10.0, y), dxfattribs={"layer": "TEXT-MAIN", "linetype": "DASHED", "ltscale": 2.0, "lineweight": 25})
+        else:
+            msp.add_blockref(blk, (tx + 5.5, y), dxfattribs={"layer": lay, "xscale": sc, "yscale": sc})
+        _text(msp, txt, (tx + 14.0, y), 2.2, "TEXT-SUB", TextEntityAlignment.MIDDLE_LEFT)
+    leg_bot = ly - 5.5 - len(rows) * step
 
-    # Model-space extents & paper-space A3 ONE-LINE layout
-    x_min = x0 - 10.0
-    x_max = tx + tw + 10.0
-    y_min = min(y_of[order[-1]] - 12.0, ly - 34.0)
-    y_max = y_top + 22.0
+    x_min, x_max = -14.0, tx + tw + 6.0
+    y_min, y_max = min(-4.0, leg_bot - 2.0), MAP_H + 22.0
     doc.header["$EXTMIN"] = (x_min, y_min, 0)
     doc.header["$EXTMAX"] = (x_max, y_max, 0)
     doc.set_modelspace_vport(height=(y_max - y_min) * 1.05, center=((x_min + x_max) / 2, (y_min + y_max) / 2))
@@ -318,11 +400,11 @@ def _sheet(doc, ext: tuple[float, float, float, float], feeder_id: str, fdata: d
     hz_s = f"{int(round(float(fdata['hz'])))}"
     cells = [
         (f"{str(fdata['label']).upper()} ({kv_s} kV · {hz_s} Hz)",
-         [f"Zone-level one-line diagram ({len(fdata['zones'])} FLISR zones)",
+         [f"One-line diagram, every line ({len(fdata['zones'])} FLISR zones)",
           f"{total_kw:,.0f} kW total load · {total_buses:,} buses drawn"]),
         ("PROJECT", ["Self-Healing Feeder (FLISR study)", "Simulation only, not a field drawing"]),
-        ("DRAWN FROM", ["results/feeders/feeder_maps.json", f"OpenDSS official circuit ({feeder_id})"]),
-        ("SHEET", ["Scale: NTS (zone-tree schematic)", "Author: C. Nguyen · Sheet 1 of 1"]),
+        ("DRAWN FROM", ["results/feeders/feeder_maps.json", f"+ feeder_details.json · OpenDSS {feeder_id}"]),
+        ("SHEET", ["Scale: NTS (OpenDSS bus coordinates)", "Author: C. Nguyen · Sheet 1 of 1"]),
     ]
     for (title, lines), xa, _xb in zip(cells, cols, cols[1:]):
         _text(lay, title, (xa + 3.0, m + tb - 7.0), 4.0 if xa == m else 3.0, "TITLE")
@@ -334,9 +416,12 @@ def export_one(feeder_id: str, out_path: Path | None = None, maps_path: Path = M
     data = json.loads(maps_path.read_text(encoding="utf-8"))
     if feeder_id not in data["feeders"]:
         raise KeyError(f"feeder {feeder_id!r} not in {maps_path}")
-    doc = build_feeder_oneline(feeder_id, data["feeders"][feeder_id])
+    _maps, det_path, rep_path = _inputs(maps_path)
+    det = json.loads(det_path.read_text(encoding="utf-8"))["feeders"].get(feeder_id, {}) if det_path.exists() else {}
+    rep = json.loads(rep_path.read_text(encoding="utf-8"))["feeders"].get(feeder_id, {}) if rep_path.exists() else {}
+    doc = build_feeder_oneline(feeder_id, data["feeders"][feeder_id], det, rep.get("ties", {}))
     doc.header.custom_vars.append("SHF_INPUT_SHA256", input_sha256(maps_path))
-    doc.header.custom_vars.append("SHF_SOURCE", "scripts/export_feeder_onelines.py from results/feeders/feeder_maps.json")
+    doc.header.custom_vars.append("SHF_SOURCE", "scripts/export_feeder_onelines.py from results/feeders/feeder_maps.json, feeder_details.json, replay.json")
     path = out_path or dxf_path(feeder_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     fixed = ezdxf.options.write_fixed_meta_data_for_testing

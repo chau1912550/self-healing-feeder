@@ -1,5 +1,6 @@
-"""Generate A3 zone-level one-line DXF drawings (and optionally AutoCAD DWG + PDF exports)
-for all 11 test feeders beyond IEEE 123-bus, directly from results/feeders/feeder_maps.json.
+"""Generate A3 one-line DXF drawings (and optionally AutoCAD DWG + PDF + PNG exports) for all 11 test
+feeders beyond IEEE 123-bus: every line at its OpenDSS bus coordinates, coloured by switching zone, drawn
+from results/feeders/feeder_maps.json, feeder_details.json and the ties of replay.json (shf/feeder_cad.py).
 
     .venv\\Scripts\\python scripts\\export_feeder_onelines.py --dxf-only
     .venv\\Scripts\\python scripts\\export_feeder_onelines.py --register
@@ -60,15 +61,18 @@ def main() -> None:
             ],
             readonly=False,
         )
-        for p in (dwg, pdf):
+        png = ROOT / "exports" / f"oneline_{fid}.png"
+        ax.run(exe, dwg, [ax.plot("PublishToWeb PNG.pc3", "QHD (2560.00 x 1440.00 Pixels)", png, raster=True)], readonly=True)
+        for p in (dwg, pdf, png):
             if not p.exists() or p.stat().st_mtime < t_one - 1:
                 sys.exit(f"{p.relative_to(ROOT)} was not written by AutoCAD")
         print(f"  {fid:12s} -> {dwg.relative_to(ROOT)} ({dwg.stat().st_size / 1e3:.0f} kB), "
-              f"{pdf.relative_to(ROOT)} ({pdf.stat().st_size / 1e3:.0f} kB)")
+              f"{pdf.relative_to(ROOT)} ({pdf.stat().st_size / 1e3:.0f} kB), {png.relative_to(ROOT)} ({png.stat().st_size / 1e3:.0f} kB)")
         if args.register:
-            aid = feeder_cad.asset_id(fid)
-            assets.register(aid)
-            print(f"    registered {aid}")
+            for kind in ("pdf", "png"):
+                aid = feeder_cad.asset_id(fid, kind)
+                assets.register(aid)
+                print(f"    registered {aid}")
 
     print(f"done ({len(targets)} feeders in {time.time() - t0:.0f} s)")
 

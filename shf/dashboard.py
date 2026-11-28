@@ -688,8 +688,8 @@ PUBLISHED = [  # (published name, source, English, Vietnamese)
      "One-line diagram of the feeder and its 10 zones, drawn in AutoCAD from this study's data (A3).",
      "Sơ đồ một sợi của tuyến và 10 zone, vẽ bằng AutoCAD từ dữ liệu của nghiên cứu này (khổ A3)."),
     *[(f"oneline_{fid}.pdf", config.ROOT / "exports" / f"oneline_{fid}.pdf",
-       f"Zone-level A3 one-line diagram for {fid.replace('_', ' ').upper()} (AutoCAD, from results/feeders/feeder_maps.json).",
-       f"Sơ đồ một sợi cấp vùng khổ A3 cho {fid.replace('_', ' ').upper()} (AutoCAD, từ results/feeders/feeder_maps.json).")
+       f"A3 one-line diagram for {fid.replace('_', ' ').upper()}, every line at its OpenDSS bus coordinates (AutoCAD, from results/feeders/).",
+       f"Sơ đồ một sợi khổ A3 cho {fid.replace('_', ' ').upper()}, mọi đường dây theo tọa độ bus OpenDSS (AutoCAD, từ results/feeders/).")
       for fid in ("ieee34", "ieee37", "ieee13", "eu_lv", "ieee8500", "epri_ckt5",
                   "epri_ckt7", "epri_ckt24", "epri_j1", "epri_k1", "epri_m1")],
     ("feeder_geometry.json", config.RESULTS / "feeder_geometry.json",
@@ -1212,28 +1212,57 @@ def oneline_figure(root=config.ROOT) -> str:
     items = {a["id"]: a for a in assets.load(root / "workflow.toml")}
     reg = assets.registered(root / "exports" / "registered.json")
     fresh = lambda a: a is not None and assets.status(a, root, reg)[0] is True  # noqa: E731
-    png = items.get("oneline-png")
-    if not fresh(png):
+    from . import feeder_cad
+    # IEEE 123 (bus-level sheet, shf/cad.py) first, then every other test feeder whose AutoCAD export is fresh
+    sheets = [("ieee123", "IEEE 123", items.get("oneline-png"), items.get("oneline-pdf"), "feeder-oneline.png", "feeder_oneline.pdf")]
+    labels = {"ieee34": "IEEE 34", "ieee37": "IEEE 37", "ieee13": "IEEE 13", "eu_lv": "EU LV", "ieee8500": "IEEE 8500",
+              "epri_ckt5": "EPRI Ckt5", "epri_ckt7": "EPRI Ckt7", "epri_ckt24": "EPRI Ckt24", "epri_j1": "EPRI J1",
+              "epri_k1": "EPRI K1", "epri_m1": "EPRI M1"}
+    sheets += [(fid, labels.get(fid, fid), items.get(feeder_cad.asset_id(fid, "png")), items.get(feeder_cad.asset_id(fid, "pdf")),
+                f"oneline-{fid}.png", f"oneline_{fid}.pdf") for fid in feeder_cad.OTHER_FEEDERS]
+    shown = []
+    for fid, lab, png, pdf, img_name, pdf_name in sheets:
+        if not fresh(png):
+            continue
+        img = root / "docs" / "images" / img_name
+        img.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root / png["export"], img)
+        head = img.read_bytes()[:24]   # PNG IHDR: width and height, so the page reserves the space (no jump on load)
+        w, h = (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")) if head[:8] == b"\x89PNG\r\n\x1a\n" else (16, 9)
+        alt = ("One-line diagram of the IEEE 123-bus feeder with its 10 switching zones" if fid == "ieee123"
+               else f"One-line diagram of the {lab} test feeder: every line at its OpenDSS position, coloured by switching zone")
+        pic = (f'<img src="images/{img_name}" width="{w}" height="{h}" alt="{alt}" loading="lazy" '
+               f'style="width:100%;height:auto;display:block;border-radius:8px">')
+        if fresh(pdf):
+            pic = f'<a href="data/{pdf_name}" target="_blank" rel="noopener">{pic}</a>'
+        shown.append((fid, lab, pic, fresh(pdf)))
+    if not shown:
         return ""
-    img = root / "docs" / "images" / "feeder-oneline.png"
-    img.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(root / png["export"], img)
-    has_pdf = fresh(items.get("oneline-pdf"))
-    head = img.read_bytes()[:24]   # PNG IHDR: width and height, so the page reserves the space (no jump on load)
-    w, h = (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")) if head[:8] == b"\x89PNG\r\n\x1a\n" else (16, 9)
-    pic = (f'<img src="images/feeder-oneline.png" width="{w}" height="{h}" alt="One-line diagram of the IEEE 123-bus '
-           f'feeder with its 10 switching zones" loading="lazy" style="width:100%;height:auto;display:block;border-radius:8px">')
-    if has_pdf:
-        pic = f'<a href="data/feeder_oneline.pdf" target="_blank" rel="noopener">{pic}</a>'
-    note = TB("Drawn from the same results as this page (scripts/export_oneline_dxf.py) and saved and plotted in "
-              "AutoCAD (scripts/autocad_export.py). Heavy lines are 3-phase, light lines 1-phase, dashed lines "
-              "underground cable." + (" Click it for the A3 PDF." if has_pdf else ""),
-              "Vẽ từ cùng kết quả với trang này (scripts/export_oneline_dxf.py), rồi lưu và in bằng AutoCAD "
-              "(scripts/autocad_export.py). Nét đậm là 3 pha, nét mảnh là 1 pha, nét đứt là cáp ngầm."
-              + (" Nhấp vào để mở PDF khổ A3." if has_pdf else ""),
+    has_pdf = any(x[3] for x in shown)
+    if len(shown) == 1:
+        body = shown[0][2]
+    else:
+        btns = "".join(f'<button type="button" data-ol="{fid}" aria-pressed="{str(i == 0).lower()}">{lab}</button>'
+                       for i, (fid, lab, _p, _d) in enumerate(shown))
+        figs = "".join(f'<div data-olf="{fid}"{"" if i == 0 else " hidden"}>{pic}</div>' for i, (fid, _l, pic, _d) in enumerate(shown))
+        body = (f'<div class="ol-pick" role="group" aria-label="Test feeder">{btns}</div>{figs}'
+                '<script>(function(){var g=document.currentScript.parentNode;g.querySelectorAll("[data-ol]").forEach(function(b){'
+                'b.addEventListener("click",function(){g.querySelectorAll("[data-ol]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});'
+                'g.querySelectorAll("[data-olf]").forEach(function(f){f.hidden=f.getAttribute("data-olf")!==b.getAttribute("data-ol");});});});})();</script>')
+    many = len(shown) > 1
+    note = TB(("IEEE 123 is drawn bus by bus from the same results as this page (scripts/export_oneline_dxf.py)"
+               + ("; the other test feeders from results/feeders/feeder_maps.json and feeder_details.json "
+                  "(scripts/export_feeder_onelines.py), every line at its OpenDSS bus coordinates and coloured by its switching zone" if many else "")
+               + ". Each sheet is saved and plotted in AutoCAD. Heavy lines are 3-phase, light lines 1-phase, dashed lines "
+               "underground cable." + (" Click a drawing for its A3 PDF." if has_pdf else "")),
+              ("IEEE 123 được vẽ theo từng bus từ cùng kết quả với trang này (scripts/export_oneline_dxf.py)"
+               + ("; các lưới thử khác từ results/feeders/feeder_maps.json và feeder_details.json "
+                  "(scripts/export_feeder_onelines.py), mọi đường dây đặt theo tọa độ bus trong OpenDSS và tô màu theo vùng đóng cắt" if many else "")
+               + ". Mỗi bản vẽ được lưu và in bằng AutoCAD. Nét đậm là 3 pha, nét mảnh là 1 pha, nét đứt là cáp ngầm."
+               + (" Nhấp vào bản vẽ để mở PDF khổ A3." if has_pdf else "")),
               "p", "note")
     return (f'<h3>{T("One-line diagram (AutoCAD)", "Sơ đồ một sợi (AutoCAD)")}</h3>'
-            + xbox("oneline", pic) + note + f'<h3>{T("Zone table", "Bảng zone")}</h3>')
+            + xbox("oneline", body) + note + f'<h3>{T("Zone table", "Bảng zone")}</h3>')
 
 
 def _feeder_oneline_links(root=config.ROOT) -> str:
@@ -1255,7 +1284,7 @@ def _feeder_oneline_links(root=config.ROOT) -> str:
         return ""
     joined = " · ".join(links)
     return TB(
-        f'<b>AutoCAD A3 zone-level one-line PDFs ({len(links)} other circuits):</b> {joined}.',
+        f'<b>AutoCAD A3 one-line PDFs ({len(links)} other circuits):</b> {joined}.',
         f'<b>Bản vẽ sơ đồ một sợi A3 AutoCAD ({len(links)} mạch còn lại, PDF):</b> {joined}.',
         "p", "note",
     )
@@ -5102,6 +5131,9 @@ ul.kt li { margin: 4px 0; } ul.kt li b { font-weight: 650; }
 .fm-seg button { font: 600 12.5px inherit; border: 0; background: transparent; color: var(--ink2); padding: 4px 10px; cursor: pointer; }
 .fm-seg button + button { border-left: 1px solid var(--border); }
 .fm-seg button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.ol-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.ol-pick button { font: 600 13px inherit; border: 1px solid var(--border); background: transparent; color: var(--ink2); padding: 5px 11px; border-radius: 6px; cursor: pointer; min-height: 32px; }
+.ol-pick button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
 .fm-stage { min-height: 320px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); overflow: hidden; }
 .fm-stage canvas { display: block; touch-action: none; }
 .fm-wait { font-size: 13.5px; color: var(--muted); padding: 16px; margin: 0; }
