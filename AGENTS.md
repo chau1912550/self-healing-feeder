@@ -112,7 +112,7 @@ Hourly study: `data/external/pjm/AEP_hourly.csv` (or the Kaggle input) → `scri
 .venv\Scripts\python scripts\load_shape.py           # hourly study: needs AEP_hourly.csv (see notebooks/kaggle_hourly.ipynb)
 .venv\Scripts\python scripts\hourly_restoration.py   # ~20 s, after run.py and load_shape.py
 .venv\Scripts\python scripts\export_feeder_maps.py   # ~3 s, map/3D/one-line drawing data of every test feeder -> results/feeders/
-.venv\Scripts\python scripts\export_feeder_details.py # ~3 s, phases, switches, transformers, loads, capacitors, regulators per drawn edge/bus for the 3D view -> results/feeders/feeder_details.json
+.venv\Scripts\python scripts\export_feeder_details.py # ~3 s, phases, switches, transformers, loads, capacitors, regulators, underground cables (line code ug_…) per drawn edge/bus for the 3D view -> results/feeders/feeder_details.json
 .venv\Scripts\python scripts\export_oneline_dxf.py   # ~2 s, one-line DXF for AutoCAD from results/
 .venv\Scripts\python scripts\autocad_export.py --register  # ~5 s, AutoCAD saves the DWG and plots PDF + PNG (needs AutoCAD)
 .venv\Scripts\python scripts\spice_run.py --register  # ~5 s, LTspice circuits from OpenDSS values -> exports/, results/spice/ (needs LTspice)

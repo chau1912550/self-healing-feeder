@@ -77,6 +77,12 @@
     "registered": "2026-11-27",
     "from_sha256": "dcba5620b2830b6d76ee1713242199457061169c7a46f639fe3af00c05299eb2"
   },
+  "fusion-world-assets": {
+    "source_sha256": "b8d786441368d81db2390716dae41962814c23abac776e0f4d1843cd18c0e568",
+    "export_sha256": "2651d8dbfaff457206aac50d45aacf09f0400756c4f0e827b51110eca1d3dbff",
+    "registered": "2026-11-28",
+    "from_sha256": "f67eb6cb194c0c4e70d9a9277cdb343344460907931a2034cd2020b96defc093"
+  },
   "mech-auto-switch-glb": {
     "source_sha256": "4afcda7a4b9aaab496d87b0b8fbcc36049a576035a36ddb39a7475488bd8310b",
     "export_sha256": "ffbcac773cfc07dc23342a9a1210a608cc1ab8f3d9deed2a1da4f4bfac7075bb",

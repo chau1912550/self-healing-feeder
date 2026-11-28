@@ -372,7 +372,7 @@ body.narrow .hdr-info{flex-basis:100%}
 </template>
 
 <script src="../study/data.js" defer></script>
-<script src="feeder3d.js?v=20261128e" defer></script>
+<script src="feeder3d.js?v=20261128y" defer></script>
 <script>
 window.addEventListener("DOMContentLoaded", async () => {
 "use strict";
@@ -1026,8 +1026,8 @@ function paint3d() {
     ch.querySelector("i").style.background = ZST[st][1]; ch.querySelector("small").textContent = rep ? ZST[st][0] : `${fmt(z.kw)} kW`; ch.classList.toggle("sel", k === selz); });
   const dot = (col, txt) => `<span><i style="background:${col}"></i>${txt}</span>`;
   $("tw-leg").innerHTML = (rep && twLayer === "state" ? Object.values(ZST).map(([t1, col]) => dot(col, t1)).join("") : twLayer === "zone" ? `<span>${tr("Line and district colour by zone", "Màu dây và khu vực theo vùng")}</span>` : `<span>${tr("Every zone energized (no replay incidents)", "Mọi vùng có điện (không có sự cố phát lại)")}</span>`)
-    + dot(hex(P.sw), `${tr("switches", "dao")} ${c.switches}`) + dot(hex(P.reg), `${tr("regulators", "điều áp")} ${c.regulators}`) + dot(hex(P.xf), `${tr("transformers", "máy biến áp")} ${c.transformers}`) + dot(hex(P.cap), `${tr("capacitors", "tụ")} ${c.caps}`)
-    + `<span>${tr("buildings = load points", "nhà = điểm tải")} ${fmt(c.buildings)}</span><span class="ill">${tr("Map from the OpenDSS bus coordinates (rescaled, no units, north up). Roads, districts, buildings, hills, trees and birds are illustration.", "Bản đồ theo tọa độ bus trong OpenDSS (đã quy đổi, không có đơn vị, hướng bắc lên trên). Đường, khu vực, nhà, đồi, cây, chim là minh họa.")}</span>`;
+    + dot(hex(P.sw), `${tr("switches", "dao")} ${c.switches}`) + dot(hex(P.reg), `${tr("regulators", "điều áp")} ${c.regulators}`) + dot(hex(P.xf), `${tr("transformers", "máy biến áp")} ${c.transformers}`) + dot(hex(P.cap), `${tr("capacitors", "tụ")} ${c.caps}`) + (c.ug ? dot(tw.ugColour, tr(`underground cable sections ${fmt(c.ug)} (line code ug_…; riser poles and pad-mounted units follow from it)`, `đoạn cáp ngầm ${fmt(c.ug)} (mã dây ug_…; cột chuyển nổi–ngầm và tủ đặt nền suy ra từ đó)`)) : "")
+    + `<span>${tr("buildings = load points", "nhà = điểm tải")} ${fmt(c.buildings)}</span><span class="ill">${tr("Map from the OpenDSS bus coordinates (rescaled, no units, north up). One building per load point, its kind from the load's kW band; pole kind from the line's phase count. Pole spacing, cable pit covers, roads, districts, hills, trees, street lights, cars and birds are illustration.", "Bản đồ theo tọa độ bus trong OpenDSS (đã quy đổi, không có đơn vị, hướng bắc lên trên). Mỗi điểm tải là một nhà, loại nhà theo dải kW của tải; loại cột theo số pha của đường dây. Khoảng cách cột, nắp hố cáp, đường, khu vực, đồi, cây, đèn đường, xe và chim là minh họa.")}</span>`;
   $("tw-sub").textContent = `${m.label} · ${fmt(c.lines)} ${tr("line sections", "đoạn nối")} · ${m.zones.length} ${tr("zones", "vùng")}`;
 }
 pool.t3d.querySelectorAll("[data-th]").forEach(b => { b.classList.toggle("on", b.dataset.th === twTheme); b.addEventListener("click", () => { twTheme = b.dataset.th; store.set("scene", twTheme); pool.t3d.querySelectorAll("[data-th]").forEach(x => x.classList.toggle("on", x === b)); ensure3D(); }); });

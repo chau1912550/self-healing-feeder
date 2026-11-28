@@ -1,0 +1,527 @@
+{
+  "what": "Object kit for the Monitor's 3D world, built by mech/fusion/world_assets.py in Autodesk Fusion. Illustrative presentation parts with round dimensions: not real equipment, not real buildings, no study numbers. 'kind' says whether the page places the part from data, from a fixed rule on data (derived) or as illustration.",
+  "up_axis": "z",
+  "stl_units": "Fusion document units; scale each part to size_m",
+  "parts": {
+    "pole_3ph": {
+      "group": "overhead",
+      "kind": "data",
+      "rule": "edge_phases = 3",
+      "roles": {
+        "wood": "pole_3ph_wood.stl",
+        "ins": "pole_3ph_ins.stl"
+      },
+      "size_m": [
+        2.4,
+        0.4,
+        12.0
+      ],
+      "triangles": {
+        "wood": 124,
+        "ins": 208
+      },
+      "triangles_total": 332,
+      "budget": 400
+    },
+    "pole_2ph": {
+      "group": "overhead",
+      "kind": "data",
+      "rule": "edge_phases = 2",
+      "roles": {
+        "wood": "pole_2ph_wood.stl",
+        "ins": "pole_2ph_ins.stl"
+      },
+      "size_m": [
+        1.5,
+        0.4,
+        12.0
+      ],
+      "triangles": {
+        "wood": 60,
+        "ins": 148
+      },
+      "triangles_total": 208,
+      "budget": 300
+    },
+    "pole_1ph": {
+      "group": "overhead",
+      "kind": "data",
+      "rule": "edge_phases = 1",
+      "roles": {
+        "wood": "pole_1ph_wood.stl",
+        "ins": "pole_1ph_ins.stl"
+      },
+      "size_m": [
+        0.4,
+        0.5,
+        12.05
+      ],
+      "triangles": {
+        "wood": 44,
+        "ins": 88
+      },
+      "triangles_total": 132,
+      "budget": 250
+    },
+    "pole_deadend": {
+      "group": "overhead",
+      "kind": "derived",
+      "rule": "end of a line (bus with one branch) or a turn of more than 30 degrees",
+      "roles": {
+        "wood": "pole_deadend_wood.stl",
+        "ins": "pole_deadend_ins.stl",
+        "guy": "pole_deadend_guy.stl"
+      },
+      "size_m": [
+        2.4,
+        7.0,
+        12.0
+      ],
+      "triangles": {
+        "wood": 92,
+        "ins": 324,
+        "guy": 48
+      },
+      "triangles_total": 464,
+      "budget": 500
+    },
+    "pole_tap": {
+      "group": "overhead",
+      "kind": "derived",
+      "rule": "bus with three or more branches",
+      "roles": {
+        "wood": "pole_tap_wood.stl",
+        "ins": "pole_tap_ins.stl"
+      },
+      "size_m": [
+        2.4,
+        2.4,
+        12.0
+      ],
+      "triangles": {
+        "wood": 92,
+        "ins": 300
+      },
+      "triangles_total": 392,
+      "budget": 500
+    },
+    "pole_riser": {
+      "group": "underground",
+      "kind": "derived",
+      "rule": "bus joining an overhead section to a cable section (line code with 'ug')",
+      "roles": {
+        "wood": "pole_riser_wood.stl",
+        "ins": "pole_riser_ins.stl",
+        "conduit": "pole_riser_conduit.stl"
+      },
+      "size_m": [
+        2.4,
+        0.6,
+        12.0
+      ],
+      "triangles": {
+        "wood": 72,
+        "ins": 360,
+        "conduit": 56
+      },
+      "triangles_total": 488,
+      "budget": 500
+    },
+    "padmount_tx": {
+      "group": "underground",
+      "kind": "derived",
+      "rule": "edge_kind T on a cable section",
+      "roles": {
+        "pad": "padmount_tx_pad.stl",
+        "cab": "padmount_tx_cab.stl"
+      },
+      "size_m": [
+        2.3,
+        2.1,
+        1.51
+      ],
+      "triangles": {
+        "pad": 12,
+        "cab": 44
+      },
+      "triangles_total": 56,
+      "budget": 200
+    },
+    "ug_switchgear": {
+      "group": "underground",
+      "kind": "derived",
+      "rule": "edge_kind S on a cable section",
+      "roles": {
+        "pad": "ug_switchgear_pad.stl",
+        "cab": "ug_switchgear_cab.stl"
+      },
+      "size_m": [
+        2.9,
+        1.7,
+        1.66
+      ],
+      "triangles": {
+        "pad": 12,
+        "cab": 60
+      },
+      "triangles_total": 72,
+      "budget": 200
+    },
+    "cable_pit": {
+      "group": "underground",
+      "kind": "illustration",
+      "rule": "spaced along cable sections",
+      "roles": {
+        "cover": "cable_pit_cover.stl"
+      },
+      "size_m": [
+        1.1,
+        1.1,
+        0.08
+      ],
+      "triangles": {
+        "cover": 60
+      },
+      "triangles_total": 60,
+      "budget": 120
+    },
+    "sub_fence": {
+      "group": "source",
+      "kind": "illustration",
+      "rule": "repeated around head_bus",
+      "roles": {
+        "fence": "sub_fence_fence.stl"
+      },
+      "size_m": [
+        3.1,
+        0.1,
+        2.4
+      ],
+      "triangles": {
+        "fence": 64
+      },
+      "triangles_total": 64,
+      "budget": 100
+    },
+    "sub_gate": {
+      "group": "source",
+      "kind": "illustration",
+      "rule": "one gate on the side facing the feeder",
+      "roles": {
+        "fence": "sub_gate_fence.stl"
+      },
+      "size_m": [
+        6.2,
+        0.2,
+        2.5
+      ],
+      "triangles": {
+        "fence": 88
+      },
+      "triangles_total": 88,
+      "budget": 150
+    },
+    "sub_gantry": {
+      "group": "source",
+      "kind": "illustration",
+      "rule": "busbar gantry beside the substation transformer",
+      "roles": {
+        "steel": "sub_gantry_steel.stl",
+        "ins": "sub_gantry_ins.stl"
+      },
+      "size_m": [
+        12.5,
+        0.5,
+        10.0
+      ],
+      "triangles": {
+        "steel": 44,
+        "ins": 468
+      },
+      "triangles_total": 512,
+      "budget": 600
+    },
+    "rural_house": {
+      "group": "load",
+      "kind": "derived",
+      "rule": "load kW in the lowest band of its feeder",
+      "roles": {
+        "wall": "rural_house_wall.stl",
+        "roof": "rural_house_roof.stl",
+        "trim": "rural_house_trim.stl",
+        "win": "rural_house_win.stl"
+      },
+      "size_m": [
+        7.6,
+        6.6,
+        5.8
+      ],
+      "triangles": {
+        "wall": 12,
+        "roof": 8,
+        "trim": 12,
+        "win": 48
+      },
+      "triangles_total": 80,
+      "budget": 300
+    },
+    "house": {
+      "group": "load",
+      "kind": "derived",
+      "rule": "load kW in the second band",
+      "roles": {
+        "wall": "house_wall.stl",
+        "roof": "house_roof.stl",
+        "trim": "house_trim.stl",
+        "win": "house_win.stl"
+      },
+      "size_m": [
+        10.8,
+        8.8,
+        9.1
+      ],
+      "triangles": {
+        "wall": 12,
+        "roof": 8,
+        "trim": 24,
+        "win": 96
+      },
+      "triangles_total": 140,
+      "budget": 600
+    },
+    "shop": {
+      "group": "load",
+      "kind": "derived",
+      "rule": "load kW in the third band (mixed with apartments)",
+      "roles": {
+        "wall": "shop_wall.stl",
+        "trim": "shop_trim.stl",
+        "win": "shop_win.stl"
+      },
+      "size_m": [
+        14.2,
+        11.6,
+        4.8
+      ],
+      "triangles": {
+        "wall": 12,
+        "trim": 24,
+        "win": 60
+      },
+      "triangles_total": 96,
+      "budget": 600
+    },
+    "apartment": {
+      "group": "load",
+      "kind": "derived",
+      "rule": "load kW in the third band",
+      "roles": {
+        "wall": "apartment_wall.stl",
+        "trim": "apartment_trim.stl",
+        "win": "apartment_win.stl"
+      },
+      "size_m": [
+        18.3,
+        13.2,
+        15.8
+      ],
+      "triangles": {
+        "wall": 12,
+        "trim": 60,
+        "win": 240
+      },
+      "triangles_total": 312,
+      "budget": 600
+    },
+    "office": {
+      "group": "load",
+      "kind": "derived",
+      "rule": "load kW in the top band (commercial)",
+      "roles": {
+        "wall": "office_wall.stl",
+        "trim": "office_trim.stl",
+        "win": "office_win.stl"
+      },
+      "size_m": [
+        22.2,
+        22.2,
+        46.2
+      ],
+      "triangles": {
+        "wall": 44,
+        "trim": 36,
+        "win": 144
+      },
+      "triangles_total": 224,
+      "budget": 600
+    },
+    "factory": {
+      "group": "load",
+      "kind": "derived",
+      "rule": "load kW in the top band (industrial, largest loads)",
+      "roles": {
+        "wall": "factory_wall.stl",
+        "roof": "factory_roof.stl",
+        "trim": "factory_trim.stl",
+        "win": "factory_win.stl"
+      },
+      "size_m": [
+        34.0,
+        22.2,
+        22.0
+      ],
+      "triangles": {
+        "wall": 12,
+        "roof": 32,
+        "trim": 40,
+        "win": 60
+      },
+      "triangles_total": 144,
+      "budget": 600
+    },
+    "tree_broadleaf": {
+      "group": "nature",
+      "kind": "illustration",
+      "rule": "free ground cells (Poisson-disk), not on roads or lots",
+      "roles": {
+        "trunk": "tree_broadleaf_trunk.stl",
+        "leaf": "tree_broadleaf_leaf.stl"
+      },
+      "size_m": [
+        5.6,
+        5.2,
+        8.2
+      ],
+      "triangles": {
+        "trunk": 28,
+        "leaf": 160
+      },
+      "triangles_total": 188,
+      "budget": 200
+    },
+    "tree_conifer": {
+      "group": "nature",
+      "kind": "illustration",
+      "rule": "free ground cells, more on the hills",
+      "roles": {
+        "trunk": "tree_conifer_trunk.stl",
+        "leaf": "tree_conifer_leaf.stl"
+      },
+      "size_m": [
+        4.0,
+        4.0,
+        10.0
+      ],
+      "triangles": {
+        "trunk": 28,
+        "leaf": 92
+      },
+      "triangles_total": 120,
+      "budget": 150
+    },
+    "bush": {
+      "group": "nature",
+      "kind": "illustration",
+      "rule": "lot edges and park strips",
+      "roles": {
+        "leaf": "bush_leaf.stl"
+      },
+      "size_m": [
+        1.4,
+        1.4,
+        1.35
+      ],
+      "triangles": {
+        "leaf": 60
+      },
+      "triangles_total": 60,
+      "budget": 60
+    },
+    "bird": {
+      "group": "nature",
+      "kind": "illustration",
+      "rule": "a few flocks circling; wings rotate about the body",
+      "roles": {
+        "body": "bird_body.stl",
+        "wing_l": "bird_wing_l.stl",
+        "wing_r": "bird_wing_r.stl"
+      },
+      "size_m": [
+        0.36,
+        0.74,
+        0.1
+      ],
+      "triangles": {
+        "body": 28,
+        "wing_l": 12,
+        "wing_r": 12
+      },
+      "triangles_total": 52,
+      "budget": 60
+    },
+    "street_light": {
+      "group": "city",
+      "kind": "illustration",
+      "rule": "along roads, lit at night",
+      "roles": {
+        "pole": "street_light_pole.stl",
+        "lamp": "street_light_lamp.stl"
+      },
+      "size_m": [
+        2.1,
+        0.3,
+        8.2
+      ],
+      "triangles": {
+        "pole": 68,
+        "lamp": 12
+      },
+      "triangles_total": 80,
+      "budget": 120
+    },
+    "car": {
+      "group": "traffic",
+      "kind": "illustration",
+      "rule": "moving along roads (small and medium feeders only)",
+      "roles": {
+        "body": "car_body.stl",
+        "glass": "car_glass.stl",
+        "wheel": "car_wheel.stl"
+      },
+      "size_m": [
+        4.4,
+        1.8,
+        1.6
+      ],
+      "triangles": {
+        "body": 28,
+        "glass": 12,
+        "wheel": 112
+      },
+      "triangles_total": 152,
+      "budget": 300
+    },
+    "truck": {
+      "group": "traffic",
+      "kind": "illustration",
+      "rule": "moving along roads (small and medium feeders only)",
+      "roles": {
+        "body": "truck_body.stl",
+        "glass": "truck_glass.stl",
+        "wheel": "truck_wheel.stl"
+      },
+      "size_m": [
+        6.4,
+        2.1,
+        2.9
+      ],
+      "triangles": {
+        "body": 64,
+        "glass": 12,
+        "wheel": 168
+      },
+      "triangles_total": 244,
+      "budget": 300
+    }
+  }
+}

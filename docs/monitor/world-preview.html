@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor 3D world: preview</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap">
+<style>
+/* PREVIEW ONLY: three world styles for the Monitor's 3D view, built from the feeder data and the Fusion object kit
+   (docs/models/world/). Not linked from the site. Every count in the panel is measured on this page. */
+:root { --bg: #0d0e10; --glass: rgba(20, 21, 24, .84); --line: rgba(255, 255, 255, .1); --fg: #ecebe6; --fg2: #bdbbb3; --muted: #8d8b84; --accent: #8fb3ee; --ok: #5cc28a; --bad: #f07a6e; --amber: #e7b04f;
+  --sans: "Source Sans 3", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 13.5px/1.45 var(--sans); overflow: hidden; }
+#gl { position: fixed; inset: 0; }
+#gl canvas { display: block; width: 100%; height: 100%; }
+.glass { position: fixed; z-index: 5; background: var(--glass); border: 1px solid var(--line); border-radius: 12px; backdrop-filter: blur(12px); }
+.top { left: 16px; top: 14px; right: 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 14px; }
+.top h1 { font: 300 22px/1.1 var(--sans); margin: 0; }
+.top .sub { color: var(--muted); font-size: 12.5px; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; }
+.seg button { font: 500 13px var(--sans); color: var(--fg2); background: transparent; border: 0; padding: 6px 11px; border-radius: 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: #0b0c0e; font-weight: 600; }
+.seg label { color: var(--muted); padding: 6px 4px 6px 6px; font-size: 12.5px; }
+.panel { right: 16px; top: 92px; width: 360px; max-height: calc(100% - 110px); overflow: auto; padding: 12px 14px; }
+.panel h2 { font: 600 14px var(--sans); margin: 4px 0 6px; }
+.panel p { margin: 0 0 8px; color: var(--fg2); }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin: 0 0 10px; }
+.kv dt { color: var(--fg2); } .kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--amber); }
+.tag { display: inline-block; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; margin-left: 4px; }
+ul.leg { list-style: none; margin: 0 0 10px; padding: 0; }
+ul.leg li { padding: 3px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.loading { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--muted); }
+.style-note { left: 16px; bottom: 14px; max-width: 560px; padding: 10px 14px; color: var(--fg2); }
+.style-note b { color: var(--fg); }
+</style>
+</head>
+<body>
+<div id="gl"><p class="loading" id="loading">Đang dựng thế giới 3D…</p></div>
+
+<div class="glass top">
+  <div><h1>Thế giới 3D của trang Giám sát: bản xem trước</h1><div class="sub">Chỉ để chọn kiểu, chưa phải trang thật. Vật thể dựng bằng Autodesk Fusion (docs/models/world/), xếp theo dữ liệu lưới.</div></div>
+  <div class="seg" role="group" aria-label="Lưới"><label>Lưới</label><button type="button" data-feeder="ieee34">IEEE 34</button><button type="button" data-feeder="epri_ckt5">EPRI Ckt5</button></div>
+  <div class="seg" role="group" aria-label="Kiểu"><label>Kiểu</label><button type="button" data-style="town">A · Phố đêm</button><button type="button" data-style="suburb">B · Ngoại ô ban ngày</button><button type="button" data-style="table">C · Sa bàn</button></div>
+</div>
+
+<aside class="glass panel" id="panel"></aside>
+<div class="glass style-note" id="note"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const T = THREE, q = new URLSearchParams(location.search);
+  let feeder = ["ieee34", "epri_ckt5"].includes(q.get("feeder")) ? q.get("feeder") : "ieee34";
+  let style = ["town", "suburb", "table"].includes(q.get("style")) ? q.get("style") : "town";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+  const fmt = x => Math.round(x).toLocaleString("en-US");
+
+  /* ---------- styles: look and the illustrative scale (metres per map unit come from the pole span) ---------- */
+  const STYLES = {
+    town: { name: "A · Phố đêm", span: 38, road3: 11, road1: 8, walk: 2.5, setback: 3, trees: 0.25, lights: 2, cars: 1, hills: false, slab: false, bloom: [0.9, 0.5, 0.2],
+      bg: 0x0d0f13, fog: [0x0d0f13, 1.1, 3.6], ground: 0x1d2026, road: 0x3a3d44, walkC: 0x51545b, amb: 0.55, sun: 0.5, sunCol: 0xa9bbff,
+      col: { wall: 0x3a3c43, roof: 0x2a2c31, trim: 0x4a4c53, win: 0xffcf72, wood: 0x4a3c30, ins: 0x9aa3ad, guy: 0x777777, trunk: 0x2c241c, leaf: 0x1d3322, body: 0x9a9fa8, wing_l: 0x9a9fa8, wing_r: 0x9a9fa8, pole: 0x55585e, lamp: 0xfff1c0, glass: 0x1c2230, wheel: 0x111111, carBody: [0xc0392b, 0x2e86de, 0xd6d6d6, 0x27ae60, 0xf1c40f] },
+      glow: { win: 0.95, lamp: 1.2 }, wire: 0.55 },
+    suburb: { name: "B · Ngoại ô ban ngày", span: 55, road3: 9, road1: 6, walk: 1.5, setback: 6, trees: 1.0, lights: 0.5, cars: 0.6, hills: true, slab: false, bloom: null,
+      bg: 0xcfdfe9, fog: [0xd9e5ec, 1.2, 4.5], ground: 0x9fb383, road: 0x6f7273, walkC: 0xb9b6ad, amb: 0.75, sun: 1.0, sunCol: 0xfff2dc,
+      col: { wall: 0xe6dfd2, roof: 0xa55a43, trim: 0xcbc3b5, win: 0x5d7690, wood: 0x6b4f37, ins: 0xdfe3e7, guy: 0x555555, trunk: 0x5a4330, leaf: 0x4c7a3a, body: 0x2a2c30, wing_l: 0x2a2c30, wing_r: 0x2a2c30, pole: 0x6d7076, lamp: 0xe8e4d8, glass: 0x2b3440, wheel: 0x1a1a1a, carBody: [0xc0392b, 0x2e86de, 0xf5f5f5, 0x27ae60, 0x7f8c8d] },
+      glow: { win: 0.0, lamp: 0.0 }, wire: 0.15, shadows: true },
+    table: { name: "C · Sa bàn", span: 40, road3: 10, road1: 7, walk: 2, setback: 4, trees: 0.5, lights: 1, cars: 1, hills: false, slab: true, bloom: null,
+      bg: 0xe9e7e2, fog: [0xe9e7e2, 1.6, 5], ground: 0xf4f2ee, road: 0xc9c6bf, walkC: 0xdedbd4, amb: 0.85, sun: 0.75, sunCol: 0xffffff,
+      col: { wall: 0xffffff, roof: 0xf0ece6, trim: 0xe6e2dc, win: 0xbfd3e6, wood: 0xb8a48c, ins: 0xd0d6dc, guy: 0x9a9a9a, trunk: 0xb59b7f, leaf: 0x9cc58a, body: 0x6d6d6d, wing_l: 0x6d6d6d, wing_r: 0x6d6d6d, pole: 0xb0b0b0, lamp: 0xffffff, glass: 0xa9b8c8, wheel: 0x5a5a5a, carBody: [0xf4a6a0, 0xa7c7e7, 0xffffff, 0xb5dfb0, 0xf6e3a1] },
+      glow: { win: 0.0, lamp: 0.0 }, wire: 0.1, shadows: true },
+  };
+
+  /* ---------- data ---------- */
+  const [MAPS, DET, MAN] = await Promise.all(["../study/feeder_maps.json", "../study/feeder_details.json", "../models/world/manifest.json"].map(u => fetch(u, { cache: "no-cache" }).then(r => r.json())));
+  const stl = new T.STLLoader(), geos = {};
+  await Promise.all(Object.entries(MAN.parts).map(async ([name, p]) => {
+    geos[name] = {};
+    await Promise.all(Object.entries(p.roles).map(async ([role, f]) => {
+      const g = await new Promise((res, rej) => stl.load("../models/world/" + f, res, undefined, rej));
+      g.scale(0.001, 0.001, 0.001); g.rotateX(-Math.PI / 2); g.computeVertexNormals();   // Fusion mm, z up -> metres, y up
+      geos[name][role] = g;
+    }));
+  }));
+  const gl = new T.GLTFLoader(), glbs = {};
+  await Promise.all(["substation", "transformer", "auto_switch", "recloser", "regulator", "capacitor"].map(n => new Promise(res => gl.load(`../models/${n}.glb`, g => { glbs[n] = g.scene; res(); }, undefined, () => res()))));
+  $("loading").remove();
+
+  let SC = null;
+  async function build() {
+    if (SC) SC.dispose();
+    document.querySelectorAll("[data-feeder]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.feeder === feeder)));
+    document.querySelectorAll("[data-style]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.style === style)));
+    try { const u = new URL(location.href); u.searchParams.set("feeder", feeder); u.searchParams.set("style", style); history.replaceState(null, "", u); } catch (e) {}
+    SC = world(MAPS.feeders[feeder], DET.feeders[feeder], STYLES[style]);
+  }
+
+  function world(F, DT, S) {
+    const t0 = performance.now();
+    const B = F.buses, E = F.edges, Z = F.zones, big = E.length > 1500;
+    const ZPAL = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"];
+    /* illustrative scale: the median non-zero line length becomes one pole span */
+    const len = E.map(([u, v]) => Math.hypot(B[u][1] - B[v][1], B[u][2] - B[v][2])).filter(x => x > 0).sort((a, b) => a - b);
+    const K = S.span / len[len.length >> 1];
+    const xs = B.map(b => b[1]), ys = B.map(b => b[2]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const Wp = i => [(B[i][1] - cx) * K, -(B[i][2] - cy) * K];
+    const ext = Math.max((Math.max(...xs) - Math.min(...xs)) * K, (Math.max(...ys) - Math.min(...ys)) * K);
+
+    /* renderer, camera, light */
+    const host = $("gl");
+    const renderer = new T.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+    renderer.shadowMap.enabled = !!S.shadows && !big;
+    renderer.info.autoReset = false;            // count every pass of a frame (bloom renders several)
+    host.appendChild(renderer.domElement);
+    const scene = new T.Scene(); scene.background = new T.Color(S.bg); scene.fog = new T.Fog(S.fog[0], S.fog[1] * ext, S.fog[2] * ext);
+    const cam = new T.PerspectiveCamera(38, 1, 1, ext * 20);
+    cam.position.set(ext * 0.32, ext * 0.55, ext * 0.78);
+    const controls = new T.OrbitControls(cam, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = 1.4; controls.maxDistance = ext * 4; controls.minDistance = 15; controls.target.set(0, 0, 0); controls.update();
+    scene.add(new T.HemisphereLight(0xffffff, S.ground, S.amb));
+    const sun = new T.DirectionalLight(S.sunCol, S.sun); sun.position.set(-ext * 0.6, ext, ext * 0.4); scene.add(sun);
+    if (renderer.shadowMap.enabled) { sun.castShadow = true; const c = sun.shadow.camera, h = ext * 0.7; Object.assign(c, { left: -h, right: h, top: h, bottom: -h, far: ext * 3 }); sun.shadow.mapSize.set(2048, 2048); }
+    const mat = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85, metalness: 0.05, flatShading: true }, o));
+
+    /* ground: flat; hills outside for the suburb; a slab for the tabletop */
+    const gsize = ext * (S.hills ? 5 : 2.2);
+    const gg = new T.PlaneGeometry(gsize, gsize, S.hills ? 160 : 1, S.hills ? 160 : 1); gg.rotateX(-Math.PI / 2);
+    if (S.hills) {
+      const P = gg.attributes.position, R = ext * 0.62;
+      const n = (x, z) => Math.sin(x * 0.0021) * Math.cos(z * 0.0017) + 0.5 * Math.sin(x * 0.0053 + 1.3) * Math.sin(z * 0.0047 + 0.7);
+      for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), t = Math.max(0, Math.min(1, (r - R) / (ext * 0.9))); P.setY(i, t * t * ext * 0.18 * (1.2 + n(x, z))); }
+      gg.computeVertexNormals();
+    }
+    const ground = new T.Mesh(gg, mat(S.ground)); ground.receiveShadow = true; scene.add(ground);
+    if (S.slab) { const sl = new T.Mesh(new T.BoxGeometry(ext * 1.25, ext * 0.04, ext * 1.25), mat(0xd9d5ce)); sl.position.y = -ext * 0.02 - 0.2; scene.add(sl); ground.geometry = new T.PlaneGeometry(ext * 1.25, ext * 1.25).rotateX(-Math.PI / 2); }
+
+    /* graph: adjacency over non-zero edges, degree per bus */
+    const nz = E.map(([u, v], k) => ({ k, u, v, a: Wp(u), b: Wp(v), ph: DT.edge_phases[k] || 1, kind: DT.edge_kind[k] || "L", z: E[k][2] })).filter(e => Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) > 0.5);
+    const adj = {}; nz.forEach(e => { (adj[e.u] = adj[e.u] || []).push(e); (adj[e.v] = adj[e.v] || []).push(e); });
+    const roadW = e => (e.ph >= 3 ? S.road3 : S.road1);
+
+    /* occupancy grid: 0 free, 1 road + walk, 2 building, 3 tree */
+    const cell = Math.max(1.5, ext / 1600), half = ext * 0.62, N = Math.ceil(2 * half / cell);
+    const grid = new Uint8Array(N * N), owner = new Int32Array(N * N).fill(-1);
+    const gi = (x, z) => { const i = Math.floor((x + half) / cell), j = Math.floor((z + half) / cell); return i < 0 || j < 0 || i >= N || j >= N ? -1 : j * N + i; };
+    const segDist = (px, pz, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz; let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / L2; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz); };
+    nz.forEach(e => {
+      const w = roadW(e) / 2 + S.walk, x0 = Math.min(e.a[0], e.b[0]) - w, x1 = Math.max(e.a[0], e.b[0]) + w, z0 = Math.min(e.a[1], e.b[1]) - w, z1 = Math.max(e.a[1], e.b[1]) + w;
+      for (let z = z0; z <= z1; z += cell) for (let x = x0; x <= x1; x += cell) { const id = gi(x, z); if (id >= 0 && segDist(x, z, e.a, e.b) <= w) grid[id] = 1; }
+    });
+
+    /* roads, walks and junction discs: one merged mesh each */
+    const strip = (list, wfn, y) => { const pos = []; list.forEach(e => { const dx = e.b[0] - e.a[0], dz = e.b[1] - e.a[1], L = Math.hypot(dx, dz), nx = -dz / L * wfn(e) / 2, nzv = dx / L * wfn(e) / 2;
+      const p = [[e.a[0] + nx, e.a[1] + nzv], [e.a[0] - nx, e.a[1] - nzv], [e.b[0] - nx, e.b[1] - nzv], [e.b[0] + nx, e.b[1] + nzv]];
+      pos.push(p[0][0], y, p[0][1], p[1][0], y, p[1][1], p[2][0], y, p[2][1], p[0][0], y, p[0][1], p[2][0], y, p[2][1], p[3][0], y, p[3][1]); });
+      const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g; };
+    const walkM = new T.Mesh(strip(nz, e => roadW(e) + 2 * S.walk, 0.15), mat(S.walkC)); walkM.receiveShadow = true; scene.add(walkM);
+    const roadM = new T.Mesh(strip(nz, roadW, 0.3), mat(S.road)); roadM.receiveShadow = true; scene.add(roadM);
+    const junc = Object.entries(adj).filter(([, l]) => l.length >= 3).map(([b]) => +b);
+    if (junc.length) { const dg = new T.CircleGeometry(1, 20); dg.rotateX(-Math.PI / 2); const im = new T.InstancedMesh(dg, mat(S.road), junc.length), m4 = new T.Matrix4();
+      junc.forEach((b, i) => { const p = Wp(b), r = S.road3 * 0.75; m4.makeScale(r, 1, r).setPosition(p[0], 0.32, p[1]); im.setMatrixAt(i, m4); }); scene.add(im); }
+
+    /* instancing helper for the Fusion parts */
+    const insts = [];
+    const place = (part, list, colourOf) => {
+      if (!list.length || !geos[part]) return;
+      Object.entries(geos[part]).forEach(([role, g]) => {
+        const c = S.col[role] != null ? S.col[role] : 0x888888;
+        const m = role === "win" ? mat(c, { emissive: c, emissiveIntensity: S.glow.win, roughness: 0.4 }) : role === "lamp" ? mat(c, { emissive: c, emissiveIntensity: S.glow.lamp }) : mat(c);
+        const im = new T.InstancedMesh(g, m, list.length), m4 = new T.Matrix4(), qt = new T.Quaternion(), sc = new T.Vector3(), up = new T.Vector3(0, 1, 0);
+        list.forEach((o, i) => { qt.setFromAxisAngle(up, o.r || 0); sc.setScalar(o.s || 1); m4.compose(new T.Vector3(o.x, o.y || 0, o.z), qt, sc); im.setMatrixAt(i, m4);
+          if (colourOf && role === "body") im.setColorAt(i, new T.Color(colourOf(i))); });
+        im.castShadow = im.receiveShadow = renderer.shadowMap.enabled; scene.add(im); insts.push(im);
+      });
+    };
+
+    /* poles: along every line (span), kind from phase count; tap at 3+ branches; dead-end at line ends */
+    const poles = { pole_3ph: [], pole_2ph: [], pole_1ph: [], pole_tap: [], pole_deadend: [] }, wirePos = [], wireCol = [];
+    const armOff = { 3: [-1.05, 0, 1.05], 2: [-0.6, 0.6], 1: [0] }, armH = { 3: 11.45, 2: 11.45, 1: 12.0 };
+    const poleAt = (x, z, ang, kind) => { poles[kind].push({ x, z, r: ang }); };
+    nz.forEach(e => {
+      const dx = e.b[0] - e.a[0], dz = e.b[1] - e.a[1], L = Math.hypot(dx, dz), tx = dx / L, tz = dz / L, off = roadW(e) / 2 + 0.8, nx = -tz * off, nzv = tx * off;
+      const ang = Math.atan2(tx, tz), n = Math.max(1, Math.round(L / S.span)), ph = Math.min(3, e.ph), kind = ph >= 3 ? "pole_3ph" : ph === 2 ? "pole_2ph" : "pole_1ph";
+      for (let i = 1; i < n; i++) poleAt(e.a[0] + dx * i / n + nx, e.a[1] + dz * i / n + nzv, ang, kind);
+      const zc = new T.Color(e.z != null ? ZPAL[e.z % 10] : "#999999").lerp(new T.Color(0xffffff), S.wire);
+      const px = Math.cos(ang), pz = -Math.sin(ang);                  // crossarm direction (local x)
+      armOff[ph].forEach(o => { const h = armH[ph]; wirePos.push(e.a[0] + nx + px * o, h, e.a[1] + nzv + pz * o, e.b[0] + nx + px * o, h, e.b[1] + nzv + pz * o); wireCol.push(zc.r, zc.g, zc.b, zc.r, zc.g, zc.b); });
+    });
+    Object.entries(adj).forEach(([b, l]) => {
+      const e = l[0], p = Wp(+b), dx = e.b[0] - e.a[0], dz = e.b[1] - e.a[1], L = Math.hypot(dx, dz), tx = dx / L, tz = dz / L, off = roadW(e) / 2 + 0.8;
+      const ang = Math.atan2(tx, tz), ph = Math.max(...l.map(x => Math.min(3, x.ph)));
+      const kind = l.length >= 3 ? "pole_tap" : l.length === 1 ? "pole_deadend" : ph >= 3 ? "pole_3ph" : ph === 2 ? "pole_2ph" : "pole_1ph";
+      poleAt(p[0] - tz * off, p[1] + tx * off, ang + (kind === "pole_deadend" && e.v === +b ? Math.PI : 0), kind);
+    });
+    Object.entries(poles).forEach(([k, l]) => place(k, l));
+    const wg = new T.BufferGeometry(); wg.setAttribute("position", new T.Float32BufferAttribute(wirePos, 3)); wg.setAttribute("color", new T.Float32BufferAttribute(wireCol, 3));
+    scene.add(new T.LineSegments(wg, new T.LineBasicMaterial({ vertexColors: true })));
+
+    /* devices: SolidWorks GLBs at their edges (T, S, R) and capacitor buses; one instance per device */
+    const devCount = { T: 0, S: 0, R: 0, cap: 0 }, devPlaced = { T: 0, S: 0, R: 0, cap: 0 };
+    const devLists = { transformer: [], auto_switch: [], regulator: [], capacitor: [] };
+    DT.edge_kind.split("").forEach((kd, k) => {
+      if (!"TSR".includes(kd)) return; devCount[kd]++;
+      const [u, v] = E[k], a = Wp(u), b = Wp(v), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], e = (adj[u] || adj[v] || [])[0];
+      let ang = 0, ox = 0, oz = 0; if (e) { const dx = e.b[0] - e.a[0], dz = e.b[1] - e.a[1], L = Math.hypot(dx, dz), off = roadW(e) / 2 + 0.8; ang = Math.atan2(dx / L, dz / L); ox = -dz / L * off; oz = dx / L * off; }
+      devLists[kd === "T" ? "transformer" : kd === "S" ? "auto_switch" : "regulator"].push({ x: m[0] + ox, z: m[1] + oz, r: ang, y: kd === "R" ? 0 : 7.6, s: 1 }); devPlaced[kd]++;
+    });
+    (DT.caps || []).forEach(([b]) => { devCount.cap++; if (!B[b]) return; const p = Wp(b); devLists.capacitor.push({ x: p[0] + 1.5, z: p[1] + 1.5, r: 0, y: 8.4 }); devPlaced.cap++; });
+    const glbTarget = { transformer: 1.6, auto_switch: 1.2, regulator: 2.6, capacitor: 1.1, substation: 9 };
+    Object.entries(devLists).forEach(([n, l]) => {
+      const root = glbs[n]; if (!root || !l.length) return;
+      root.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(root), sz = bb.getSize(new T.Vector3()), s0 = glbTarget[n] / Math.max(sz.y, 1e-6), c = bb.getCenter(new T.Vector3());
+      root.traverse(o => { if (!o.isMesh) return;
+        const im = new T.InstancedMesh(o.geometry, o.material, l.length), m4 = new T.Matrix4(), base = new T.Matrix4().makeTranslation(-c.x, -bb.min.y, -c.z).premultiply(new T.Matrix4().makeScale(s0, s0, s0));
+        l.forEach((d, i) => { m4.compose(new T.Vector3(d.x, d.y, d.z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), d.r), new T.Vector3(1, 1, 1)); m4.multiply(base).multiply(o.matrixWorld); im.setMatrixAt(i, m4); });
+        scene.add(im); insts.push(im); });
+    });
+    /* substation at the head bus with its gantry and a fence ring (fence, gantry: illustration) */
+    const hb = F.head_bus != null ? F.head_bus : 0, hp = Wp(hb);
+    if (glbs.substation) { const o = glbs.substation.clone(), bb = new T.Box3().setFromObject(o), s0 = glbTarget.substation / bb.getSize(new T.Vector3()).y; o.scale.setScalar(s0); o.position.set(hp[0] - 26, -bb.min.y * s0, hp[1] - 26); scene.add(o); }
+    const fence = []; for (let i = -6; i < 6; i++) { fence.push({ x: hp[0] - 26 + (i + 0.5) * 3.1, z: hp[1] - 44, r: 0 }, { x: hp[0] - 26 + (i + 0.5) * 3.1, z: hp[1] - 8, r: 0 }); }
+    for (let i = -5; i < 6; i++) { fence.push({ x: hp[0] - 44.6, z: hp[1] - 26 + i * 3.1, r: Math.PI / 2 }, { x: hp[0] - 7.4, z: hp[1] - 26 + i * 3.1, r: Math.PI / 2 }); }
+    place("sub_fence", fence); place("sub_gantry", [{ x: hp[0] - 26, z: hp[1] - 14, r: 0 }]);
+    for (let z = hp[1] - 44; z < hp[1] - 8; z += 1) for (let x = hp[0] - 45; x < hp[0] - 7; x += 1) { const id = gi(x, z); if (id >= 0) grid[id] = 1; }
+
+    /* buildings: one per load point; kind from absolute kW bands; set back from the nearest line, facing it;
+       the occupancy grid keeps them off roads and off each other; anything that cannot fit is counted */
+    const band = kw => kw < 10 ? (S === STYLES.suburb ? "rural_house" : "house") : kw < 30 ? "house" : kw < 80 ? "shop" : kw < 200 ? "apartment" : kw < 500 ? "office" : "factory";
+    const kinds = {}, stats = { loads: (DT.loads || []).length, placed: 0, moved: 0, forced: 0, noBus: 0 };
+    const nearestEdge = b => { if (adj[b]) return adj[b][0]; let best = null, bd = 1e18; const p = Wp(b); nz.forEach(e => { const d = segDist(p[0], p[1], e.a, e.b); if (d < bd) { bd = d; best = e; } }); return best; };
+    const fits = (x, z, ux, uz, w, d) => { const vx = -uz, vz = ux; for (let s = -w / 2; s <= w / 2; s += cell) for (let t = -d / 2; t <= d / 2; t += cell) { const id = gi(x + ux * s + vx * t, z + uz * s + vz * t); if (id < 0 || grid[id]) return false; } return true; };
+    const mark = (x, z, ux, uz, w, d, id0, v) => { const vx = -uz, vz = ux; for (let s = -w / 2; s <= w / 2; s += cell) for (let t = -d / 2; t <= d / 2; t += cell) { const id = gi(x + ux * s + vx * t, z + uz * s + vz * t); if (id >= 0) { grid[id] = v; owner[id] = id0; } } };
+    (DT.loads || []).forEach(([b, kw], li) => {
+      if (!B[b]) { stats.noBus++; return; }
+      const kind = band(kw), sz = MAN.parts[kind].size_m, w = sz[0], d = sz[1], e = nearestEdge(b); if (!e) { stats.noBus++; return; }
+      const dx = e.b[0] - e.a[0], dz = e.b[1] - e.a[1], L = Math.hypot(dx, dz), tx = dx / L, tz = dz / L, p = Wp(b), rw = roadW(e) / 2 + S.walk + S.setback;
+      let done = false, tries = 0;
+      for (let ring = 0; ring < 6 && !done; ring++) for (let k = 0; k < 14 && !done; k++) for (const side of [1, -1]) {
+        if (done) break; tries++;
+        const along = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (w + 2), back = rw + d / 2 + ring * (d + 3), nx = -tz * side, nzv = tx * side;
+        const x = p[0] + tx * along + nx * back, z = p[1] + tz * along + nzv * back;
+        if (fits(x, z, tx, tz, w, d)) { mark(x, z, tx, tz, w, d, li, 2); (kinds[kind] = kinds[kind] || []).push({ x, z, r: Math.atan2(-nx, -nzv) }); stats.placed++; if (tries > 1) stats.moved++; done = true; }
+      }
+      if (!done) { const x = p[0] - tz * (rw + d / 2), z = p[1] + tx * (rw + d / 2); (kinds[kind] = kinds[kind] || []).push({ x, z, r: Math.atan2(tz, -tx) }); stats.placed++; stats.forced++; }
+    });
+    Object.entries(kinds).forEach(([k, l]) => place(k, l));
+
+    /* street lights (illustration) on the side opposite the poles */
+    const lights = [];
+    if (S.lights > 0) nz.forEach(e => { if (S === STYLES.suburb && e.ph < 3) return; const dx = e.b[0] - e.a[0], dz = e.b[1] - e.a[1], L = Math.hypot(dx, dz), tx = dx / L, tz = dz / L, off = roadW(e) / 2 + 0.6, n = Math.floor(L / (S.span * 2 / S.lights));
+      for (let i = 0; i < n; i++) { const f = (i + 0.5) / n, x = e.a[0] + dx * f + tz * off, z = e.a[1] + dz * f - tx * off, id = gi(x, z); lights.push({ x, z, r: Math.atan2(-tx, -tz) }); } });   // lamp arm (local +x) points over the road
+    place("street_light", lights);
+
+    /* trees (illustration): random tries on free cells, a spacing check through the grid */
+    const tr = { tree_broadleaf: [], tree_conifer: [], bush: [] }; let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const want = Math.round(S.trees * (ext * ext) / 2600 * (big ? 0.35 : 1));
+    for (let i = 0; i < want * 6 && tr.tree_broadleaf.length + tr.tree_conifer.length + tr.bush.length < want; i++) {
+      const x = (rnd() - 0.5) * 2 * half * 0.98, z = (rnd() - 0.5) * 2 * half * 0.98, id = gi(x, z); if (id < 0 || grid[id]) continue;
+      let ok = true; for (let dz2 = -2; dz2 <= 2 && ok; dz2++) for (let dx2 = -2; dx2 <= 2; dx2++) { const j = gi(x + dx2 * cell * 1.5, z + dz2 * cell * 1.5); if (j >= 0 && (grid[j] === 1 || grid[j] === 2)) { ok = false; break; } }
+      if (!ok) continue; const r = rnd(), k = r < 0.55 ? "tree_broadleaf" : r < 0.85 ? "tree_conifer" : "bush";
+      let y = 0; if (S.hills) { const rr = Math.hypot(x, z), t = Math.max(0, Math.min(1, (rr - ext * 0.62) / (ext * 0.9))); y = 0; if (t > 0) continue; }
+      tr[k].push({ x, z, y, r: rnd() * 6, s: 0.8 + rnd() * 0.5 }); grid[id] = 3;
+    }
+    Object.entries(tr).forEach(([k, l]) => place(k, l));
+
+    /* cars (illustration): move along routes from the source; off on large feeders, as the plan says */
+    const cars = [];
+    if (S.cars > 0 && !big) {
+      const routes = []; const par = {}; const seen = new Set([hb]); const qq = [hb];
+      while (qq.length) { const b = qq.shift(); (adj[b] || []).forEach(e => { const o = e.u === b ? e.v : e.u; if (!seen.has(o)) { seen.add(o); par[o] = b; qq.push(o); } }); }
+      Object.keys(adj).map(Number).filter(b => adj[b].length === 1 && b !== hb).forEach(leaf => { const pts = []; for (let b = leaf; b != null && b !== undefined; b = par[b]) { pts.push(Wp(b)); if (b === hb) break; } if (pts.length > 2) routes.push(pts.reverse()); });
+      const nCars = Math.min(40, Math.round(routes.length * 2 * S.cars));
+      for (let i = 0; i < nCars && routes.length; i++) { const r = routes[i % routes.length]; let Lr = 0; for (let j = 1; j < r.length; j++) Lr += Math.hypot(r[j][0] - r[j - 1][0], r[j][1] - r[j - 1][1]); cars.push({ r, Lr, u: rnd(), sp: (8 + rnd() * 6) / Lr, lane: (i % 2 ? 1 : -1) * 1.8, kind: i % 5 === 0 ? "truck" : "car", col: S.col.carBody[i % S.col.carBody.length] }); }
+    }
+    const carMeshes = {};
+    ["car", "truck"].forEach(kind => { const l = cars.filter(c => c.kind === kind); if (!l.length) return; carMeshes[kind] = { l, ims: [] };
+      Object.entries(geos[kind]).forEach(([role, g]) => { const im = new T.InstancedMesh(g, mat(S.col[role] != null ? S.col[role] : 0xffffff), l.length); if (role === "body") l.forEach((c, i) => im.setColorAt(i, new T.Color(c.col))); scene.add(im); carMeshes[kind].ims.push(im); }); });
+    const carAt = c => { let d = c.u * c.Lr; for (let j = 1; j < c.r.length; j++) { const a = c.r[j - 1], b = c.r[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= L) { const t = d / L, tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L; return [a[0] + (b[0] - a[0]) * t - tz * c.lane, a[1] + (b[1] - a[1]) * t + tx * c.lane, tx, tz]; } d -= L; } const z = c.r[c.r.length - 1]; return [z[0], z[1], 1, 0]; };
+
+    /* birds (illustration): flocks circling; the wings rotate about the body */
+    const birds = []; const BS = 6;
+    for (let f = 0; f < 3; f++) { const c0 = [(rnd() - 0.5) * ext * 0.6, ext * 0.05 + 40 + rnd() * 30, (rnd() - 0.5) * ext * 0.6], R0 = ext * (0.08 + rnd() * 0.08); for (let i = 0; i < 8; i++) birds.push({ c0, R0: R0 + (rnd() - 0.5) * 12, ph: rnd() * 6.28, sp: 0.15 + rnd() * 0.05, fl: rnd() * 6.28, dy: (rnd() - 0.5) * 8 }); }
+    const birdIm = {}; ["body", "wing_l", "wing_r"].forEach(role => { const im = new T.InstancedMesh(geos.bird[role], mat(S.col[role]), birds.length); scene.add(im); birdIm[role] = im; });
+
+    /* measured: overlaps after placement (cells claimed twice are prevented; forced ones are counted above) */
+    const sumInst = l => l.reduce((a, b) => a + b, 0);
+    const counts = { buildings: sumInst(Object.values(kinds).map(l => l.length)), kinds: Object.fromEntries(Object.entries(kinds).map(([k, l]) => [k, l.length])),
+      poles: Object.fromEntries(Object.entries(poles).map(([k, l]) => [k, l.length])), lights: lights.length, trees: tr.tree_broadleaf.length + tr.tree_conifer.length + tr.bush.length, cars: cars.length, birds: birds.length };
+    const buildMs = performance.now() - t0;
+
+    let composer = null;
+    if (S.bloom) { composer = new T.EffectComposer(renderer); composer.addPass(new T.RenderPass(scene, cam)); composer.addPass(new T.UnrealBloomPass(new T.Vector2(512, 512), S.bloom[0], S.bloom[1], S.bloom[2])); }
+    const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); if (composer) composer.setSize(w, h); };
+    resize(); addEventListener("resize", resize);
+
+    let stopped = false, frames = [], fps = 0, last = performance.now(), lastTris = 0, lastCalls = 0, cpuMs = [], cpuAvg = 0;
+    const m4 = new T.Matrix4(), qt = new T.Quaternion(), qw = new T.Quaternion(), one = new T.Vector3(BS, BS, BS), Y = new T.Vector3(0, 1, 0), X = new T.Vector3(1, 0, 0);
+    const frame = now => {
+      if (stopped) return;
+      const t = now / 1000, dt = Math.min(0.1, (now - last) / 1000); last = now;
+      frames.push(now); while (frames.length && now - frames[0] > 2000) frames.shift(); fps = frames.length / ((now - frames[0]) / 1000 || 1);
+      if (!reduce) {
+        birds.forEach((o, i) => { const a = o.ph + t * o.sp, x = o.c0[0] + Math.cos(a) * o.R0, z = o.c0[2] + Math.sin(a) * o.R0, y = o.c0[1] + o.dy + Math.sin(t * 0.7 + o.ph) * 3;
+          qt.setFromAxisAngle(Y, -a); m4.compose(new T.Vector3(x, y, z), qt, one); birdIm.body.setMatrixAt(i, m4);
+          const w = Math.sin(t * 8 + o.fl) * 0.6; qw.setFromAxisAngle(X, w); m4.compose(new T.Vector3(x, y, z), qt.clone().multiply(qw), one); birdIm.wing_l.setMatrixAt(i, m4);
+          qw.setFromAxisAngle(X, -w); m4.compose(new T.Vector3(x, y, z), qt.clone().multiply(qw), one); birdIm.wing_r.setMatrixAt(i, m4); });
+        Object.values(birdIm).forEach(im => { im.instanceMatrix.needsUpdate = true; });
+        Object.values(carMeshes).forEach(({ l, ims }) => { l.forEach((c, i) => { c.u = (c.u + c.sp * dt) % 1; const [x, z, tx, tz] = carAt(c); qt.setFromAxisAngle(Y, Math.atan2(tz, -tx)); m4.compose(new T.Vector3(x, 0.3, z), qt, new T.Vector3(1, 1, 1)); ims.forEach(im => im.setMatrixAt(i, m4)); });
+          ims.forEach(im => { im.instanceMatrix.needsUpdate = true; }); });
+      }
+      controls.update();
+      renderer.info.reset();
+      const r0 = performance.now();
+      if (composer) composer.render(); else renderer.render(scene, cam);
+      cpuMs.push(performance.now() - r0); if (cpuMs.length > 120) cpuMs.shift(); cpuAvg = cpuMs.reduce((a, b) => a + b, 0) / cpuMs.length;
+      lastTris = renderer.info.render.triangles; lastCalls = renderer.info.render.calls;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    const panelTimer = setInterval(() => panel(), 1000);
+    function panel() {
+      const info = { triangles: lastTris, calls: lastCalls }, okB = counts.buildings === stats.loads - stats.noBus;
+      const devRow = (lab, k) => `<dt>${lab}</dt><dd>${devPlaced[k]} / ${devCount[k]}${devPlaced[k] === devCount[k] ? ' <span class="ok">✓</span>' : ' <span class="bad">thiếu</span>'}</dd>`;
+      $("panel").innerHTML = `<h2>${F.label} · ${S.name}</h2>
+        <p>Tỉ lệ minh họa: đoạn dây trung vị = một khoảng cột ${S.span} m, nên 1 đơn vị bản đồ ≈ ${K.toFixed(2)} m; khu vực rộng khoảng ${fmt(ext)} m.</p>
+        <h2>Đo trên trang này</h2><dl class="kv">
+          <dt>Điểm tải trong dữ liệu</dt><dd>${fmt(stats.loads)}</dd>
+          <dt>Nhà đã đặt (1 nhà / 1 điểm tải)</dt><dd class="${okB ? "ok" : "bad"}">${fmt(counts.buildings)}</dd>
+          <dt>Nhà phải dời khỏi chỗ đầu tiên</dt><dd>${fmt(stats.moved)}</dd>
+          <dt>Nhà không còn chỗ trống (đè lên đường hoặc nhà khác)</dt><dd class="${stats.forced ? "bad" : "ok"}">${fmt(stats.forced)}</dd>
+          ${devRow("MBA trên đoạn T", "T")}${devRow("Dao trên đoạn S", "S")}${devRow("Điều áp trên đoạn R", "R")}${devRow("Tụ bù", "cap")}
+          <dt>Cột (3 pha / 2 pha / 1 pha / rẽ nhánh / néo)</dt><dd>${counts.poles.pole_3ph} / ${counts.poles.pole_2ph} / ${counts.poles.pole_1ph} / ${counts.poles.pole_tap} / ${counts.poles.pole_deadend}</dd>
+          <dt>Cây · đèn đường · xe · chim</dt><dd>${fmt(counts.trees)} · ${fmt(counts.lights)} · ${counts.cars}${big ? " (tắt ở lưới lớn)" : ""} · ${counts.birds}</dd>
+          <dt>Khung hình/giây (2 s gần nhất)</dt><dd class="${fps >= (big ? 20 : 30) ? "ok" : "bad"}">${fps.toFixed(1)}</dd>
+          <dt>Thời gian CPU mỗi lần vẽ (trung bình 120 khung)</dt><dd>${cpuAvg.toFixed(2)} ms</dd>
+          <dt>Tam giác · lệnh vẽ mỗi khung</dt><dd>${fmt(info.triangles)} · ${fmt(info.calls)}</dd>
+          <dt>Thời gian dựng thế giới</dt><dd>${fmt(buildMs)} ms</dd></dl>
+        <h2>Loại nhà theo kW của điểm tải</h2><p>&lt;10 kW nhà nhỏ · 10–30 nhà phố · 30–80 cửa hàng · 80–200 chung cư · 200–500 văn phòng · ≥500 nhà máy (luật cố định, ngưỡng là minh họa).</p>
+        <dl class="kv">${Object.entries(counts.kinds).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+        <h2>Cái nào là dữ liệu</h2><ul class="leg">
+          <li><span>Tuyến dây, số pha, vùng (màu dây)</span><span class="tag">dữ liệu</span></li>
+          <li><span>Vị trí MBA, dao, điều áp, tụ (mô hình SolidWorks)</span><span class="tag">dữ liệu</span></li>
+          <li><span>Số nhà = số điểm tải; kW của mỗi điểm</span><span class="tag">dữ liệu</span></li>
+          <li><span>Loại cột theo số pha; cột rẽ nhánh, cột néo</span><span class="tag">suy ra</span></li>
+          <li><span>Loại nhà theo dải kW; hướng nhà ra đường</span><span class="tag">suy ra</span></li>
+          <li><span>Mặt đường, vỉa hè, đèn, cây, xe, chim, đồi, tỉ lệ</span><span class="tag">minh họa</span></li>
+          <li><span>Cáp ngầm: chưa vẽ (feeder_details chưa có mã dây)</span><span class="tag">chưa có</span></li></ul>`;
+    }
+    panel();
+    const notes = { town: "<b>A · Phố đêm.</b> Đường rộng, vỉa hè, đèn đường hai bên, cửa sổ sáng, dây phát sáng theo màu vùng. Hợp với chế độ tối của trang Giám sát.",
+      suburb: "<b>B · Ngoại ô ban ngày.</b> Nhà thưa, lùi xa đường, nhiều cây, đồi quanh khu vực, có bóng nắng (trừ lưới lớn).",
+      table: "<b>C · Sa bàn.</b> Mô hình trắng trên một tấm đế như sa bàn kiến trúc; màu nhạt, đọc rõ hình khối, ít chi tiết rối mắt." };
+    $("note").innerHTML = notes[style];
+    console.log("world-preview", F.label, S.name, JSON.stringify({ loads: stats.loads, buildings: counts.buildings, moved: stats.moved, forced: stats.forced, noBus: stats.noBus, dev: devPlaced, devCount, poles: counts.poles, trees: counts.trees, lights: counts.lights, cars: counts.cars, buildMs: Math.round(buildMs) }));
+    window.__world = { stats, counts, devPlaced, devCount, get fps() { return fps; }, get tris() { return lastTris; }, get cpuMs() { return cpuAvg; }, get calls() { return lastCalls; }, buildMs };
+    return { dispose() { stopped = true; clearInterval(panelTimer); removeEventListener("resize", resize); renderer.dispose(); renderer.domElement.remove(); } };
+  }
+
+  document.querySelectorAll("[data-feeder]").forEach(b => b.addEventListener("click", () => { feeder = b.dataset.feeder; build(); }));
+  document.querySelectorAll("[data-style]").forEach(b => b.addEventListener("click", () => { style = b.dataset.style; build(); }));
+  build();
+})();
+</script>
+</body>
+</html>

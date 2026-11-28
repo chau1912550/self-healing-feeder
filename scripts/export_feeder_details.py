@@ -2,8 +2,10 @@
 
 Reads results/feeders/feeder_maps.json (bus positions and edges, from scripts/export_feeder_maps.py), compiles
 the same official OpenDSS circuits the same way, and for every drawn edge looks up the element that joins its
-two buses: its number of phases and its kind (L line, S switch, T transformer, R voltage regulator, X reactor).
-It also sums the load kW and capacitor kvar on each drawn bus. The arrays follow the edge order of
+two buses: its number of phases and its kind (L line, S switch, T transformer, R voltage regulator, X reactor),
+and whether the line is an underground cable. None of the 12 models sets OpenDSS LineType (all default to overhead)
+or uses CNData/TSData, so "underground" is read from the line code name: every cable code in these models starts
+with "ug_" or "ug-" (Ckt5, Ckt24, J1, K1). It also sums the load kW and capacitor kvar on each drawn bus. The arrays follow the edge order of
 feeder_maps.json exactly, and the file stores that file's SHA-256 so a viewer can tell when the two drift apart.
 
     python scripts/export_feeder_details.py      # ~10 s -> results/feeders/feeder_details.json (+ run record)
@@ -14,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -29,6 +32,7 @@ import multi_feeder_eval as mfe  # noqa: E402
 
 MAPS = config.RESULTS / "feeders" / "feeder_maps.json"
 OUT = config.RESULTS / "feeders" / "feeder_details.json"
+UG = re.compile(r"ug[_-]")       # line code of an underground cable (see the module docstring)
 
 
 def _b(s: str) -> str:
@@ -49,13 +53,13 @@ def _compile(name: str) -> bool:
     return bool(conv)
 
 
-def _elements() -> dict[frozenset, tuple[str, int]]:
-    """{bus pair: (kind, phases)} for every enabled two-terminal Line, Transformer and Reactor."""
+def _elements() -> dict[frozenset, tuple[str, int, bool]]:
+    """{bus pair: (kind, phases, underground)} for every enabled two-terminal Line, Transformer and Reactor."""
     regs = set()
     for n in dss.RegControls.AllNames():
         dss.RegControls.Name(n)
         regs.add(dss.RegControls.Transformer().lower())
-    out: dict[frozenset, tuple[str, int]] = {}
+    out: dict[frozenset, tuple[str, int, bool]] = {}
     for kind, names in (("Line", dss.Lines.AllNames()), ("Transformer", dss.Transformers.AllNames()),
                         ("Reactor", dss.Reactors.AllNames())):
         for n in names:
@@ -69,8 +73,10 @@ def _elements() -> dict[frozenset, tuple[str, int]]:
             if u == v:
                 continue
             ph = int(dss.CktElement.NumPhases())
+            ug = False
             if kind == "Line":
                 dss.Lines.Name(n)
+                ug = bool(UG.match(dss.Lines.LineCode().lower()))
                 try:
                     ch = "S" if dss.Lines.IsSwitch() else "L"
                 except Exception:  # older engine without the Switch flag
@@ -82,7 +88,7 @@ def _elements() -> dict[frozenset, tuple[str, int]]:
             key = frozenset((u, v))
             # a transformer or regulator wins over a parallel jumper line, as in the bus graphs
             if key not in out or ch in ("T", "R"):
-                out[key] = (ch, ph)
+                out[key] = (ch, ph, ug)
     return out
 
 
@@ -113,7 +119,8 @@ def main() -> None:
     maps = json.loads(maps_bytes)
     out = {"simulation_only": True,
            "what": "Per-edge phases and kind (L line, S switch, T transformer, R regulator, X reactor) in the edge "
-                   "order of feeder_maps.json, plus load kW and capacitor kvar per drawn bus",
+                   "order of feeder_maps.json, the underground edges, plus load kW and capacitor kvar per drawn bus",
+           "ug_rule": "an edge is underground when its OpenDSS line code starts with 'ug_' or 'ug-' (no model sets LineType)",
            "maps_sha256": hashlib.sha256(maps_bytes.replace(b"\r\n", b"\n")).hexdigest(),
            "feeders": {}}
     for name in efm.ORDER:
@@ -127,7 +134,7 @@ def main() -> None:
         el = _elements()
         names = [b[0] for b in f["buses"]]
         idx = {b: i for i, b in enumerate(names)}
-        kinds, phases, miss = [], [], 0
+        kinds, phases, ug_edges, miss = [], [], [], 0
         for a, b, *_ in f["edges"]:
             k = el.get(frozenset((names[a], names[b])))
             if k is None:
@@ -137,18 +144,21 @@ def main() -> None:
             else:
                 kinds.append(k[0])
                 phases.append(k[1])
+                if k[2]:
+                    ug_edges.append(len(kinds) - 1)
         loads = _per_bus(dss.Loads.AllNames, "Load", _load_kw)
         caps = _per_bus(dss.Capacitors.AllNames, "Capacitor", _cap_kvar)
         out["feeders"][name] = {
             "edge_kind": "".join(kinds),
             "edge_phases": phases,
             "edges_unmatched": miss,
+            "ug_edges": ug_edges,
             "loads": [[idx[b], round(kw, 1)] for b, kw in sorted(loads.items()) if b in idx and kw > 0],
             "caps": [[idx[b], round(kv, 1)] for b, kv in sorted(caps.items()) if b in idx and kv > 0],
         }
         d = out["feeders"][name]
         print(f"{name:10s} edges {len(kinds):5d} (unmatched {miss:3d})  "
-              f"S {kinds.count('S'):3d}  T {kinds.count('T'):4d}  R {kinds.count('R'):2d}  "
+              f"S {kinds.count('S'):3d}  T {kinds.count('T'):4d}  R {kinds.count('R'):2d}  ug {len(ug_edges):3d}  "
               f"loads {len(d['loads']):4d}  caps {len(d['caps']):2d}  [{time.time() - ts:.1f}s]")
     out["runtime_s"] = round(time.time() - t0, 1)
     OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8")

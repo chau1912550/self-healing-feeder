@@ -418,3 +418,15 @@ from = "mech/fusion/lab_assets.py"
 source = "mech/fusion/lab_assets.f3d"
 export = "docs/models/lab/manifest.json"
 supports = "Feeder lab 3D view: poles, buildings (one per load point) and trees (STL per role, sizes in the manifest)"
+
+# Monitor 3D world kit (mech/fusion/PLAN_MONITOR_WORLD.md 3b): mech/fusion/world_assets.py runs inside Autodesk Fusion
+# (through the local Fusion MCP server) and builds 25 faceted parts: overhead poles (3/2/1 phase, dead-end, tap, riser),
+# the underground kit, substation fence, gate and gantry, six building kinds, trees, bird, street light, car and truck.
+# One STL per part role + docs/models/world/manifest.json (sizes, measured triangles, budget, data/derived/illustration).
+[[asset]]
+id = "fusion-world-assets"
+tool = "Autodesk Fusion"
+from = "mech/fusion/world_assets.py"
+source = "mech/fusion/world_assets.f3d"
+export = "docs/models/world/manifest.json"
+supports = "Monitor 3D world: object kit placed from the feeder data (poles by phase count, one building per load point) plus labelled illustration"
