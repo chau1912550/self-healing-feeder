@@ -1,17 +1,29 @@
 # Feeder Monitor (demo)
 
-A role-based outage console built on this project's results. Pick a role and work a simulated
-fault from Sw1 lockout to normal configuration, or run the one-click two-tier HIF → FLISR demo:
+An ISA-101 style operator screen built on this project's results: grey, with colour only for an
+abnormal state, and four levels to drill down through.
 
-| Role | Sees | Can do |
-|---|---|---|
-| Dispatcher | Lockout alarm, ML zone with confidence, switching sequence | Confirm zone, execute switching, dispatch crew, re-energize |
-| Field Crew | Assigned zone, isolation points, buses | Six-step safety checklist (clearance, tags, test, grounds, patrol, repair) |
-| Engineer | All 10 devices' event records, ML vs fault indicators, power-flow checks | Approve the zone when ML confidence is below 0.90 |
-| Manager | Load out, incident status, kW-minutes vs manual | Read-only |
+| Level | Shows |
+|---|---|
+| 0 · All feeders | Every test feeder in one table (voltage, zones, load, simulated faults, FPI / GBDT / GNN zone accuracy, verdict), an accuracy chart, and the selected feeder in 3D |
+| 1 · Overview | IEEE 123-bus: operating figures, incident queue, alarms, zone states, load out over time, how far to trust the model. Other feeders: feeder facts, the model's results on that feeder, zone table |
+| 2 · Area | The feeder in 3D on a ground map drawn from the OpenDSS bus coordinates (roads along the lines, one district per zone, north up, a clickable minimap), the 2D map with the direction of supply, readings, the role's task, the two-tier demo |
+| 3 · Device or zone | IEEE 123-bus: one switch (currents against its pickups, before/during values), voltage along the supply path, events, the model's location. Other feeders: one zone's structure |
 
-A fifth card, **Technical Reader**, is not a role in the demo: it opens the paper-style
-[technical study](../study/) (method, validation, error analysis, limits).
+Only IEEE 123-bus has replay incidents; the other feeders show their structure and their
+evaluation from the study, and the page says so. The town, hills and trees in the 3D view are
+illustration: the test feeders have no real location, and the coordinates are rescaled, so the map
+has no units.
+
+| Role | Task panel |
+|---|---|
+| Dispatcher | Switching orders with Execute; sends the zone to the engineer when the model's confidence is below 0.90 |
+| Field Crew | Assigned zone, isolation points, six-step safety checklist (clearance, tags, test, grounds, patrol, repair) |
+| Engineer | Top zones, FPI flags, picks the zone to isolate when confidence is below 0.90 |
+| Manager | Load out, study figures; read only |
+
+Everything is in English and Vietnamese (`shf-lang`) and follows the site theme (`shf-theme`).
+`design.html` is the layout preview the owner approved; `feeder3d.js` is the 3D engine.
 
 ## 10s Two-Tier Demo, Live Wokwi MQTT & Reversed Tie Flow
 

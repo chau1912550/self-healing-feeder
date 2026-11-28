@@ -153,6 +153,15 @@
     const mtex = new T.CanvasTexture(mc); mtex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const mapPlane = new T.Mesh(new T.PlaneGeometry(MS, MS).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: mtex, transparent: true, depthWrite: false }));
     mapPlane.position.y = 0.8; scene.add(mapPlane);
+    /* minimap: the same map from above, with what the camera sees; a click flies there */
+    let mm = null;
+    if (opt.minimap) {
+      const cv = opt.minimap, N = cv.width, base = document.createElement("canvas"); base.width = base.height = N;
+      const bx = base.getContext("2d"); bx.fillStyle = MC.land; bx.fillRect(0, 0, N, N); bx.drawImage(mc, 0, 0, N, N);
+      mm = { cv, ctx: cv.getContext("2d"), N, base, k: N / MS, n: 0 };
+      cv.onclick = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * MS - MS / 2, z = (e.clientY - r.top) / r.height * MS - MS / 2;
+        const t = new T.Vector3(x, 0, z), off = cam.position.clone().sub(controls.target); flyTo(t.clone().add(off), t); };
+    }
     const wires = {};
     Object.entries(perZone).forEach(([z, geos]) => {
       const m = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
@@ -249,6 +258,19 @@
     renderer.domElement.addEventListener("pointerup", e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const h = hitAt(e); if (opt.onPick) opt.onPick(h ? h.object.userData.key : null); });
     renderer.domElement.addEventListener("pointermove", e => { renderer.domElement.style.cursor = hitAt(e) ? "pointer" : "grab"; });
 
+    const mmRay = new T.Raycaster(), mmV = new T.Vector2(), hx = n => "#" + (n >>> 0).toString(16).padStart(6, "0");
+    const drawMini = () => {
+      const { ctx, N, base, k } = mm; ctx.clearRect(0, 0, N, N); ctx.drawImage(base, 0, 0);
+      const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => { mmV.set(x, y); mmRay.setFromCamera(mmV, cam); const o = mmRay.ray.origin, d = mmRay.ray.direction;
+        const t = d.y < -0.02 ? Math.min(-o.y / d.y, 6000) : 6000, p = o.clone().addScaledVector(d, t); return [(p.x + MS / 2) * k, (p.z + MS / 2) * k]; });
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+      ctx.globalAlpha = 0.18; ctx.fillStyle = hx(PAL.accent); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = hx(PAL.accent); ctx.lineWidth = Math.max(1.5, N / 110); ctx.stroke();
+      const tg = controls.target; ctx.fillStyle = hx(PAL.accent); ctx.beginPath(); ctx.arc((tg.x + MS / 2) * k, (tg.z + MS / 2) * k, Math.max(2.5, N / 55), 0, 7); ctx.fill();
+      if (core.visible) { ctx.fillStyle = hx(PAL.bad); ctx.beginPath(); ctx.arc((core.position.x + MS / 2) * k, (core.position.z + MS / 2) * k, Math.max(3.5, N / 40), 0, 7); ctx.fill(); }
+      ctx.font = `700 ${Math.round(N / 12)}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.lineWidth = 4; ctx.strokeStyle = MC.land; ctx.strokeText("N", N * 0.1, N * 0.1); ctx.fillStyle = MC.label; ctx.fillText("N", N * 0.1, N * 0.1);
+      ctx.beginPath(); ctx.moveTo(N * 0.1, N * 0.155); ctx.lineTo(N * 0.1, N * 0.24); ctx.strokeStyle = MC.label; ctx.lineWidth = 2; ctx.stroke();
+    };
     const t0 = performance.now(); let stopped = false;
     const frame = now => {
       if (stopped) return; const t = (now - t0) / 1000;
@@ -260,6 +282,7 @@
         Object.values(markers).forEach(o => { if (o.ring.visible) o.ring.rotation.z = t; });
       }
       controls.update(); if (composer) composer.render(); else renderer.render(scene, cam);
+      if (mm && (++mm.n % 3 === 0)) drawMini();
       if (opt.onFrame) opt.onFrame(api);
       requestAnimationFrame(frame);
     };

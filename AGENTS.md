@@ -20,7 +20,7 @@ It is **simulation only** for the OpenDSS/LTspice feeder models and Wokwi panel,
 The GitHub Pages site (`docs/`) is a unified **3-tab** hub built by `python -m shf.dashboard` (which also invokes `hif_sensor/scripts/build_dashboard.py`):
 - `docs/index.html` — **Tier 2 · Feeder FLISR** (IEEE 123/34/37 + GNN + Restoration)
 - `docs/hif-sensor/index.html` — **Tier 1 · Edge HIF Sensor (ESP32)** (LTspice CT/LPF, 50/60 Hz, VeHIF 22 kV, Phase 0/1/1.5, GCC C parity)
-- `docs/monitor/` — **Interactive Monitor** (40 replay incidents)
+- `docs/monitor/` — **Interactive Monitor**: ISA-101 style operator screen, level 0 every test feeder, then overview, area (3D with a ground map from the OpenDSS bus coordinates) and device; replays the 40 IEEE 123-bus incidents, other feeders show structure and evaluation only
 - `docs/lab/` — **Feeder lab**: full-screen 3D replay of the same incidents (three.js town in night / day / blueprint style: poles, glowing conductors, one building per load point that goes dark and comes back with the switching orders) with glass panels: map layers, switch readings, FPI vs model vs the reader's own pick, outage over time, voltage along the path, formulas, "Ask the study"; every value labelled Simulated / Derived / Model / Rule. Town, hills, trees and birds are illustration (the feeder has no real location)
 
 ## Map
@@ -51,7 +51,7 @@ The GitHub Pages site (`docs/`) is a unified **3-tab** hub built by `python -m s
 | `docs/index.html` | The Tier-2 Feeder FLISR report page on GitHub Pages | **No**, built by `python -m shf.dashboard` |
 | `docs/hif-sensor/` | Published Tier-1 Edge HIF Sensor tab (`index.html`, `figures/`, `data/`), built automatically by `python -m shf.dashboard` calling `hif_sensor/scripts/build_dashboard.py` | **No**, generated |
 | `docs/data/` | Published copies of result files | **No**, copied by the dashboard build |
-| `docs/monitor/` | Role-based outage demo (dispatcher, crew, engineer, manager); `index.html` is hand-written, `data.json` generated | `index.html` yes |
+| `docs/monitor/` | Operator monitor over every test feeder (roles, incident replay, 10s two-tier demo, live Wokwi MQTT, supply direction, 3D per feeder); `index.html` and `feeder3d.js` (3D engine with the ground map and minimap) are hand-written, `data.json` generated; it also reads `docs/study/feeder_maps.json`, `feeder_details.json`, `data.js` and `docs/hif-sensor/data/`; `design.html` is the approved layout preview | `index.html`, `feeder3d.js` yes |
 | `docs/lab/` | Feeder lab (`index.html`, `lab.css`, `lab.js`, `scene3d.js`, hand-written); reads `docs/monitor/data.json`, `docs/study/data.js` and the scenery parts in `docs/models/lab/` only | Yes |
 | `mech/fusion/lab_assets.py` | Autodesk Fusion script: generic poles, buildings and trees for the Feeder lab → `mech/fusion/lab_assets.f3d`, `docs/models/lab/*.stl` + `manifest.json` (run in Fusion: Scripts and Add-Ins, or through the local Fusion MCP server; then `register_export.py fusion-lab-assets`) | Code yes; the parts are generated |
 | `README.md`, `docs/vi/*.md`, `hif_sensor/{README.md, HUONG_DAN.md}` | Prose with numbers in it (`README.md` & `docs/**/*.md` checked by `harness/facts.toml`; `hif_sensor/README.md` & `HUONG_DAN.md` kept aligned with `hif_sensor/results/` and synced with the sibling `hif-sensor/` repo) | Yes |
