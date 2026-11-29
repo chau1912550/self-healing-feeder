@@ -145,6 +145,74 @@ def _fmt_kv(kv: float) -> str:
     return f"{kv:.2f}".rstrip("0").rstrip(".")
 
 
+class _Labels:
+    """Greedy label placement on the sheet (mm). A label tries spots around its point, nearest first, and takes the
+    one that touches no label or symbol already placed, stays inside the map area and crosses the fewest drawn
+    lines; a label set away from its point gets a thin leader line. Deterministic, so the DXF stays byte-stable."""
+
+    CELL = 0.5
+
+    def __init__(self, bounds):
+        self.bounds = bounds
+        self.taken: list[tuple[float, float, float, float]] = []
+        self.ink: dict[tuple[int, int], int] = {}
+
+    def add_line(self, a, b) -> None:
+        n = max(1, int(math.dist(a, b) / 0.4))
+        for i in range(n + 1):
+            x, y = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
+            c = (int(x // self.CELL), int(y // self.CELL))
+            self.ink[c] = self.ink.get(c, 0) + 1
+
+    def block(self, cx: float, cy: float, half: float) -> None:
+        self.taken.append((cx - half, cy - half, cx + half, cy + half))
+
+    def _ink_in(self, box) -> int:
+        c, e = self.CELL, 0.15                              # a line just touching the box edge does not count
+        return sum(self.ink.get((i, j), 0) for i in range(int((box[0] + e) // c), int((box[2] - e) // c) + 1)
+                   for j in range(int((box[1] + e) // c), int((box[3] - e) // c) + 1))
+
+    @staticmethod
+    def _hit(a, b, pad: float = 0.5) -> bool:
+        return not (a[2] + pad <= b[0] or b[2] + pad <= a[0] or a[3] + pad <= b[1] or b[3] + pad <= a[1])
+
+    def place(self, anchor, w: float, h: float, radii=(1.0, 3.5, 6.5, 10.0, 15.0, 22.0, 32.0)):
+        """Return (box, distance from the anchor) for a w x h label near the anchor, and reserve the box."""
+        x0b, y0b, x1b, y1b = self.bounds
+        best = None
+        for ri, r in enumerate(radii):
+            for d in range(16):
+                th = math.pi / 4 + d * math.pi / 8          # upper right first, then around
+                cx = anchor[0] + (r + w / 2) * math.cos(th)
+                cy = anchor[1] + (r + h / 2) * math.sin(th)
+                box = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+                if box[0] < x0b or box[1] < y0b or box[2] > x1b or box[3] > y1b:
+                    continue
+                if any(self._hit(box, t) for t in self.taken):
+                    continue
+                score = r + 0.6 * self._ink_in(box) + 0.02 * d
+                if best is None or score < best[0]:
+                    best = (score, box, r)
+            if best is not None and (ri + 1 == len(radii) or best[0] <= radii[ri + 1]):
+                break                                       # nothing further out can score better
+        if best is None:                                    # crowded beyond every candidate: keep it next to its point
+            r = radii[0]
+            box = (anchor[0] + r, anchor[1] + r, anchor[0] + r + w, anchor[1] + r + h)
+            best = (0.0, box, r)
+        self.taken.append(best[1])
+        return best[1], best[2]
+
+    @staticmethod
+    def leader_end(anchor, box):
+        """Point of the box nearest to the anchor (where a leader line meets the label)."""
+        return (min(max(anchor[0], box[0]), box[2]), min(max(anchor[1], box[1]), box[3]))
+
+
+def _tw(s: str, h: float) -> float:
+    """Width of a text in Arial, roughly, for label placement."""
+    return h * 0.68 * len(s) + 0.6
+
+
 def build_feeder_oneline(feeder_id: str, fdata: dict, det: dict | None = None, ties: dict | None = None) -> ezdxf.document.Drawing:
     """Build a deterministic A3 landscape one-line DXF (units: mm): every line of the feeder at its OpenDSS
     position, coloured by switching zone, with its devices, next to the zone schedule and a legend."""
@@ -215,6 +283,11 @@ def build_feeder_oneline(feeder_id: str, fdata: dict, det: dict | None = None, t
             attrs["ltscale"] = 2.0
         msp.add_line(P(a), P(b), dxfattribs=attrs)
 
+    labels = _Labels((-12.0, -3.0, MAP_W + 9.0, MAP_H + 2.5))
+    for a, b, _zi in edges:
+        if a != b:
+            labels.add_line(P(a), P(b))
+
     n_dev = {"S": 0, "R": 0, "T": 0}
     sym_of = {"S": ("SW_EL", "DEV-SW-MODEL"), "R": ("REG", "DEV-REG"), "T": ("XF", "DEV-XF")}
     for e, (a, b, _zi) in enumerate(edges):
@@ -232,26 +305,21 @@ def build_feeder_oneline(feeder_id: str, fdata: dict, det: dict | None = None, t
     for bi, kvar in caps:
         cs = max(sym, 0.35)
         msp.add_blockref("CAP", P(bi), dxfattribs={"layer": "DEV-CAP", "xscale": cs, "yscale": cs})
-        if not dense:
-            x, y = P(bi)
-            _text(msp, f"{kvar:,.0f} kvar", (x + 1.4, y - 2.6), 1.5, "DEV-CAP", TextEntityAlignment.MIDDLE_LEFT)
     name_at = {b[0]: i for i, b in enumerate(buses)}
-    tie_n = 0
+    tie_n, tie_labels = 0, []
     for tname, t in sorted(ties.items()):
         if t.get("bus1") in name_at and t.get("bus2") in name_at:
             pa, pb = P(name_at[t["bus1"]]), P(name_at[t["bus2"]])
             msp.add_line(pa, pb, dxfattribs={"layer": "DEV-TIE", "linetype": "DASHED", "ltscale": 2.0})
             mid = ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)
             msp.add_blockref("SW_NO", mid, dxfattribs={"layer": "DEV-TIE", "xscale": 0.7, "yscale": 0.7})
-            _text(msp, f"{t.get('line', tname)} N.O.", (mid[0] + 2.4, mid[1] + 1.6), 1.8, "DEV-TIE", TextEntityAlignment.BOTTOM_LEFT)
+            labels.block(mid[0], mid[1], 2.2)
+            tie_labels.append((mid, f"{t.get('line', tname)} N.O."))
             tie_n += 1
-    if len(buses) <= 60:
-        for i, b in enumerate(buses):
-            x, y = P(i)
-            _text(msp, str(b[0]), (x + 0.9, y + 0.9), 1.5, "TEXT-BUS", TextEntityAlignment.BOTTOM_LEFT)
 
     # zone heads: the measuring device the study placed at each zone's first bus, and the zone's name and load
     head_name = next((z["name"] for z in zones if not z.get("parent")), zones[0]["name"] if zones else None)
+    anchors = {}
     for i, z in enumerate(zones):
         if z.get("start") is None or not (0 <= z["start"] < len(buses)):
             continue
@@ -261,23 +329,56 @@ def build_feeder_oneline(feeder_id: str, fdata: dict, det: dict | None = None, t
             msp.add_blockref("RECLOSER", (hx, hy), dxfattribs={"layer": "DEV-RECLOSER", "xscale": 0.55, "yscale": 0.55})
         else:
             msp.add_blockref("SW_NC", (hx, hy), dxfattribs={"layer": lay, "xscale": 0.55, "yscale": 0.55})
+        labels.block(hx, hy, 1.8)
         members = [P(j) for j, b in enumerate(buses) if b[3] == i]
-        if members:
-            cx = sum(p[0] for p in members) / len(members)
-            cy = sum(p[1] for p in members) / len(members)
-            lx, ly = min(members, key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2)
+        if members:                                         # the zone's bus nearest to its centre carries the label
+            cx = sum(q[0] for q in members) / len(members)
+            cy = sum(q[1] for q in members) / len(members)
+            anchors[i] = min(members, key=lambda q: (q[0] - cx) ** 2 + (q[1] - cy) ** 2)
         else:
-            lx, ly = hx, hy
-        _text(msp, z["name"], (lx + 1.6, ly + 2.8), 3.2, lay, TextEntityAlignment.BOTTOM_LEFT)
-        _text(msp, f"{float(z['kw']):,.0f} kW", (lx + 1.6, ly + 1.2), 2.0, lay, TextEntityAlignment.TOP_LEFT)
+            anchors[i] = (hx, hy)
 
     # source at the head bus
-    head_bus = fdata.get("head_bus", 0)
+    head_bus = name_at.get(str(fdata["root"]), fdata.get("head_bus", 0))   # the source bus when it is on the map
     if not (0 <= head_bus < len(buses)):
         head_bus = 0
     sx, sy = P(head_bus)
     msp.add_blockref("SOURCE", (sx - 7.0, sy), dxfattribs={"layer": "SOURCE", "xscale": 0.8, "yscale": 0.8})
     msp.add_line((sx - 3.0, sy), (sx, sy), dxfattribs={"layer": "SOURCE", "lineweight": 35})
+    labels.block(sx - 7.0, sy, 4.6)
+    for bi, _kvar in caps:
+        x, y = P(bi)
+        labels.taken.append((x - 1.6, y - 3.6, x + 1.6, y + 0.4))
+
+    # labels: bus names first on small feeders (short, they sit next to their bus), then zones, ties and capacitors,
+    # each kept clear of everything placed before it
+    if len(buses) <= 60:
+        for i, b in enumerate(buses):
+            txt = str(b[0])
+            box, _r = labels.place(P(i), _tw(txt, 1.5), 1.5, radii=(0.6, 1.6, 3.0, 4.5))
+            _text(msp, txt, (box[0], box[1]), 1.5, "TEXT-BUS", TextEntityAlignment.BOTTOM_LEFT)
+    for i, z in enumerate(zones):
+        if i not in anchors:
+            continue
+        lay, kw = f"ZONE-{z['name']}", f"{float(z['kw']):,.0f} kW"
+        w, h = max(_tw(z["name"], 3.2), _tw(kw, 2.0)), 5.8
+        box, r = labels.place(anchors[i], w, h)
+        _text(msp, z["name"], (box[0], box[1] + 2.6), 3.2, lay, TextEntityAlignment.BOTTOM_LEFT)
+        _text(msp, kw, (box[0], box[1]), 2.0, lay, TextEntityAlignment.BOTTOM_LEFT)
+        if r > 2.5:
+            msp.add_line(anchors[i], labels.leader_end(anchors[i], box), dxfattribs={"layer": lay, "lineweight": 9})
+    for mid, txt in tie_labels:
+        box, r = labels.place(mid, _tw(txt, 1.8), 1.8)
+        _text(msp, txt, (box[0], box[1]), 1.8, "DEV-TIE", TextEntityAlignment.BOTTOM_LEFT)
+        if r > 2.5:
+            msp.add_line(mid, labels.leader_end(mid, box), dxfattribs={"layer": "DEV-TIE", "lineweight": 9})
+    if not dense:
+        for bi, kvar in caps:
+            txt = f"{kvar:,.0f} kvar"
+            box, r = labels.place(P(bi), _tw(txt, 1.5), 1.5, radii=(1.0, 3.0, 5.5, 9.0, 14.0))
+            _text(msp, txt, (box[0], box[1]), 1.5, "DEV-CAP", TextEntityAlignment.BOTTOM_LEFT)
+            if r > 2.5:
+                msp.add_line(P(bi), labels.leader_end(P(bi), box), dxfattribs={"layer": "DEV-CAP", "lineweight": 9})
 
     label = str(fdata["label"])
     root_bus = str(fdata["root"])
