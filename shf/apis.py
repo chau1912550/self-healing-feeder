@@ -1,7 +1,7 @@
 """Outside-service keys, read from the registry in config/apis.md and the git-ignored .env.
 
     from shf import apis
-    apis.key("Claude")          # -> the key, or a clear error saying what to set
+    apis.key("EIA Open Data")   # -> the key, or a clear error saying what to set
 
     python -m shf.apis          # table of registered APIs and whether each key is set
 """

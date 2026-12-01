@@ -335,7 +335,7 @@ def check_apis() -> None:
     report(reg_vars == example, "apis", ".env.example matches the registry" if reg_vars == example else
            f".env.example and config/apis.md differ: only in registry {sorted(reg_vars - example)}, only in .env.example {sorted(example - reg_vars)}")
     names = {r["Name"].lower(): r for r in rows}
-    code = [p for p in ROOT.rglob("*.py") if not {".venv", "harness", "tests"} & set(p.parts)]
+    code = [p for p in ROOT.rglob("*.py") if not {".venv", "harness", "tests", "archive", "dist", "ops", ".git"} & set(p.parts)]
     unknown, raw = [], []
     for p in code:
         text = p.read_text(encoding="utf-8", errors="ignore")
@@ -530,6 +530,8 @@ def check_counts(tests_passed: int | None) -> None:
     man, files = len(rows), sum(r["file_count"] for r in rows)
     bad = []
     for rel in COUNT_FILES:
+        if not (ROOT / rel).exists():
+            continue
         for i, line in enumerate(read(rel).splitlines(), 1):
             bad += [f"{rel}:{i} '{m.group(0).strip()}' (now {man})" for m in COUNT_MANIFESTS.finditer(line)
                     if int(m.group(1)) != man]

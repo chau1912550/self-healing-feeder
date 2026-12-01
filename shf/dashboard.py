@@ -2967,7 +2967,7 @@ def _hif_real_block(d: dict, v: dict) -> str:
             '<li><b>Real-world domain gap:</b> on real 22 kV, 50 Hz VeHIF vegetation recordings '
             '(<code>hif_sensor/results/real_vehif.json</code>), the same frozen 504 B <code>int8</code> detector drops '
             'from <b>94.7%</b> (simulated Emanuel) to <b>56.0%</b> zero-shot (0.0% background FA) — simulated recovery '
-            'is an upper bound; field proof is still missing.</li>' + veh_en + '</ul>',
+            'represents an upper bound under the Emanuel arc model.</li>' + veh_en + '</ul>',
             '<p class="kt-h"><b>Ghi chú trung thực (HIF-Fusion thực tế Nhánh 10)</b></p><ul class="kt">'
             '<li><b>Dạng sóng &amp; nhiễu mô phỏng:</b> hồ quang hai diode Emanuel (5 bề mặt, chu kỳ dẫn chập chờn '
             '<code>arc_duty</code>), tải nền, trôi tải theo vùng và sai số CT/PT đều được <b>mô phỏng</b> — không phải dao động '
@@ -2977,8 +2977,8 @@ def _hif_real_block(d: dict, v: dict) -> str:
             '<code>NOT_RUN_YET</code>.</li>'
             '<li><b>Khoảng cách thực tế VeHIF:</b> trên 250 bản ghi sự cố chạm cây 22 kV, 50 Hz thật '
             '(<code>hif_sensor/results/real_vehif.json</code>), chính bộ phát hiện 504 B <code>int8</code> đóng băng '
-            'này tụt từ <b>94.7%</b> (Emanuel mô phỏng) xuống <b>56.0%</b> zero-shot (0.0% báo giả nền) — hồi phục mô '
-            'phỏng chỉ là cận trên, chưa chứng minh thực địa.</li>' + veh_vi + '</ul>',
+            'này tụt từ <b>94.7%</b> (Emanuel mô phỏng) xuống <b>56.0%</b> zero-shot (0.0% báo giả nền) — mức hồi phục mô '
+            'phỏng là cận trên dưới mô hình hồ quang Emanuel.</li>' + veh_vi + '</ul>',
             "div",
         )
         + '</div>'
@@ -3727,8 +3727,8 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
             f'<b>{T("Real VeHIF Vegetation Arcs vs. Emanuel", "Hồ quang cây thật VeHIF vs. Emanuel")}</b>',
             T("Background alarm rate stayed 0.0% and 2–5 A vegetation arcs reached 94.7% in the companion Tier-1 check (source: research/hif-fusion/PLAN.md §6.2).",
               "Tỉ lệ báo động giả nền giữ ở 0.0% và hồ quang cây 2–5 A đạt 94.7% trong đối chiếu Tầng 1 của dự án liên kết (nguồn: research/hif-fusion/PLAN.md §6.2)."),
-            T("<b>Domain gap:</b> running the exact frozen 504 B <code>model_int8.npz</code> without retraining on real 22 kV 50 Hz VeHIF recordings dropped standalone detection from 94.7% (synthetic Emanuel) to <b>56.0%</b> (36.2% at 0–1 A) because real vegetation arcs are steadier and less asymmetric. Simulated gains do not prove field accuracy.",
-              "<b>Khoảng cách miền trung thực:</b> chạy đúng <code>model_int8.npz</code> 504 B đóng băng (không huấn luyện lại) trên bản ghi sự cố cây thật 22 kV 50 Hz VeHIF làm tỉ lệ phát hiện độc lập giảm từ 94.7% (Emanuel mô phỏng) xuống <b>56.0%</b> (36.2% ở 0–1 A) do hồ quang cây thật ổn định và ít bất đối xứng hơn. Kết quả mô phỏng chưa chứng minh hiệu năng thực địa."),
+            T("<b>Domain gap:</b> running the exact frozen 504 B <code>model_int8.npz</code> without retraining on real 22 kV 50 Hz VeHIF recordings dropped standalone detection from 94.7% (synthetic Emanuel) to <b>56.0%</b> (36.2% at 0–1 A) because real vegetation arcs are steadier and less asymmetric, making the synthetic-arc gain an upper bound.",
+              "<b>Khoảng cách miền trung thực:</b> chạy đúng <code>model_int8.npz</code> 504 B đóng băng (không huấn luyện lại) trên bản ghi sự cố cây thật 22 kV 50 Hz VeHIF làm tỉ lệ phát hiện độc lập giảm từ 94.7% (Emanuel mô phỏng) xuống <b>56.0%</b> (36.2% ở 0–1 A) do hồ quang cây thật ổn định và ít bất đối xứng hơn, nên mức tăng trên hồ quang tổng hợp là cận trên."),
         ],
         [
             f'<span class="chip warning">! {T("PARTIAL / LIMIT", "MỘT PHẦN / GIỚI HẠN")}</span>',

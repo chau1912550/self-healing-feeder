@@ -18,5 +18,4 @@ copied from `.env.example`. Code reads them with `shf.apis.key("<Name>")`.
 
 | Name | Env var | Status | Purpose | Used by | Cost | Docs |
 |---|---|---|---|---|---|---|
-| Claude | ANTHROPIC_API_KEY | planned | Rewrite the report text in bulk after new documents are added to `inputs/` (today this is done interactively with Claude Code, `/refresh`) | – | Paid per token | https://docs.claude.com |
 | EIA Open Data | EIA_API_KEY | planned | Real utility reliability data (SAIDI/SAIFI from EIA-861) to compare with the simulated outage minutes | – | Free key | https://www.eia.gov/opendata/ |
