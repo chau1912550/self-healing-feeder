@@ -664,13 +664,15 @@ def build_extensions(built_from: list[str]) -> dict:
             if accs:
                 audit[key] = {"n_configs": len(accs), "best": max(accs), "worst": min(accs), "spread": max(accs) - min(accs)}
         best_pick = [r for r in new_eval_rows if r.get("gbdt_acc") is not None and r.get("gnn_acc") is not None]
-        audit["benchmark_gbdt_pass"] = sum(1 for r in best_pick if r["gbdt_acc"] >= 0.80 and r["gbdt_acc"] - r["fpi_acc"] >= 0.15)
-        audit["benchmark_gnn_pass"] = sum(1 for r in best_pick if r["gnn_acc"] >= 0.80 and r["gnn_acc"] - r["fpi_acc"] >= 0.15)
+        audit["benchmark_gbdt_pass"] = sum(1 for r in best_pick if r["gbdt_acc"] >= config.BENCH_PASS_ACC and r["gbdt_acc"] - r["fpi_acc"] >= config.BENCH_PASS_MARGIN)
+        audit["benchmark_gnn_pass"] = sum(1 for r in best_pick if r["gnn_acc"] >= config.BENCH_PASS_ACC and r["gnn_acc"] - r["fpi_acc"] >= config.BENCH_PASS_MARGIN)
         audit["benchmark_n"] = len(best_pick)
         audit["gnn_params"] = (((p2 or {}).get("models") or {}).get("gnn") or {}).get("parameter_count")
         audit["gatv2_params"] = ((ag123.get("models") or {}).get("active_gatv2") or {}).get("parameter_count")
         ext["multi_feeder"] = {
             "simulation_only": True,
+            # pre-registered pass rule (shf/config.py, research/multi-feeder-benchmark/PLAN.md)
+            "pass_rule": {"acc": config.BENCH_PASS_ACC, "margin": config.BENCH_PASS_MARGIN},
             "audit": audit,
             "run_record": _opt_dict({"written_utc": mf_prov.get("written_utc"), "git_commit": mf_prov.get("git_commit"),
                                      "source_clean": mf_prov.get("source_clean")}),
@@ -1107,6 +1109,48 @@ def build_extensions(built_from: list[str]) -> dict:
             },
         }
 
+    # 6b. Edge HIF sensor on the 11 other feeders, one zone model per feeder, and its stability over ten bus splits
+    #     (research/hif-fusion-feeders/PLAN.md sections 7 and 9; the bars are config.HFF_*)
+    hff = _load("results/hif_fusion_feeders/summary.json")
+    hffs = _load("results/hif_fusion_feeders/stability.json")
+    if hff and hffs:
+        labels = {f["feeder"]: str(f.get("label") or f["feeder"]).split(" (")[0]
+                  for f in (ext.get("multi_feeder") or {}).get("feeders", [])}
+        stab = {f["feeder"]: f for f in hffs["feeders"]}
+        a400 = lambda m: m["slg_by_resistance"].get("400.0")  # noqa: E731
+        rows = []
+        for f in hff["feeders"]:
+            if f.get("status") != "ok":
+                continue
+            s = stab.get(f["feeder"])
+            rows.append({
+                "feeder": f["feeder"], "label": labels.get(f["feeder"], f["feeder"]),
+                "m0_400": a400(f["M0_magnitudes"]), "e_400": a400(f["E_with_edge_sensor"]),
+                "judgement": f.get("judgement"),
+                "alarm_on_path": f["tier1"]["alarm_rate_on_path_arcing"],
+                "stab": None if s is None else {
+                    "m0_400": s["m0_400"], "e_400": s["e_400"], "gain_400": s["gain_400"],
+                    "helps_in_splits": s["helps_in_splits"], "splits": len(s["splits"]), "S1": s["S1"]},
+            })
+        widest = max((r for r in rows if r["stab"]), key=lambda r: r["stab"]["m0_400"]["range"])
+        ext["hif_fusion_feeders"] = {
+            "available": True,
+            "simulation_only": True,
+            "feeders_run": hff["feeders_run"], "room_to_improve": hff["room_to_improve"], "helps": hff["helps"],
+            "ceiling_broken": hff["ceiling_broken"], "F1": hff["F1"],
+            "stability": {
+                "splits": hffs["splits"], "sklearn": hffs["sklearn"], "feeders_run": hffs["feeders_run"],
+                "room_to_improve": hffs["room_to_improve"], "stable_help": hffs["stable_help"],
+                "split_dependent": hffs["split_dependent"], "ceiling_broken": hffs["ceiling_broken"], "S2": hffs["S2"],
+                "s3_count": hffs["S3_feeders_m0_range_over_5_points"],
+                "widest_m0_range": widest["stab"]["m0_400"]["range"], "widest_m0_range_feeder": widest["label"],
+            },
+            "alarm_on_path_max": max(r["alarm_on_path"] for r in rows),
+            "criteria": {"ceiling": config.HFF_CEILING, "help_gain": config.HFF_HELP_GAIN,
+                         "guard_drop": config.HFF_GUARD_DROP, "stable_help_splits": config.HFF_STABLE_HELP_SPLITS},
+            "feeders": rows,
+        }
+
     # 7. 8,760-hour PJM AEP 2017 seasonal restoration study
     hr = _load("results/hourly/hourly.json")
     ls_info = _load("results/hourly/load_shape_info.json")
@@ -1507,10 +1551,10 @@ def main() -> None:
             "sim_det": hm["test_ml_int8"]["detection_rate"],
             "sim_fa": hm["test_ml_int8"]["false_alarm_rate_normal"],
             "f51_det": hm["test_baselines"]["residual_overcurrent_51N"]["detection_rate"],
-            "fc_ltspice": hl.get("ac", {}).get("f_minus3dB_Hz", 2045.1),
-            "nyq_60_db": hl.get("ac", {}).get("attenuation_at_7680Hz_dB", 46.4),
-            "nyq_50r_db": hp.get("freq_50hz_vs_60hz", {}).get("hardware_50hz_vn_retuned_R1p2", {}).get("attenuation_at_nyquist_dB", 46.7),
-            "vehif_n": hv.get("real_faults", {}).get("recordings", 250),
+            "fc_ltspice": hl.get("ac", {}).get("f_minus3dB_Hz"),
+            "nyq_60_db": hl.get("ac", {}).get("attenuation_at_7680Hz_dB"),
+            "nyq_50r_db": hp.get("freq_50hz_vs_60hz", {}).get("hardware_50hz_vn_retuned_R1p2", {}).get("attenuation_at_nyquist_dB"),
+            "vehif_n": hv.get("real_faults", {}).get("recordings"),
             "vehif_det": hv.get("real_faults", {}).get("detection_rate"),
             "vehif_bg_fa": hv.get("background_recordings", {}).get("alarm_rate"),
             "p15_zs": z0.get("real_detection_mean"),

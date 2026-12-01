@@ -120,6 +120,13 @@ select { font: 15px var(--sans); color: var(--fg); background: var(--surface); b
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; font-weight: 600; }
 .note { font-size: 14px; color: var(--muted); line-height: 1.5; }
+/* "How to read" box beside every map and chart (AGENTS.md rule 7) */
+.howread { margin: 12px 0 4px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 8px; background: var(--soft); font-size: 14px; color: var(--fg2); }
+.howread:empty { display: none; }
+.howread .hr-h { margin: 0 0 4px; font: 600 14.5px var(--sans); color: var(--fg); }
+.howread ul { margin: 0; padding-left: 18px; line-height: 1.5; }
+.howread li { margin: 3px 0; }
+.howread b { color: var(--fg); font-weight: 650; }
 /* the same model on every test feeder */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .fdr-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0 14px; }
@@ -138,6 +145,7 @@ select { font: 15px var(--sans); color: var(--fg); background: var(--surface); b
 .fdr-rep-ctl select { font: 500 14px var(--sans); color: var(--fg); background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; padding: 6px 10px; min-height: 38px; max-width: 100%; }
 .fdr-rep-ctl .steps { margin: 0; }
 .fdr-rep { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.fdr-rep-top[hidden], .fdr-rep-ctl[hidden], .fdr-rep[hidden] { display: none; }   /* display: grid/flex above would otherwise win over hidden */
 .fdr-rep h3 { font: 600 17px var(--serif); margin: 0 0 6px; }
 .fdr-rep .kv { font-size: 14px; margin: 8px 0 8px; }
 .fdr-rep .wrong { color: var(--bad); font-weight: 600; } .fdr-rep .right { color: var(--ok); font-weight: 600; }
@@ -279,7 +287,7 @@ ol.orders.play li.done { opacity: 1; }
     r.lang = l === "vi" ? "vi" : "en";
   })();
 </script>
-<script src="../study/data.js?v=20261127f" defer></script>
+<script src="../study/data.js?v=20261201a" defer></script>
 <script src="../study/feeder_eval.js?v=20261128a" defer></script>
 </head>
 <body>
@@ -350,6 +358,7 @@ ol.orders.play li.done { opacity: 1; }
           <button type="button" class="chipbtn" id="prev"><span data-l="en">← Back</span><span data-l="vi">← Lùi</span></button>
           <button type="button" class="chipbtn" id="next"><span data-l="en">Next step →</span><span data-l="vi">Bước tiếp →</span></button>
         </div>
+        <div class="howread" id="hr-follow"></div>
       </div>
     </div>
   </section>
@@ -374,6 +383,7 @@ ol.orders.play li.done { opacity: 1; }
       </div>
       <div class="foldmap"><svg id="foldmap" role="img" aria-label="Fault buses held out in the chosen round"></svg>
         <div class="maplegend"><span><i style="background:var(--accent)"></i><span data-l="en">test buses in this round</span><span data-l="vi">bus kiểm tra ở vòng này</span></span><span><i style="background:var(--base)"></i><span data-l="en">training buses</span><span data-l="vi">bus dùng để học</span></span></div>
+        <div class="howread" id="hr-fold"></div>
       </div>
     </div>
   </section>
@@ -396,6 +406,7 @@ ol.orders.play li.done { opacity: 1; }
         <h3><span data-l="en">Share placed in the right zone</span><span data-l="vi">Tỉ lệ xếp đúng vùng</span></h3>
         <div class="bars" id="r-bars"></div>
         <p class="note"><span data-l="en">Single-line-to-ground faults only, unseen buses, from <code>results/metrics.json</code>.</span><span data-l="vi">Chỉ sự cố chạm đất một pha, bus chưa thấy, từ <code>results/metrics.json</code>.</span></p>
+        <div class="howread" id="hr-res"></div>
       </div>
     </div>
   </section>
@@ -417,6 +428,7 @@ ol.orders.play li.done { opacity: 1; }
       <div>
         <div class="bars" id="c-bars"></div>
         <p class="note" id="c-note"></p>
+        <div class="howread" id="hr-conf"></div>
       </div>
     </div>
   </section>
@@ -433,14 +445,15 @@ ol.orders.play li.done { opacity: 1; }
       <div>
         <div class="bars" id="off-bars"></div>
         <p class="note" id="off-note"></p>
+        <div class="howread" id="hr-off"></div>
       </div>
     </div>
   </section>
 
   <section class="sec" id="feeders" aria-labelledby="h-fdr">
-    <h2 id="h-fdr"><span data-l="en">The same model on twelve test feeders</span><span data-l="vi">Cùng mô hình trên mười hai lưới thử</span></h2>
-    <p data-l="en">The steps above follow faults on IEEE 123, the feeder the model was trained on. The same model was also applied, unchanged, to eleven other IEEE and EPRI test feeders. Pick one: the map colours each zone by how often GBDT names it correctly, and the charts compare it with the FPI rule and the GNN. On those feeders, <b>Follow one fault</b> walks one of their replayed simulated faults through the same five steps.</p>
-    <p data-l="vi">Các bước ở trên đi theo sự cố trên IEEE 123, lưới mà mô hình được học. Cùng mô hình đó còn được áp nguyên sang mười một lưới thử IEEE và EPRI khác. Chọn một lưới: bản đồ tô mỗi vùng theo tỉ lệ GBDT chỉ đúng vùng, các biểu đồ so nó với quy tắc FPI và GNN. Trên các lưới đó, <b>Đi theo một sự cố</b> dẫn một sự cố mô phỏng đã phát lại qua cùng năm bước.</p>
+    <h2 id="h-fdr"><span data-l="en">Feeder-independent models on twelve test feeders</span><span data-l="vi">Mô hình độc lập lưới trên mười hai lưới thử</span></h2>
+    <p data-l="en">The steps above use the zone classifier of the main study. This section shows a second pair of models built to fit any feeder: a per-node GBDT and a graph network (GNN) that read relative values at each measuring device. They were trained only on IEEE 123, with a simpler fault set (plain resistive faults, no arc or CT/PT error model), and applied unchanged to eleven other IEEE and EPRI test feeders. Their numbers are therefore not the ones above (<a href="../summary/#which-number">which number comes from which experiment</a>). Pick a feeder: the map colours each zone by how often GBDT names it correctly, and the charts compare it with the FPI rule and the GNN. On those feeders, <b>Follow one fault</b> walks one of their replayed simulated faults through the same five steps.</p>
+    <p data-l="vi">Các bước ở trên dùng bộ phân loại vùng của nghiên cứu chính. Mục này là một cặp mô hình khác, làm để lắp vào lưới bất kỳ: GBDT theo nút và mạng đồ thị (GNN), đọc giá trị tương đối ở từng thiết bị đo. Chúng chỉ học trên IEEE 123, với bộ sự cố đơn giản hơn (sự cố điện trở thuần, không có mô hình hồ quang và sai số CT/PT), rồi áp nguyên sang mười một lưới thử IEEE và EPRI khác. Vì vậy số ở đây không phải số ở trên (<a href="../summary/#which-number">con số nào từ thí nghiệm nào</a>). Chọn một lưới: bản đồ tô mỗi vùng theo tỉ lệ GBDT chỉ đúng vùng, các biểu đồ so nó với quy tắc FPI và GNN. Trên các lưới đó, <b>Đi theo một sự cố</b> dẫn một sự cố mô phỏng đã phát lại qua cùng năm bước.</p>
     <div class="fdr-top"><label class="sr" for="fdr-sel"><span data-l="en">Test feeder</span><span data-l="vi">Lưới thử</span></label><select id="fdr-sel"></select><span class="note" id="fdr-sum"></span></div>
     <div class="fdr-rep-top" id="fdr-rep-top" hidden>
       <div class="fdr-view" role="group" aria-label="Map colour">
@@ -455,8 +468,8 @@ ol.orders.play li.done { opacity: 1; }
     </div>
     <div class="fdr-grid">
       <div class="fdr-map"><div id="fdr-map"><p class="note"><span data-l="en">Loading the feeder maps</span><span data-l="vi">Đang tải bản đồ các lưới</span></p></div>
-        <div class="fdr-ramp" id="fdr-ramp"></div><p class="fdr-zone" id="fdr-zone"></p></div>
-      <div><div class="fdr-rep" id="fdr-rep" hidden></div><div class="fdr-charts" id="fdr-charts"></div></div>
+        <div class="fdr-ramp" id="fdr-ramp"></div><p class="fdr-zone" id="fdr-zone"></p><div class="howread" id="hr-fdr-map"></div></div>
+      <div><div class="fdr-rep" id="fdr-rep" hidden></div><div class="fdr-charts" id="fdr-charts"></div><div class="howread" id="hr-fdr-charts"></div></div>
     </div>
     <p class="note" id="fdr-note"></p>
   </section>
@@ -909,7 +922,7 @@ ol.orders.play li.done { opacity: 1; }
 
   function renderPanel() {
     const box = document.getElementById("panel");
-    box.innerHTML = panelHtml();
+    box.innerHTML = panelHtml(); hrFollow();
     typeset(box);
     box.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => { qty = b.dataset.q; renderPanel(); paintMap(); }));
     box.querySelectorAll("[data-dev]").forEach(b => {
@@ -1041,6 +1054,89 @@ ol.orders.play li.done { opacity: 1; }
     draw();
   }
 
+  /* ---------------- how to read: a box beside every map and chart (AGENTS.md rule 7) ----------------
+     Words only: what the colours, sizes, axes and controls mean. No numbers here; those come from the data files. */
+  const howread = (id, title, items) => { const e = document.getElementById(id); if (e) e.innerHTML = items.length ? `<p class="hr-h">${B(...title)}</p><ul>${items.map(t => `<li>${B(...t)}</li>`).join("")}</ul>` : ""; };
+  const T_MAP = ["How to read the map", "Cách đọc bản đồ"], T_CHART = ["How to read the chart", "Cách đọc biểu đồ"];
+  const HR_FOLLOW = [
+    ["<b>Step 1:</b> the zone that holds the fault stays bright and the others fade. The moving red dashes run from the substation to the fault: the path the fault current takes.",
+     "<b>Bước 1:</b> vùng có sự cố giữ màu đậm, các vùng khác mờ đi. Vạch đỏ chạy từ trạm nguồn tới chỗ sự cố là đường dòng sự cố đi."],
+    ["<b>Step 2:</b> each circle sits on a switch. The bigger the circle, the larger the reading chosen in the panel; the number under it is that reading. The buttons in the panel change the quantity.",
+     "<b>Bước 2:</b> mỗi vòng tròn nằm trên một dao. Vòng càng to thì số đo đang chọn ở khung bên càng lớn; số ghi dưới vòng là số đo đó. Các nút trong khung bên đổi đại lượng."],
+    ["<b>Step 3:</b> amber squares are the switches the fixed-threshold rule flags, lit from the substation outwards. Then the zone the FPI rule names stays bright.",
+     "<b>Bước 3:</b> ô vuông màu hổ phách là dao bị luật ngưỡng cố định bật cờ, sáng dần từ trạm nguồn ra. Sau đó vùng mà luật FPI chỉ ra giữ màu đậm."],
+    ["<b>Step 4:</b> the zone the model names stays bright and its switch turns blue. If the red dot lies outside that zone, the model is wrong.",
+     "<b>Bước 4:</b> vùng mô hình chọn giữ màu đậm và dao của vùng đó chuyển xanh. Nếu chấm đỏ nằm ngoài vùng đó thì mô hình đoán sai."],
+    ["<b>Step 5:</b> the switching orders play one at a time. Red square: the recloser trips. Square with a red outline: a switch opened to isolate the fault. Blue lines have power, grey lines are dark, red is the isolated zone, green is fed through a tie that closed (solid green line).",
+     "<b>Bước 5:</b> lệnh thao tác chạy lần lượt. Ô vuông đỏ: recloser cắt. Ô vuông viền đỏ: dao mở để cô lập sự cố. Đường xanh dương có điện, đường xám mất điện, màu đỏ là vùng bị cô lập, màu xanh lá được cấp qua dao liên lạc vừa đóng (nét xanh lá liền)."]];
+  function hrFollow() {
+    howread("hr-follow", T_MAP, [
+      ["Each line is a stretch of the feeder, coloured by its switching zone (key under the map). Thick lines carry three phases, thin ones one or two.",
+       "Mỗi đường là một đoạn lưới, tô theo vùng đóng cắt (chú giải dưới bản đồ). Nét dày là ba pha, nét mảnh là một hoặc hai pha."],
+      ["Squares are the switches that record currents and voltages. Dashed grey lines are open tie switches. The red dot with a ring is the fault.",
+       "Ô vuông là các dao có ghi dòng và áp. Nét đứt xám là dao liên lạc đang mở. Chấm đỏ có vòng bao là chỗ sự cố."],
+      HR_FOLLOW[step]]);
+  }
+  function hrStatic() {
+    howread("hr-fold", T_MAP, [
+      ["Each dot is a bus where faults were simulated. <b>Blue</b> dots are held out for testing in the chosen round; <b>grey</b> dots are used for training.",
+       "Mỗi chấm là một bus có mô phỏng sự cố. Chấm <b>xanh</b> được để riêng để kiểm tra ở vòng đang chọn; chấm <b>xám</b> dùng để học."],
+      ["Step through the rounds: each bus is blue in exactly one round, so every fault is tested once, on a bus the model did not learn from.",
+       "Bấm qua các vòng: mỗi bus chỉ xanh ở đúng một vòng, nên mỗi sự cố được kiểm tra một lần, trên bus mô hình không học."],
+      ["The bars on the left are for all rounds together, not only the chosen one.", "Các thanh bên trái là kết quả gộp mọi vòng, không riêng vòng đang chọn."]]);
+    howread("hr-res", T_CHART, [
+      ["Each bar is one method. A full track is 100%: every single-line-to-ground fault at this resistance placed in the right zone. The number on the right is the value.",
+       "Mỗi thanh là một phương pháp. Thanh kéo đầy là 100%: mọi sự cố chạm đất một pha ở điện trở này đều xếp đúng vùng. Số bên phải là giá trị."],
+      ["<b>Blue</b>: the model. <b>Grey</b>: the two comparisons, the same model without the before/after inputs, and the FPI rule.",
+       "<b>Xanh</b>: mô hình. <b>Xám</b>: hai phương pháp so sánh, cùng mô hình nhưng bỏ đầu vào trước/sau, và luật FPI."],
+      ["Move the slider right: the resistance rises and the fault current falls. Watch how each bar changes.",
+       "Kéo thanh trượt sang phải: điện trở tăng, dòng sự cố giảm. Xem mỗi thanh thay đổi ra sao."]]);
+    howread("hr-conf", T_CHART, [
+      ["<b>Top grey bar</b>: share of faults whose highest zone probability reaches the threshold, so the answer is acted on without a person.",
+       "<b>Thanh xám trên</b>: tỉ lệ sự cố có xác suất vùng cao nhất đạt ngưỡng, nên được xử lý tự động, không cần người."],
+      ["<b>Green bar</b>: share right among those faults. <b>Bottom grey bar</b>: share right over all faults with no threshold, for comparison.",
+       "<b>Thanh xanh lá</b>: tỉ lệ đúng trong số các sự cố đó. <b>Thanh xám dưới</b>: tỉ lệ đúng trên mọi sự cố khi không đặt ngưỡng, để so sánh."],
+      ["Move the slider right: fewer faults are acted on. Compare the green bar with the bottom grey bar to see what the threshold buys.",
+       "Kéo thanh trượt sang phải: ít sự cố được xử lý tự động hơn. So thanh xanh lá với thanh xám dưới để thấy ngưỡng đổi lại được gì."]]);
+    howread("hr-off", T_CHART, [
+      ["<b>Blue</b>: the model with every switch reporting. <b>Amber</b>: the same model with the chosen switch offline in every test fault. <b>Grey</b>: the FPI rule with every switch reporting.",
+       "<b>Xanh</b>: mô hình khi mọi dao đều gửi số. <b>Hổ phách</b>: cùng mô hình khi dao đang chọn mất tín hiệu ở mọi sự cố kiểm tra. <b>Xám</b>: luật FPI khi mọi dao đều gửi số."],
+      ["The gap between the blue and the amber bar is what losing that switch costs. Pick other switches to compare.",
+       "Khoảng cách giữa thanh xanh và thanh hổ phách là cái giá khi mất dao đó. Chọn dao khác để so."]]);
+  }
+  const HR_FDR_STEP = [
+    ["<b>Step 1:</b> the whole feeder is grey because the head recloser has locked out. The red dot with “!” is the fault bus.",
+     "<b>Bước 1:</b> toàn tuyến màu xám vì recloser đầu tuyến đã khóa. Chấm đỏ có dấu “!” là bus sự cố."],
+    ["<b>Step 2:</b> zone colour runs from grey (small) to red (large): the largest change in phase current at the zone's measuring device. The number beside the zone name is that change in amperes.",
+     "<b>Bước 2:</b> màu vùng đi từ xám (nhỏ) tới đỏ (lớn): thay đổi dòng pha lớn nhất ở thiết bị đo của vùng. Số cạnh tên vùng là thay đổi đó, tính bằng ampe."],
+    ["<b>Step 3:</b> amber zones are those whose device the fixed-threshold rule flagged; the word “flag” marks them.",
+     "<b>Bước 3:</b> vùng màu hổ phách là vùng có thiết bị bị luật ngưỡng cố định bật cờ; chữ “cờ” đánh dấu chúng."],
+    ["<b>Step 4:</b> blue is the zone GBDT names, green the zone that holds the fault. When both labels sit on one zone, GBDT is right.",
+     "<b>Bước 4:</b> màu xanh dương là vùng GBDT chọn, xanh lá là vùng có sự cố thật. Khi cả hai nhãn nằm trên cùng một vùng thì GBDT đúng."],
+    ["<b>Step 5:</b> blue zones have power again, green ones are fed through a tie, amber is the isolated zone, grey stays dark until the repair.",
+     "<b>Bước 5:</b> vùng xanh dương có điện lại, vùng xanh lá được cấp qua dao liên lạc, màu hổ phách là vùng bị cô lập, màu xám mất điện tới khi sửa xong."]];
+  function hrFeeders(repOn, hasCharts) {
+    const items = [["Lines are the feeder drawn at its OpenDSS bus coordinates, one colour per switching zone. The black square is the substation.",
+      "Đường là lưới vẽ theo tọa độ bus trong OpenDSS, mỗi vùng đóng cắt một màu. Ô vuông đen là trạm nguồn."]];
+    if (repOn) items.push(HR_FDR_STEP[fdrStep]);
+    else {
+      items.push(["Colour: the share of the zone's simulated faults that GBDT placed in the right zone, red low, amber middle, green high. The number beside the zone name is that share.",
+        "Màu: tỉ lệ sự cố mô phỏng trong vùng được GBDT xếp đúng vùng, đỏ là thấp, vàng cam ở giữa, xanh lá là cao. Số cạnh tên vùng là tỉ lệ đó."],
+        ["Click a zone: its numbers appear under the map and its line gets thicker.", "Bấm một vùng: số của vùng hiện dưới bản đồ và nét của vùng dày lên."]);
+      if (frep() && fconv().length) items.push(["<b>Follow one fault</b>, above the map, replays one simulated fault on this feeder in five steps.",
+        "<b>Đi theo một sự cố</b>, phía trên bản đồ, phát lại một sự cố mô phỏng trên lưới này qua năm bước."]);
+    }
+    howread("hr-fdr-map", T_MAP, items);
+    howread("hr-fdr-charts", ["How to read the charts", "Cách đọc các biểu đồ"], hasCharts ? [
+      ["In the bar charts each group of three bars is one zone (or one fault type): <b>grey</b> the FPI rule, <b>blue</b> GBDT, <b>dark grey</b> GNN. A bar that reaches the 100% line means every fault there was placed in the right zone; the blue number on the right is GBDT's value.",
+       "Trong biểu đồ thanh, mỗi nhóm ba thanh là một vùng (hoặc một loại sự cố): <b>xám</b> là luật FPI, <b>xanh</b> là GBDT, <b>xám đậm</b> là GNN. Thanh chạm vạch 100% nghĩa là mọi sự cố ở đó đều xếp đúng vùng; số xanh bên phải là giá trị của GBDT."],
+      ["In the line chart, across is the fault resistance (log scale, one tick per tested value) and up is the share placed in the right zone. A line that falls to the right is missing the weak faults.",
+       "Trong biểu đồ đường, trục ngang là điện trở sự cố (thang log, mỗi vạch là một giá trị đã thử), trục đứng là tỉ lệ đúng vùng. Đường đi xuống về bên phải là đang bỏ sót sự cố yếu."],
+      ["“With one measuring device missing”: each group is the share right when the device of that zone sends nothing.",
+       "“Khi thiếu một thiết bị đo”: mỗi nhóm là tỉ lệ đúng khi thiết bị của vùng đó không gửi số."],
+      ["Hover a bar or a point for its exact value.", "Rê chuột lên thanh hoặc điểm để xem giá trị chính xác."]] : []);
+  }
+
   /* ---------------- start ---------------- */
   document.querySelectorAll("#pipe button").forEach(b => b.addEventListener("click", () => {
     go(+b.dataset.step); document.getElementById("follow").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1118,7 +1214,7 @@ ol.orders.play li.done { opacity: 1; }
       <dl class="kv"><dt>${B("Dark until repair", "Mất điện tới khi sửa")}</dt><dd>${F.n(pl.kw_dark_until_repair)} kW</dd><dt>${B("Outage kW·min, automated / manual", "kW·phút mất điện, tự động / thủ công")}</dt><dd>${F.n(pl.kWmin_automated)} / ${F.n(pl.kWmin_conventional)}</dd>
       <dt>${B("Final voltage", "Điện áp sau cùng")}</dt><dd>${F.d3(pl.final_vmin_pu)}–${F.d3(pl.final_vmax_pu)} pu</dd><dt>${B("Ties closed", "Dao liên lạc đóng")}</dt><dd>${pl.closed_ties.map(esc).join(", ") || B("none", "không có")}</dd></dl>
       ${pz !== x.zone ? `<p class="wrong">${B(`GBDT named ${esc(pz)}, but the fault is in ${esc(x.zone)}: this plan isolates the wrong zone.`, `GBDT chọn ${esc(pz)}, nhưng sự cố ở ${esc(x.zone)}: phương án này cô lập sai vùng.`)}</p>` : ""}
-      ${r.base_case.ok ? "" : `<p class="note">${B(`This published test feeder is already outside ${r.limits.v_min_pu}–${r.limits.v_max_pu} pu${r.base_case.overloaded_lines ? " or over an emergency rating" : ""} before any fault (${F.d3(r.base_case.vmin_pu)}–${F.d3(r.base_case.vmax_pu)} pu), so no tie can pass the restoration check.`, `Lưới mẫu đã công bố này đã nằm ngoài ${r.limits.v_min_pu}–${r.limits.v_max_pu} pu${r.base_case.overloaded_lines ? " hoặc quá dòng khẩn cấp" : ""} ngay khi chưa có sự cố (${F.d3(r.base_case.vmin_pu)}–${F.d3(r.base_case.vmax_pu)} pu), nên không dao liên lạc nào qua được kiểm tra khôi phục.`)}</p>`}`;
+      ${r.base_case.ok ? "" : `<p class="note">${B(`This published test feeder is already outside ${r.limits.v_min_pu}–${r.limits.v_max_pu} pu${r.base_case.overloaded_lines ? " or over an emergency rating" : ""} before any fault (${F.d3(r.base_case.vmin_pu)}–${F.d3(r.base_case.vmax_pu)} pu), so restoration here uses the rule "no worse than normal": a tie may close only if no node and no line ends up worse than in this normal state.`, `Lưới mẫu đã công bố này đã nằm ngoài ${r.limits.v_min_pu}–${r.limits.v_max_pu} pu${r.base_case.overloaded_lines ? " hoặc quá dòng khẩn cấp" : ""} ngay khi chưa có sự cố (${F.d3(r.base_case.vmin_pu)}–${F.d3(r.base_case.vmax_pu)} pu), nên khôi phục ở đây dùng luật "không làm xấu đi": dao liên lạc chỉ được đóng khi không nút nào và không dây nào tệ hơn lúc bình thường.`)}</p>`}`;
     return h + `<p class="note">${B(`Fault ${esc(x.id)}, one of ${fconv().length} replayed on this feeder; every value is an OpenDSS simulation (results/feeders/replay.json).`, `Sự cố ${esc(x.id)}, một trong ${fconv().length} sự cố phát lại trên lưới này; mọi giá trị là mô phỏng OpenDSS (results/feeders/replay.json).`)}</p>`;
   }
   function fdrControls() {
@@ -1130,7 +1226,7 @@ ol.orders.play li.done { opacity: 1; }
     sel.innerHTML = c.map((x, i) => `<option value="${i}">${esc(x.id)} · bus ${esc(x.bus)} · ${esc(x.ftype)} · ${fR(x.r_ohm)} Ω${x.gbdt_top[0][0] !== x.zone ? esc(tr(" · model wrong", " · mô hình sai")) : ""}</option>`).join("");
     sel.value = String(Math.min(fdrInc[fdrCur] || 0, c.length - 1));
     document.getElementById("fdr-steps").innerHTML = FSTEPS.map((n, i) => `<button type="button" role="tab" data-fs="${i}" ${i === fdrStep ? 'aria-current="step" aria-selected="true"' : 'aria-selected="false"'}>${i + 1}. ${B(n[0], n[1])}</button>`).join("");
-    document.querySelectorAll("#fdr-steps [data-fs]").forEach(b => b.addEventListener("click", () => { fdrStop(); fdrStep = +b.dataset.fs; fdrRender(); }));
+    document.querySelectorAll("#fdr-steps [data-fs]").forEach(b => b.addEventListener("click", () => { fdrStop(); fdrView = "rep"; fdrStep = +b.dataset.fs; fdrRender(); }));
     document.getElementById("fdr-play").setAttribute("aria-pressed", String(!!fdrPlayT));
   }
   function fdrStop() { if (fdrPlayT) { clearInterval(fdrPlayT); fdrPlayT = null; } }
@@ -1141,8 +1237,9 @@ ol.orders.play li.done { opacity: 1; }
     const repOn = fdrView === "rep" && frep() && fx();
     const rp = document.getElementById("fdr-rep"); rp.hidden = !repOn; if (repOn) rp.innerHTML = fRepPanel();
     document.getElementById("fdr-sum").innerHTML = b.events ? B(`GBDT ${F.pct(b.gbdt_acc)} · GNN ${F.pct(b.gnn_acc)} · FPI ${F.pct(b.fpi_acc)} right zone, over ${F.n(b.events)} simulated faults`, `GBDT ${F.pct(b.gbdt_acc)} · GNN ${F.pct(b.gnn_acc)} · FPI ${F.pct(b.fpi_acc)} đúng vùng, trên ${F.n(b.events)} sự cố mô phỏng`) : "";
-    document.getElementById("fdr-note").innerHTML = b.role === "train_cv" ? B("Training feeder: figures are 5-fold cross-validation by bus, so every test bus was left out of training.", "Lưới học: số là kiểm định chéo 5 lần theo bus, nên mọi bus thử đều không có trong lần học.")
+    document.getElementById("fdr-note").innerHTML = b.role === "train_cv" ? B(`Training feeder: figures are cross-validation by bus for the feeder-independent models on the simpler fault set, so every test bus was left out of training. The zone classifier above scores ${F.pct(S.metrics.fault_location.ml_full.accuracy)} on the harder main-study faults; the two are different models on different faults.`, `Lưới học: số là kiểm định chéo theo bus của các mô hình độc lập lưới trên bộ sự cố đơn giản hơn, nên mọi bus thử đều không có trong lần học. Bộ phân loại vùng ở trên đạt ${F.pct(S.metrics.fault_location.ml_full.accuracy)} trên bộ sự cố khó hơn của nghiên cứu chính; hai số là của hai mô hình khác nhau trên hai bộ sự cố khác nhau.`)
       : B(`Trained on ${esc(lab)}, applied to this feeder with no further training. Every fault is an OpenDSS simulation; none is from a real feeder.`, `Học trên ${esc(lab)}, áp sang lưới này không học thêm. Mọi sự cố là mô phỏng OpenDSS; không có sự cố nào từ lưới thật.`);
+    hrFeeders(!!repOn, !!(det && FE));
     if (!det || !FE) { document.getElementById("fdr-charts").innerHTML = `<p class="note">${B("No detailed evaluation for this feeder.", "Lưới này không có đánh giá chi tiết.")}</p>`; return; }
     const zn = m ? m.zones.map(z => z.name) : Object.keys(det.gbdt.by_zone || {});
     document.getElementById("fdr-charts").innerHTML = FE.legend(EVC, { fpi: tr("FPI rule", "Quy tắc FPI"), gbdt: tr("GBDT (number on the right)", "GBDT (số bên phải)"), gnn: "GNN" })
@@ -1177,14 +1274,14 @@ ol.orders.play li.done { opacity: 1; }
     const fill = () => { sel.innerHTML = rows.map(r => `<option value="${esc(r.feeder)}">${esc(r.label.replace(/\s*\(.*\)$/, ""))} · ${r.head_kv_ll} kV${r.role === "train_cv" ? esc(tr(" · training feeder", " · lưới học")) : ""}</option>`).join(""); sel.value = fdrCur; };
     fill(); sel.addEventListener("change", () => { fdrStop(); fdrCur = sel.value; fdrZone = null; fdrStep = 0; fdrRender(); });
     document.querySelectorAll("#fdr-rep-top [data-fv]").forEach(b => b.addEventListener("click", () => { fdrStop(); fdrView = b.dataset.fv; fdrRender(); }));
-    document.getElementById("fdr-inc").addEventListener("change", e => { fdrStop(); fdrInc[fdrCur] = +e.target.value; fdrStep = 0; fdrRender(); });
+    document.getElementById("fdr-inc").addEventListener("change", e => { fdrStop(); fdrView = "rep"; fdrInc[fdrCur] = +e.target.value; fdrStep = 0; fdrRender(); });
     document.getElementById("fdr-play").addEventListener("click", () => {
       if (fdrPlayT) { fdrStop(); fdrRender(); return; }
-      fdrStep = 0; fdrPlayT = setInterval(() => { if (fdrStep >= FSTEPS.length - 1) { fdrStop(); fdrRender(); return; } fdrStep++; fdrRender(); }, 2600); fdrRender(); });
+      fdrView = "rep"; fdrStep = 0; fdrPlayT = setInterval(() => { if (fdrStep >= FSTEPS.length - 1) { fdrStop(); fdrRender(); return; } fdrStep++; fdrRender(); }, 2600); fdrRender(); });
     rerender.push(() => { fill(); fdrRender(); });
     fdrRender();
     const load = () => { if (FMAPS) return; FMAPS = {};
-      fetch("../study/replay.json?v=20261129a").then(r => r.ok ? r.json() : null).then(j => { FREP = j; fdrRender(); }).catch(e => console.warn("model page: replay.json did not load", e));
+      fetch("../study/replay.json?v=20261129d").then(r => r.ok ? r.json() : null).then(j => { FREP = j; fdrRender(); }).catch(e => console.warn("model page: replay.json did not load", e));
       fetch("../study/feeder_maps.json").then(r => r.json()).then(j => { FMAPS = j; fdrRender(); })
       .catch(e => { console.warn("model page: feeder_maps.json did not load", e); document.getElementById("fdr-map").innerHTML = `<p class="note">${B("The feeder maps could not be loaded.", "Không tải được bản đồ các lưới.")}</p>`; }); };
     const sec = document.getElementById("feeders");
@@ -1194,13 +1291,13 @@ ol.orders.play li.done { opacity: 1; }
   const start = () => {
     S = window.STUDY;
     if (!S) { console.warn("model page: ../study/data.js did not load"); return; }
-    fetch("../monitor/data.json").then(r => r.json()).then(d => {
+    fetch("../monitor/data.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
       D = d; setupGeo(); bind();
       M = drawBase(document.getElementById("map")); drawDevices(M);
       FM = drawBase(document.getElementById("foldmap"));
       FM.gE.querySelectorAll("line").forEach(l => { l.setAttribute("stroke", "var(--wire)"); });
       fillSelect(); legend();
-      setupResistance(); setupConfidence(); setupOffline(); paintFolds(); setupFeeders();
+      setupResistance(); setupConfidence(); setupOffline(); paintFolds(); hrStatic(); setupFeeders();
       rerender.push(() => { renderSteps(); renderPanel(); paintMap(); paintFolds(); testMath(); });
       document.getElementById("play").innerHTML = B("Play all five steps", "Tự chạy cả 5 bước");
       testMath();

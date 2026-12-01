@@ -73,7 +73,9 @@ def simulate_event(zones: Zones, model_bundle: dict, bus: str, spec: str, seed: 
                  "predicted_zone": pred, "confidence": round(float(proba.max()), 3),
                  "true_zone": true_zone, "fault_spec": spec, "missing_sensor": missing})
 
-    feeder.cmd("Edit Fault.Demo enabled=no")
+    # the plan starts from the normal state, as in run.py: a fresh circuit, no fault, nominal load, normal switches,
+    # instead of the regulator taps the fault left (research/multi-feeder-replay/PLAN.md section 9)
+    restoration.normal_start()
     stuck = restoration.first_device(zones, pred) if stuck_switch else None
     plan = restoration.plan_restoration(zones, pred, stuck)
     fault_isolated = true_zone in plan.area

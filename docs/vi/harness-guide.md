@@ -40,6 +40,14 @@ hiểu dự án, sửa đúng chỗ, và tự kiểm tra trước khi báo xong.
 - **links**: link trong các file `.md` có trỏ tới file có thật không.
 - **secrets**: có key API nào lỡ bị đưa vào git không.
 - **apis**: bảng API, `.env.example` và code có khớp nhau không.
+- **facts (khóa `after`)**: một số viết ở nhiều chỗ thì mọi chỗ phải là số mới, không chỉ một chỗ. Trong `facts.toml`,
+  `after` liệt kê cụm chữ đứng ngay trước số (ví dụ `tie cấp lại **`); chỗ nào còn số cũ → FAIL, chỉ ra đoạn đó.
+- **plannums**: mỗi số (có dấu chấm thập phân, dấu phẩy hàng nghìn hoặc dấu %) trong `research/*/PLAN.md` phải có trong
+  một file kết quả mà chính PLAN đó nêu tên. Số không có trong file nào thì phải ghi vào `harness/plan_numbers.toml`
+  kèm lý do (giá trị lần chạy trước, số tính từ hai số khác, thông số lưới…). Kiểm này chỉ bắt số không có trong file
+  nào; nó không chứng minh số đúng chỗ. Số chính của PLAN thì buộc chặt bằng `facts.toml`.
+- **counts**: số bản ghi lần chạy, số file kết quả và (khi có `--tests`) số bài pytest Tầng 2 ở mọi chỗ trong README,
+  `AGENTS.md` và `docs/vi/` phải khớp số thật.
 
 Cuối cùng phải ra `0 failed`. `WARN` là lưu ý, không chặn.
 

@@ -25,7 +25,7 @@ SHF_INPUT_SHA256
   9
 $CUSTOMPROPERTY
   1
-98948e53d80c60089e69d2d9adc915d91419347d335ff47b3aa00a1dc617f5dd
+7e38e106127d89b7f452d243510e62f2c1762ac26bada89b3c2d36514d019274
   9
 $CUSTOMPROPERTYTAG
   1
@@ -11593,7 +11593,7 @@ AcDbText
  40
 2.4
   1
-Source bus sourcebus · 230 kV L-L · 60 Hz · 10 zones · 2,457 kW · 39 buses · 38 lines at their OpenDSS bus coordinates (official model, simulation only)
+Source bus sourcebus · 230 kV L-L · 60 Hz · 10 zones · 2,457 kW · 39 buses · 38 lines at their OpenDSS bus coordinates (official OpenDSS model)
   7
 SHF
  11
@@ -15611,7 +15611,7 @@ AcDbText
  40
 2.5
   1
-Simulation only, not a field drawing
+OpenDSS test-feeder model (not field)
   7
 SHF
  11

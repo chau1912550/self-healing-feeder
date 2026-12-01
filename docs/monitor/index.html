@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feeder Monitor</title>
-<meta name="description" content="Operator monitor for the self-healing feeder study: all 12 test feeders in 3D on a map drawn from the OpenDSS bus coordinates, drill-down from every feeder to one device (ISA-101 style), replay of simulated IEEE 123-bus incidents, a 10s two-tier HIF-to-FLISR demo, directional back-feed flow and live Wokwi ESP32 MQTT. Simulation only.">
+<meta name="description" content="Operator monitor for the self-healing feeder study: all 12 test feeders in 3D on a map drawn from the OpenDSS bus coordinates, drill-down from every feeder to one device (ISA-101 style), replay of simulated IEEE 123-bus incidents, a 10s two-tier HIF-to-FLISR demo, directional back-feed flow and live Wokwi ESP32 MQTT (OpenDSS simulation).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -86,14 +86,20 @@ html[lang="vi"] [data-l="en"], html:not([lang="vi"]) [data-l="vi"]{display:none!
 @keyframes blink2{50%{opacity:.25}}
 .banner{display:flex;align-items:center;gap:10px;padding:5px 12px;border-bottom:1px solid var(--rule);font-size:13px;min-height:32px;flex-wrap:wrap}
 .banner.p1{background:color-mix(in srgb,var(--p1) 16%,var(--panel))} .banner.p2{background:color-mix(in srgb,var(--p2) 14%,var(--panel))} .banner.ok{background:var(--panel)}
-.banner .bt{font:600 12px var(--m);color:var(--muted)} .banner .bm{flex:1}
-.banner .sp{flex:1}
+.banner .bt{font:600 12px var(--m);color:var(--muted)}
+/* alarm line and level bar sit in the middle of their bars, so the eye finds them under the header */
+.banner{justify-content:center;text-align:center} .banner .bm{flex:0 1 auto} .banner .sp{display:none}
 .abtn{border:1px solid var(--rule);background:var(--panel2);border-radius:4px;padding:2px 9px;font-size:12.5px}
 .abtn:disabled{opacity:.45;cursor:default}
 .nav{display:flex;gap:2px;padding:0 8px;background:var(--panel);border-bottom:1px solid var(--rule);overflow-x:auto;align-items:center}
 .nav button{border:0;background:transparent;padding:7px 12px;font-weight:600;font-size:13px;color:var(--ink2);border-bottom:2px solid transparent;white-space:nowrap}
 .nav button.on{color:var(--ink);border-bottom-color:var(--accent)}
 .nav .crumb{padding:7px 4px;color:var(--muted)}
+.pn > details.howread{flex:none;border-top:1px solid var(--rule);background:var(--panel2);padding:3px 10px;font-size:12.5px;color:var(--ink2)}
+.pn > details.howread summary{cursor:pointer;font-weight:600;padding:2px 0}
+.pn > details.howread[open]{max-height:45%;overflow:auto}
+.pn > details.howread ul{margin:3px 0 5px;padding-left:18px;line-height:1.45}
+.nav > :first-child{margin-left:auto} .nav > :last-child{margin-right:auto}   /* centred, and still scrolls from the start when narrow */
 .nav select{font:inherit;font-weight:600;font-size:13px;margin:4px 4px 4px 0;background:var(--panel2);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:2px 6px}
 .grid{display:grid;gap:6px;padding:6px;min-height:0}
 .region{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
@@ -330,7 +336,7 @@ body.narrow .hdr-info{flex-basis:100%}
       <span style="font-size:13.5px;color:var(--ink2);max-width:52ch"><span data-l="en">The two-tier demo plays the whole loop in 10 seconds, offline: an arcing fault seen by the ESP32 sensor, the lockout, isolation, and the back-feed through a tie switch.</span><span data-l="vi">Demo hai tầng chạy trọn vòng trong 10 giây, không cần mạng: sự cố hồ quang do cảm biến ESP32 phát hiện, lockout, cô lập và cấp ngược qua dao liên lạc.</span></span>
       <button class="btn demo-btn" id="login-demo-btn" type="button">▶ 10s Two-Tier Demo (HIF Arc → ESP32 → FLISR)</button>
     </div>
-    <p class="disc"><span data-l="en">Simulation only. Incidents come from the project's OpenDSS fault sweep; nothing here controls real equipment or connects to a utility's SCADA. Live Wokwi MQTT connects to a browser-simulated ESP32 over a public demo broker (broker.hivemq.com), not field hardware. Switching, patrol and repair times follow the study's stated assumptions. The town, hills and trees in the 3D view are illustration; the test feeders have no real location.</span><span data-l="vi">Chỉ là mô phỏng. Sự cố lấy từ tập quét sự cố OpenDSS của dự án; không có gì ở đây điều khiển thiết bị thật hay nối với SCADA của điện lực. Kênh Live Wokwi MQTT nối với ESP32 mô phỏng trên trình duyệt qua broker công khai (broker.hivemq.com), không phải phần cứng mang điện ngoài hiện trường. Thời gian đóng cắt, tuần tra và sửa chữa theo giả định của nghiên cứu. Nhà, đồi và cây trong 3D là minh họa; các lưới thử không có vị trí thật.</span> <a href="../study/"><span data-l="en">Read the study</span><span data-l="vi">Đọc nghiên cứu</span></a></p>
+    <p class="disc"><span data-l="en">OpenDSS simulation environment. Incidents come from the project's OpenDSS fault sweep; nothing here controls real equipment or connects to a utility's SCADA. Live Wokwi MQTT connects to a browser-simulated ESP32 over a public demo broker (broker.hivemq.com), not field hardware. Switching, patrol and repair times follow the study's stated assumptions. The town, hills and trees in the 3D view are illustration; the test feeders have no real location.</span><span data-l="vi">Môi trường mô phỏng OpenDSS. Sự cố lấy từ tập quét sự cố OpenDSS của dự án; không có gì ở đây điều khiển thiết bị thật hay nối với SCADA của điện lực. Kênh Live Wokwi MQTT nối với ESP32 mô phỏng trên trình duyệt qua broker công khai (broker.hivemq.com), không phải phần cứng mang điện ngoài hiện trường. Thời gian đóng cắt, tuần tra và sửa chữa theo giả định của nghiên cứu. Nhà, đồi và cây trong 3D là minh họa; các lưới thử không có vị trí thật.</span> <a href="../study/"><span data-l="en">Read the study</span><span data-l="vi">Đọc nghiên cứu</span></a></p>
     <div style="display:flex;justify-content:flex-end"><button class="btn p" id="intro-go" type="button"><span data-l="en">Open the monitor</span><span data-l="vi">Mở màn hình</span></button></div>
   </div>
 </div>
@@ -380,7 +386,7 @@ body.narrow .hdr-info{flex-basis:100%}
   <section class="pn" data-p="fzone"><div class="ph"><h2 id="fz1-h"></h2><span class="sp"></span><span class="src" data-src="feeder"></span></div><div class="pb" id="b-fzone"></div></section>
 </template>
 
-<script src="../study/data.js" defer></script>
+<script src="../study/data.js?v=20261201a" defer></script>
 <script src="../study/feeder_stats.js?v=20261128a" defer></script>
 <script src="../study/feeder_eval.js?v=20261128a" defer></script>
 <script src="feeder3d.js?v=20261128z" defer></script>
@@ -399,7 +405,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const getJ = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 
 let D, MAPS, DET;
-try { [D, MAPS, DET] = await Promise.all(["data.json", "../study/feeder_maps.json", "../study/feeder_details.json"].map(getJ)); }
+try { [D, MAPS, DET] = await Promise.all(["data.json?v=20261129e", "../study/feeder_maps.json", "../study/feeder_details.json"].map(getJ)); }
 catch (e) { $("grid").innerHTML = `<p class="note" style="padding:16px">${tr("Could not load the data files (data.json, ../study/feeder_maps.json, ../study/feeder_details.json).", "Không tải được file dữ liệu (data.json, ../study/feeder_maps.json, ../study/feeder_details.json).")}</p>`; return; }
 const [CFW, TV, LT] = await Promise.all(["../hif-sensor/data/c_firmware_verify.json", "../hif-sensor/data/test_vectors.json", "../hif-sensor/data/ltspice_results.json"].map(u => getJ(u).catch(() => null)));
 const S = window.STUDY;
@@ -465,7 +471,18 @@ const vtxt = v => VERD[v] ? tr(...VERD[v]) : (v || "");
 
 /* panels into a pool; every panel stays in the document (unused ones in a hidden holder) */
 const hold = document.createElement("div"); hold.hidden = true; document.body.appendChild(hold);
-const pool = {}; [...$("panels").content.querySelectorAll(".pn")].forEach(p => { const c = document.importNode(p, true); pool[c.dataset.p] = c; hold.appendChild(c); });
+/* "How to read" box at the foot of every panel with a map or chart (AGENTS.md rule 9); words only, no numbers */
+const HOWREAD = {
+  map: `<details class="howread"><summary><span data-l="en">How to read</span><span data-l="vi">Cách đọc</span></summary><ul><li><span data-l="en">Each line is a stretch of the feeder. In <b>State</b>: dark lines have power, light grey lines are dark, amber is the isolated zone. <b>Zones</b> colours each switching zone; <b>Current ΔI</b> colours by how much the current changed.</span><span data-l="vi">Mỗi đường là một đoạn lưới. Ở <b>Trạng thái</b>: đường đậm có điện, xám nhạt mất điện, màu hổ phách là vùng bị cô lập. <b>Vùng</b> tô theo vùng đóng cắt; <b>Dòng ΔI</b> tô theo mức thay đổi của dòng.</span></li><li><span data-l="en">Squares are switches: filled is closed, hollow is open. Moving dashes show the supply direction: blue from the substation, orange where a tie feeds back.</span><span data-l="vi">Ô vuông là dao: tô đặc là đóng, rỗng là mở. Vạch chạy cho thấy chiều cấp điện: xanh là từ trạm, cam là cấp ngược qua dao liên lạc.</span></li><li><span data-l="en">The map follows the replay clock at the bottom: press ▶ or drag the slider to see each moment.</span><span data-l="vi">Bản đồ chạy theo đồng hồ phát lại ở dưới cùng: bấm ▶ hoặc kéo thanh trượt để xem từng thời điểm.</span></li></ul></details>`,
+  t3d: `<details class="howread"><summary><span data-l="en">How to read</span><span data-l="vi">Cách đọc</span></summary><ul><li><span data-l="en">The feeder drawn at its OpenDSS bus coordinates, on an illustrated ground (the town, roads and trees have no real location). Lines are coloured by zone or by state, buildings are load points.</span><span data-l="vi">Lưới vẽ theo tọa độ bus trong OpenDSS, trên một nền minh họa (thị trấn, đường, cây không có vị trí thật). Đường dây tô theo vùng hoặc theo trạng thái, nhà là điểm tải.</span></li><li><span data-l="en">Drag to turn, use the wheel or pinch to zoom; the buttons above change the view. The small map in the corner shows where the camera looks; click it to fly there.</span><span data-l="vi">Kéo để xoay, lăn chuột hoặc chụm tay để phóng to; các nút phía trên đổi góc nhìn. Bản đồ nhỏ ở góc cho thấy camera đang nhìn đâu; bấm vào đó để bay tới.</span></li></ul></details>`,
+  trend: `<details class="howread"><summary><span data-l="en">How to read</span><span data-l="vi">Cách đọc</span></summary><ul><li><span data-l="en">Across: minutes since the fault, on a log scale, so the first minutes take more room. Up: kW of load without power.</span><span data-l="vi">Trục ngang: số phút kể từ sự cố, thang log nên mấy phút đầu chiếm nhiều chỗ hơn. Trục đứng: kW tải đang mất điện.</span></li><li><span data-l="en">Solid blue: with automated switching. Dashed grey: the same fault with manual switching. The area between the two is the outage the automation saves. The amber line is the replay clock.</span><span data-l="vi">Đường xanh liền: có đóng cắt tự động. Đường xám đứt: cùng sự cố nhưng đóng cắt bằng tay. Phần giữa hai đường là lượng mất điện mà tự động hóa tiết kiệm được. Vạch hổ phách là đồng hồ phát lại.</span></li></ul></details>`,
+  volt: `<details class="howread"><summary><span data-l="en">How to read</span><span data-l="vi">Cách đọc</span></summary><ul><li><span data-l="en">Across: the switches on the path from the substation to the zone the model names. Up: lowest phase voltage in pu.</span><span data-l="vi">Trục ngang: các dao trên đường từ trạm tới vùng mô hình chọn. Trục đứng: điện áp pha thấp nhất, tính bằng pu.</span></li><li><span data-l="en">Grey line: before the fault. Red line: during the fault. The green band is the allowed range; a red line that drops out of it shows how deep the fault pulls the voltage.</span><span data-l="vi">Đường xám: trước sự cố. Đường đỏ: trong lúc sự cố. Dải xanh là khoảng cho phép; đường đỏ rơi ra ngoài dải cho thấy sự cố kéo điện áp xuống sâu tới đâu.</span></li></ul></details>`,
+  fbench: `<details class="howread"><summary><span data-l="en">How to read</span><span data-l="vi">Cách đọc</span></summary><ul><li><span data-l="en">One row per test feeder, three bars each: grey the FPI rule, blue GBDT, dark GNN. A bar that reaches the 100% line means every fault there was placed in the right zone; the dashed tick is a random guess.</span><span data-l="vi">Mỗi hàng là một lưới thử, mỗi hàng ba thanh: xám là luật FPI, xanh là GBDT, đậm là GNN. Thanh chạm vạch 100% nghĩa là mọi sự cố đều đúng vùng; vạch đứt là mức đoán bừa.</span></li><li><span data-l="en">These are the feeder-independent models on the twelve-feeder fault set, not the zone classifier used in the IEEE 123 replay. The chips above change the measure; click a row to open that feeder.</span><span data-l="vi">Đây là các mô hình độc lập lưới trên bộ sự cố của mười hai lưới, không phải bộ phân loại vùng dùng trong phát lại IEEE 123. Các nút phía trên đổi thước đo; bấm một hàng để mở lưới đó.</span></li></ul></details>`,
+  fbench1: `<details class="howread"><summary><span data-l="en">How to read</span><span data-l="vi">Cách đọc</span></summary><ul><li><span data-l="en">Each row is one kind of fault on this feeder, three bars each: grey the FPI rule, blue GBDT, dark GNN. A bar that reaches the 100% line means every such fault was placed in the right zone; the dashed tick is a random guess.</span><span data-l="vi">Mỗi hàng là một loại sự cố trên lưới này, mỗi hàng ba thanh: xám là luật FPI, xanh là GBDT, đậm là GNN. Thanh chạm vạch 100% nghĩa là mọi sự cố loại đó đều đúng vùng; vạch đứt là mức đoán bừa.</span></li></ul></details>`,
+  facc: `<details class="howread"><summary><span data-l="en">How to read</span><span data-l="vi">Cách đọc</span></summary><ul><li><span data-l="en">Bar charts: each group of three bars is one zone or fault type (grey FPI, blue GBDT, dark GNN); the blue number is GBDT's value. Line chart: across is fault resistance on a log scale, up is the share in the right zone.</span><span data-l="vi">Biểu đồ thanh: mỗi nhóm ba thanh là một vùng hoặc một loại sự cố (xám FPI, xanh GBDT, đậm GNN); số xanh là giá trị của GBDT. Biểu đồ đường: trục ngang là điện trở sự cố thang log, trục đứng là tỉ lệ đúng vùng.</span></li><li><span data-l="en">Hover a bar or a point for its exact value.</span><span data-l="vi">Rê chuột lên thanh hoặc điểm để xem giá trị chính xác.</span></li></ul></details>`
+};
+const pool = {}; [...$("panels").content.querySelectorAll(".pn")].forEach(p => { const c = document.importNode(p, true); pool[c.dataset.p] = c; hold.appendChild(c);
+  if (HOWREAD[c.dataset.p]) c.insertAdjacentHTML("beforeend", HOWREAD[c.dataset.p]); });
 
 /* ---------- levels (ISA-101 drill-down): 0 every feeder, 1 overview, 2 area, 3 device or zone ---------- */
 const LAYOUTS = {
@@ -891,7 +908,7 @@ function facc() {
     + `<div class="sec">${tr("By fault type", "Theo loại sự cố")}</div>${FE.bars(FE.rowsOf(det, "by_fault_type", ft), EVC, { w: W })}`
     + `<div class="sec">${tr("Single-line-to-ground faults, by fault resistance (Ω)", "Chạm đất một pha, theo điện trở sự cố (Ω)")}</div>${FE.lines(det, EVC, { w: W })}`
     + `<div class="sec">${tr("With one measuring device missing (the one named)", "Khi thiếu một thiết bị đo (thiết bị ghi bên trái)")}</div>${FE.bars(FE.rowsOf(det, "missing_sensor_accuracy", m.zones.map(z => z.name)), EVC, { w: W })}`
-    + `<p class="note">${FEED === REPLAY ? tr("Training feeder: figures are 5-fold cross-validation by bus.", "Lưới học: số là kiểm định chéo 5 lần theo bus.") : tr(`Models trained on ${lab}, applied here with no further training.`, `Mô hình học trên ${lab}, áp sang đây không học thêm.`)} ${tr(`${fmt(b.events)} simulated faults; every one is an OpenDSS simulation.`, `${fmt(b.events)} sự cố mô phỏng; mọi sự cố là mô phỏng OpenDSS.`)}</p>`;
+    + `<p class="note">${FEED === REPLAY ? tr("Training feeder of the feeder-independent models: figures are cross-validation by bus on the twelve-feeder fault set.", "Lưới học của các mô hình độc lập lưới: số là kiểm định chéo theo bus trên bộ sự cố của mười hai lưới.") : tr(`Models trained on ${lab}, applied here with no further training.`, `Mô hình học trên ${lab}, áp sang đây không học thêm.`)} ${tr(`${fmt(b.events)} simulated faults; every one is an OpenDSS simulation.`, `${fmt(b.events)} sự cố mô phỏng; mọi sự cố là mô phỏng OpenDSS.`)}</p>`;
 }
 /* ---------- fault replay on the other 11 test feeders (../study/replay.json, scripts/multi_feeder_replay.py):
    40 seeded simulated faults per feeder, the readings at every measuring device, the FPI flags, the frozen IEEE 123
@@ -903,6 +920,7 @@ const loadRep = () => repP || (repP = fetch("../study/replay.json").then(r => r.
   .catch(e => { console.warn("monitor: replay.json did not load", e); repP = null; }));
 const repF = () => (REP && REP.feeders[FEED]) || null;
 const repConv = () => { const r = repF(); return r ? r.incidents.filter(x => x.converged) : []; };
+const repCount = k => { const r = REP && REP.feeders[k]; return r && r.status === "replayed" ? r.incidents.filter(x => x.converged).length : null; };
 const repInc = () => { const c = repConv(); return c.length ? c[Math.min(RS.inc[FEED] || 0, c.length - 1)] : null; };
 const repPred = x => x.gbdt_top[0][0];
 const phTxt = q => String(q).split("").map(c => "abc"[+c - 1] || c).join("");
@@ -933,7 +951,7 @@ function frep() {
     const bc = r.base_case;
     h += `<p>${tr("The feeder runs normally; every zone is energized.", "Lưới chạy bình thường; mọi vùng có điện.")}</p><div class="kv"><span>${tr("Normal state, same check as restoration", "Trạng thái bình thường, cùng phép kiểm như khôi phục")}</span><span>${bc.ok ? tr("passes", "đạt") : `<span style="color:var(--p2)">${tr("fails", "không đạt")}</span>`}</span>
       <span>${tr("Voltage range (pu)", "Dải điện áp (pu)")}</span><span>${f3(bc.vmin_pu)}–${f3(bc.vmax_pu)}</span><span>${tr("Lines over the emergency rating", "Đường dây quá dòng khẩn cấp")}</span><span>${bc.overloaded_lines}</span></div>
-      ${bc.ok ? "" : `<p class="note">${tr(`This published test feeder is already outside ANSI C84.1 Range A (${r.limits.v_min_pu}–${r.limits.v_max_pu} pu)${bc.overloaded_lines ? " or over an emergency rating" : ""} before any fault, so every restoration plan inherits it and no tie can pass the check.`, `Lưới mẫu đã công bố này nằm ngoài dải ANSI C84.1 Range A (${r.limits.v_min_pu}–${r.limits.v_max_pu} pu)${bc.overloaded_lines ? " hoặc quá dòng khẩn cấp" : ""} ngay khi chưa có sự cố, nên mọi phương án khôi phục kế thừa điều đó và không dao liên lạc nào qua được kiểm tra.`)}</p>`}`;
+      ${bc.ok ? "" : `<p class="note">${tr(`This published test feeder is already outside ANSI C84.1 Range A (${r.limits.v_min_pu}–${r.limits.v_max_pu} pu)${bc.overloaded_lines ? " or over an emergency rating" : ""} before any fault, so restoration here uses the rule "no worse than normal": a tie may close only if no node and no line ends up worse than in this normal state.`, `Lưới mẫu đã công bố này nằm ngoài dải ANSI C84.1 Range A (${r.limits.v_min_pu}–${r.limits.v_max_pu} pu)${bc.overloaded_lines ? " hoặc quá dòng khẩn cấp" : ""} ngay khi chưa có sự cố, nên khôi phục ở đây dùng luật "không làm xấu đi": dao liên lạc chỉ được đóng khi không nút nào và không dây nào tệ hơn lúc bình thường.`)}</p>`}`;
   } else if (st === 1) {
     h += `<p style="color:var(--p1)">${tr(`Recloser ${head} trips and locks out: the whole feeder is dark.`, `Recloser ${head} cắt và khóa: toàn tuyến mất điện.`)}</p><div class="kv"><span>${tr("Fault bus", "Bus sự cố")}</span><span>${esc(x.bus)}</span>
       <span>${tr("Type, phases", "Loại, pha")}</span><span>${x.ftype} · ${phTxt(x.phases)}</span><span>${tr("Fault resistance", "Điện trở sự cố")}</span><span>${fr(x.r_ohm)} Ω</span>
@@ -1062,7 +1080,7 @@ function briefFeeder() {
     bItem(tr("Nominal load", "Tải danh định"), `${fmt(b.nominal_kw)} kW`, tr(`${fmt(q.loads.length)} load points on ${m.zones.length} zones.`, `${fmt(q.loads.length)} điểm tải trên ${m.zones.length} vùng.`)),
     bigI,
     bItem(tr("Right zone: model / FPI rule", "Đúng vùng: mô hình / quy tắc FPI"), `${pct(b.gbdt_acc)} / ${pct(b.fpi_acc)}`, tr(`Over ${fmt(b.events)} simulated faults.`, `Trên ${fmt(b.events)} sự cố mô phỏng.`)),
-    bItem(tr("Verdict of the study", "Kết luận của nghiên cứu"), vtxt(b.verdict), tr(`Trained on ${lab}, applied here as it is. Simulation only.`, `Học trên ${lab}, áp thẳng sang đây. Chỉ là mô phỏng.`), b.verdict === "Pass" ? "ok" : "p2"),
+    bItem(tr("Verdict of the study", "Kết luận của nghiên cứu"), vtxt(b.verdict), tr(`Trained on ${lab}, applied here as it is (OpenDSS simulation).`, `Học trên ${lab}, áp thẳng sang đây (mô phỏng OpenDSS).`), b.verdict === "Pass" ? "ok" : "p2"),
     bItem(tr("Replayed faults", "Sự cố phát lại"), repF() ? `${repConv().length}` : "–", tr("Each with its outage kW, kW·min (assumed timing) and restoration plan, in the Replay tab.", "Mỗi sự cố có kW mất điện, kW·phút (giả định thời gian) và phương án khôi phục, trong tab Phát lại.")),
   ];
   return `<div class="brief">${L.join("")}</div>`;
@@ -1150,9 +1168,9 @@ function fleet() {
   $("fl-sub").textContent = `${FEEDS.length} ${tr("feeders", "lưới")} · ${unseen.length} ${tr("not seen in training", "chưa thấy khi học")}`;
   const lab = esc(MAPS.feeders[REPLAY].label);
   $("b-fleet").innerHTML = `<table><thead><tr><th>${tr("Feeder", "Lưới")}</th><th class="r">kV</th><th class="r">Hz</th><th class="r">${tr("Zones", "Vùng")}</th><th class="r">${tr("Buses drawn", "Bus vẽ")}</th><th class="r">${tr("Load kW", "Tải kW")}</th><th class="r">${tr("Simulated faults", "Sự cố mô phỏng")}</th><th class="r">FPI</th><th class="r">GBDT</th><th class="r">GNN</th><th>${tr("Verdict", "Kết luận")}</th><th>${tr("Replay", "Phát lại")}</th><th></th></tr></thead><tbody>${FEEDS.map(k => { const { m, b } = fd(k);
-    return `<tr class="click ${k === FEED ? "cur" : ""}" data-fk="${k}" tabindex="0"><td><b>${esc(m.label)}</b>${/semi_looped/.test(b.status || "") ? ` <small style="color:var(--muted)">${tr("semi-looped", "bán mạch vòng")}</small>` : ""}</td><td class="r">${b.head_kv_ll}</td><td class="r">${b.freq_hz}</td><td class="r">${b.zones}</td><td class="r">${fmt(m.buses_drawn)}</td><td class="r">${fmt(b.nominal_kw)}</td><td class="r">${fmt(b.events)}</td><td class="r">${pct(b.fpi_acc)}</td><td class="r" style="color:var(--accent)">${pct(b.gbdt_acc)}</td><td class="r">${pct(b.gnn_acc)}</td><td>${verdTag(b.verdict)}</td><td>${k === REPLAY ? `<span class="flag bad">${D.incidents.length} ${tr("incidents", "sự cố")}</span>` : `<span style="color:var(--muted)">${tr("none", "không có")}</span>`}</td><td><button class="abtn" type="button" data-open="${k}">${tr("Open ›", "Mở ›")}</button></td></tr>`; }).join("")}</tbody></table>
-    <p class="note">${tr(`${lab} is the training feeder (5-fold cross-validation, test buses held out). On every other feeder the model trained on ${lab} is applied as it is, with no further training. Only ${lab} has replay incidents; the others show their structure and their evaluation. Click a row to see it in 3D, "Open" to go down.`,
-      `${lab} là lưới học (kiểm định chéo 5 lần, bus thử không có trong lần học). Trên mọi lưới khác, mô hình học trên ${lab} được áp thẳng sang, không học thêm. Chỉ ${lab} có sự cố phát lại; lưới khác hiện cấu trúc và kết quả đánh giá. Bấm một dòng để xem 3D, "Mở" để đi sâu.`)}</p>`;
+    return `<tr class="click ${k === FEED ? "cur" : ""}" data-fk="${k}" tabindex="0"><td><b>${esc(m.label)}</b>${/semi_looped/.test(b.status || "") ? ` <small style="color:var(--muted)">${tr("semi-looped", "bán mạch vòng")}</small>` : ""}</td><td class="r">${b.head_kv_ll}</td><td class="r">${b.freq_hz}</td><td class="r">${b.zones}</td><td class="r">${fmt(m.buses_drawn)}</td><td class="r">${fmt(b.nominal_kw)}</td><td class="r">${fmt(b.events)}</td><td class="r">${pct(b.fpi_acc)}</td><td class="r" style="color:var(--accent)">${pct(b.gbdt_acc)}</td><td class="r">${pct(b.gnn_acc)}</td><td>${verdTag(b.verdict)}</td><td>${k === REPLAY ? `<span class="flag bad">${D.incidents.length} ${tr("incidents", "sự cố")}</span>` : repCount(k) != null ? `${repCount(k)} ${tr("faults", "sự cố")}` : `<span style="color:var(--muted)">–</span>`}</td><td><button class="abtn" type="button" data-open="${k}">${tr("Open ›", "Mở ›")}</button></td></tr>`; }).join("")}</tbody></table>
+    <p class="note">${tr(`FPI, GBDT and GNN columns: the feeder-independent models (per-node GBDT, graph network) on the twelve-feeder fault set, which has plain resistive faults and no arc or CT/PT error model. ${lab} is their training feeder (cross-validation, test buses held out); every other feeder gets them as they are, with no further training. The ${lab} incidents use a different model, the zone classifier of the main study, scored on harder faults (${pct(S.metrics.fault_location.ml_full.accuracy)}). Click a row to see it in 3D, "Open" to go down.`,
+      `Cột FPI, GBDT, GNN: các mô hình độc lập lưới (GBDT theo nút, mạng đồ thị) trên bộ sự cố của mười hai lưới, gồm sự cố điện trở thuần, không có mô hình hồ quang và sai số CT/PT. ${lab} là lưới học của chúng (kiểm định chéo, bus thử không có trong lần học); mọi lưới khác dùng nguyên, không học thêm. Sự cố phát lại của ${lab} dùng một mô hình khác, bộ phân loại vùng của nghiên cứu chính, chấm trên bộ sự cố khó hơn (${pct(S.metrics.fault_location.ml_full.accuracy)}). Bấm một dòng để xem 3D, "Mở" để đi sâu.`)} <a href="../summary/#which-number">${tr("Which number comes from which experiment", "Con số nào từ thí nghiệm nào")}</a>.</p>`;
   $("b-fleet").querySelectorAll("tr[data-fk]").forEach(r => r.addEventListener("click", () => setFeed(r.dataset.fk, "C0")));
   $("b-fleet").querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); setFeed(b.dataset.open, "C1"); }));
 }
@@ -1187,7 +1205,7 @@ function fbench1() {
   const lab = esc(MAPS.feeders[REPLAY].label);
   box.innerHTML = `${benchLegend()}${benchSvg(rows, W, 140)}<div class="kv" style="margin-top:6px"><span>${tr("Verdict of the study", "Kết luận của nghiên cứu")}</span><span>${verdTag(b.verdict)}</span>
     <span>${tr("Simulated faults / fault buses", "Sự cố mô phỏng / bus đặt sự cố")}</span><span>${fmt(b.events)} / ${fmt(b.fault_buses)}</span><span>${tr("400 Ω ground-fault current vs head load current", "Dòng chạm đất 400 Ω so với dòng tải đầu tuyến")}</span><span>${pct(b.slg400_share)}</span></div>
-    <p class="note">${FEED === REPLAY ? tr("Training feeder: figures are 5-fold cross-validation by bus.", "Lưới học: số là kiểm định chéo 5 lần theo bus.") : tr(`The model trained on ${lab} is applied to ${esc(m.label)} as it is, with no further training.`, `Mô hình học trên ${lab}, áp thẳng sang ${esc(m.label)} không học thêm.`)} ${tr("Every fault is an OpenDSS simulation.", "Mọi sự cố là mô phỏng OpenDSS.")}</p>`;
+    <p class="note">${FEED === REPLAY ? tr("Training feeder of the feeder-independent models: figures are cross-validation by bus on the twelve-feeder fault set.", "Lưới học của các mô hình độc lập lưới: số là kiểm định chéo theo bus trên bộ sự cố của mười hai lưới.") : tr(`The model trained on ${lab} is applied to ${esc(m.label)} as it is, with no further training.`, `Mô hình học trên ${lab}, áp thẳng sang ${esc(m.label)} không học thêm.`)} ${tr("Every fault is an OpenDSS simulation.", "Mọi sự cố là mô phỏng OpenDSS.")}</p>`;
 }
 const zoneStats = FeederStats.zoneStats;
 function fzones() {
@@ -1219,12 +1237,12 @@ function pickZone(z) { selZone = z; if (tw) tw.flyTo(z); if (LAY === "C2") { LAY
 function paintFeeder() {
   const { m, b } = fd(FEED), r = esc(MAPS.feeders[REPLAY].label);
   $("hdr").innerHTML = `<div><span class="ttl">Feeder Monitor</span><span class="k">${esc(m.label)} · ${b.head_kv_ll} kV · ${b.freq_hz} Hz · ${m.zones.length} ${tr("zones", "vùng")} · ${b.devices} ${tr("measuring devices", "thiết bị đo")}</span></div>
-    <div><span class="mode" style="color:var(--ink2)">${tr("Structure view", "Xem cấu trúc")}</span><span class="k">${tr("no replay incidents for this feeder", "không có sự cố phát lại cho lưới này")}</span></div>
+    <div><span class="mode" style="color:var(--ink2)">${tr("Structure view", "Xem cấu trúc")}</span><span class="k">${repF() ? tr(`${repConv().length} replayed simulated faults in the Replay tab`, `${repConv().length} sự cố mô phỏng phát lại ở tab Phát lại`) : tr("no replayed faults loaded", "chưa tải sự cố phát lại")}</span></div>
     <div><span class="k">${tr("Nominal load", "Tải danh định")}</span><span class="v">${fmt(b.nominal_kw)} kW</span></div>
     <div><span class="k">${tr("Right zone: GBDT / GNN / FPI", "Đúng vùng: GBDT / GNN / FPI")}</span><span class="v">${pct(b.gbdt_acc)} / ${pct(b.gnn_acc)} / ${pct(b.fpi_acc)}</span></div>
     <div><span class="k">${tr("Verdict", "Kết luận")}</span><span class="v" style="font-family:var(--f)">${vtxt(b.verdict)}</span></div>`;
   $("banner").className = "banner ok";
-  $("banner").innerHTML = `<span class="bt">${tr(`This feeder: ${repF() ? repConv().length : "40"} replayed simulated faults (Replay tab) and the model's evaluation on ${fmt(b.events)} simulated faults. The two-tier HIF sensor demo runs on ${r}.`, `Lưới này: ${repF() ? repConv().length : "40"} sự cố mô phỏng phát lại (tab Phát lại) và kết quả mô hình trên ${fmt(b.events)} sự cố mô phỏng. Demo hai tầng có cảm biến HIF chạy trên ${r}.`)}</span><span class="sp"></span><button class="abtn" type="button" id="go-rep">${tr("See the incidents on ", "Xem sự cố trên ")}${r}</button>`;
+  $("banner").innerHTML = `<span class="bt">${tr(`This feeder: ${repF() ? `${repConv().length} replayed simulated faults (Replay tab) and ` : ""}the feeder-independent models' evaluation on ${fmt(b.events)} simulated faults. The two-tier HIF sensor demo runs on ${r}.`, `Lưới này: ${repF() ? `${repConv().length} sự cố mô phỏng phát lại (tab Phát lại) và ` : ""}kết quả của mô hình độc lập lưới trên ${fmt(b.events)} sự cố mô phỏng. Demo hai tầng có cảm biến HIF chạy trên ${r}.`)}</span><span class="sp"></span><button class="abtn" type="button" id="go-rep">${tr("See the incidents on ", "Xem sự cố trên ")}${r}</button>`;
   $("go-rep").addEventListener("click", () => setFeed(REPLAY, "C1"));
   finfo(); fbench1(); fzones(); fzone(); roleFeeder(); facc(); frep();
 }
@@ -1478,7 +1496,7 @@ function updateTwoTierPanel() {
     r ? tr(`6.5–10s · Sw1 re-closes (blue: forward supply), then tie ${r.ties_closed} closes after an OpenDSS power flow (V ${f3(r.final_vmin_pu)}–${f3(r.final_vmax_pu)} pu, radial) and back-feeds ${r.restored_by_tie} (+${fmt(+r.kW_restored_by_tie)} kW, orange: reversed flow).`,
        `6.5–10s · Sw1 đóng lại (xanh: cấp xuôi), rồi đóng dao liên lạc ${r.ties_closed} sau kiểm tra trào lưu OpenDSS (V ${f3(r.final_vmin_pu)}–${f3(r.final_vmax_pu)} pu, hình tia), cấp ngược cho ${r.restored_by_tie} (+${fmt(+r.kW_restored_by_tie)} kW, màu cam: dòng đổi hướng).`) : ""];
   $("tt-desc").textContent = ph[done ? 3 : Math.max(0, DEMO.phase)];
-  $("tt-note").textContent = tr(`Simulation only: the int8 numbers come from hif_sensor/results/ (verified test vector #1 and the GCC host benchmark); the fault and the restoration come from OpenDSS incident ${src.id} in data.json.`, `Chỉ là mô phỏng: số int8 lấy từ hif_sensor/results/ (vector thử #1 đã xác minh và benchmark GCC trên máy); sự cố và khôi phục lấy từ ca OpenDSS ${src.id} trong data.json.`);
+  $("tt-note").textContent = tr(`Offline simulation replay: the int8 numbers come from hif_sensor/results/ (verified test vector #1 and the GCC host benchmark); the fault and the restoration come from OpenDSS incident ${src.id} in data.json.`, `Phát lại mô phỏng ngoại tuyến: số int8 lấy từ hif_sensor/results/ (vector thử #1 đã xác minh và benchmark GCC trên máy); sự cố và khôi phục lấy từ ca OpenDSS ${src.id} trong data.json.`);
   if (done) { $("tt-fill").style.width = "100%"; drawWaveform(true, 1, HIF.persist || 3); } else if (!running) { $("tt-fill").style.width = "0%"; drawWaveform(true, 1, 0); }
   const labels = [tr("0–2.5s · arc + C99", "0–2.5s · hồ quang + C99"), tr("2.5–4.5s · lockout, FLISR", "2.5–4.5s · lockout, FLISR"), tr("4.5–6.5s · isolate", "4.5–6.5s · cô lập"), tr("6.5–10s · re-close, back-feed", "6.5–10s · đóng lại, cấp ngược")];
   $("tt-steps").querySelectorAll("span").forEach((sp, i) => { sp.textContent = labels[i]; sp.classList.toggle("on", running && i === DEMO.phase); sp.classList.toggle("done", done || (running && i < DEMO.phase)); });
@@ -1542,6 +1560,7 @@ document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click",
 
 selZone = MAPS.feeders[FEED].zones[0] ? MAPS.feeders[FEED].zones[0].name : null;
 load(K); renderChrome(); applyLayout();
+loadRep();      // replay counts for the fleet table; repaints when it arrives
 if (!store.get("intro2", false) && !QS.has("v")) openIntro();
 window.__monitorReady = true;
 });

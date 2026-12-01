@@ -1,13 +1,15 @@
 {
   "producer": "hourly_restoration",
   "command": "hourly_restoration.py",
-  "written_utc": "2026-11-21T22:17:05+00:00",
-  "git_commit": null,
-  "source_clean": null,
-  "python": "3.13.18",
+  "written_utc": "2026-11-30T05:29:58+00:00",
+  "git_commit": "c530c570b7c749c44a62d8fc2a4e0db53c6f4758",
+  "source_clean": false,
+  "python": "3.13.2",
+  "script": "scripts/hourly_restoration.py",
+  "script_sha256": "dc3d83a4cb22cda2fa77f43ea0d68f0611165c0bdef7a88969b3ffd7b6a9729c",
   "files": {
-    "results/hourly/by_hour.csv": "b597d4ed37946f639589b1b11182dc0204ab05fffe310388839e30883c033d6f",
-    "results/hourly/by_level.csv": "21f90251a071af206e08e55c40239597814973baa8f2e5916d67be233c8935c2",
-    "results/hourly/hourly.json": "2daa71b367aab9963a9944b630483f4dba8de699c507c36dce065265efb87228"
+    "results/hourly/by_hour.csv": "31a3e4e95e1c94aad6a06d85f5c74226f29e570a2a5bc59d7b52e7579ea82292",
+    "results/hourly/by_level.csv": "5e02bcb2e75f958e6b8b5a240c5b1bc3f3f155124a00c55a49a445ac2fb842ae",
+    "results/hourly/hourly.json": "89990d9a49b51401db2712bb57c6d4493875aa4f3b967a62e7f2baced21370c5"
   }
 }

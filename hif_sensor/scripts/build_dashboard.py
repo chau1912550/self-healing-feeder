@@ -77,13 +77,41 @@ def copy_assets(out_dir: Path):
     return copied_figs, copied_data
 
 
+def vi_split(txt: str) -> str:
+    """Vietnamese for the Phase 1.5 split protocol string; the numbers are those of the file. English if it changes."""
+    m = re.fullmatch(r"(\d+)% held-out real test / (\d+)% adaptation pool, recording-ID disjoint, stratified by peak current, (\d+) seeds", txt or "")
+    if not m:
+        return txt
+    return (f"{m.group(1)}% bản ghi thật để kiểm tra, {m.group(2)}% để tinh chỉnh, không chung bản ghi, "
+            f"chia đều theo dòng đỉnh, {m.group(3)} lần chia")
+
+
+def vi_part(txt: str) -> str:
+    """Vietnamese for the CT and filter names read from ltspice_results.json."""
+    out = txt or ""
+    for en, vi in (("clamp CT", "biến dòng kẹp"), ("4th-order Butterworth low-pass", "thông thấp Butterworth bậc 4")):
+        out = out.replace(en, vi)
+    return out
+
+
+def howread(items: list[tuple[str, str]], title: tuple[str, str] = ("How to read the chart", "Cách đọc biểu đồ")) -> str:
+    """'How to read' box under a figure (AGENTS.md rule 9). Words only: the numbers are in the figure."""
+    lis = "".join(f"<li>{T(e, v)}</li>" for e, v in items)
+    return f'<div class="howread"><p class="hr-h">{T(*title)}</p><ul>{lis}</ul></div>'
+
+
+# 'How to read' text for each result PNG (AGENTS.md rule 9); words only, the numbers are in the figures
+PNG_HOWREAD = {'example_waveforms.png': [('Each strip is one simulated event: current against time in milliseconds, with a red line where the event starts.', 'Mỗi dải là một sự kiện mô phỏng: dòng điện theo thời gian (mili giây), vạch đỏ là lúc sự kiện bắt đầu.'), ('The top strips are arcing faults on different ground surfaces; the rest are normal events (load step, capacitor switching, inrush, motor start, arc welder, nonlinear load) the detector must not alarm on.', 'Các dải trên cùng là sự cố hồ quang trên các mặt đất khác nhau; các dải còn lại là sự kiện bình thường (tải đổi bậc, đóng tụ, dòng xung kích, khởi động động cơ, máy hàn, tải phi tuyến) mà bộ phát hiện không được báo động.')], 'detection_by_surface.png': [('One group per ground surface. Bar height is the share of simulated arcing faults detected, with the threshold set for few false alarms.', 'Mỗi nhóm là một loại mặt đất. Chiều cao thanh là tỉ lệ sự cố hồ quang mô phỏng được phát hiện, với ngưỡng đặt để ít báo nhầm.'), ('Blue is the int8 network. The relay and the third-harmonic level are the other two colours; their bars are so short they barely show.', 'Xanh là mạng int8. Rơ-le và mức hài bậc 3 là hai màu còn lại; thanh của chúng ngắn tới mức gần như không thấy.')], 'leave_one_surface_out.png': [('Each bar is detection on one ground surface when the network was trained without that surface. Bars near the top mean it still works on a surface it never saw.', 'Mỗi thanh là tỉ lệ phát hiện trên một loại mặt đất khi mạng học mà không có mặt đất đó. Thanh gần đỉnh nghĩa là mạng vẫn chạy được trên mặt đất chưa từng thấy.')], 'detection_vs_current.png': [('Across: bands of simulated arc current (A rms). Up: share of those faults detected. n inside each bar is how many faults fall in the band.', 'Trục ngang: các dải dòng hồ quang mô phỏng (A rms). Trục đứng: tỉ lệ sự cố được phát hiện. n trong mỗi thanh là số sự cố trong dải đó.')], 'false_alarm_by_disturbance.png': [('Each bar is the share of normal events of one kind that raised an alarm, on the test set. Lower is better; a missing bar means no alarm at all.', 'Mỗi thanh là tỉ lệ sự kiện bình thường của một loại mà vẫn báo động, trên tập kiểm tra. Càng thấp càng tốt; không có thanh nghĩa là không báo động lần nào.')], 'real_detection_by_current.png': [('One pair per band of fault current: blue the simulated arcs, orange the real VeHIF recordings; n is how many real recordings fall in the band.', 'Mỗi cặp là một dải dòng sự cố: xanh là hồ quang mô phỏng, cam là bản ghi thật VeHIF; n là số bản ghi thật trong dải.'), ('Where the orange bar is far below the blue one, the simulator and the real faults differ most: at the smallest currents.', 'Chỗ thanh cam thấp hơn hẳn thanh xanh là chỗ mô phỏng và sự cố thật khác nhau nhiều nhất: ở dòng nhỏ nhất.')], 'real_vs_sim_waveform.png': [('Three cycles of fault current: left a real 22 kV vegetation fault, right a simulated dry-grass arc.', 'Ba chu kỳ dòng sự cố: bên trái là sự cố chạm cây 22 kV thật, bên phải là hồ quang cỏ khô mô phỏng.'), ('The real current is smooth and symmetric; the simulated one stalls flat near zero and changes from one half-cycle to the next. That difference is why detection drops on real faults.', 'Dòng thật trơn và đối xứng; dòng mô phỏng dừng phẳng gần không và đổi từ nửa chu kỳ này sang nửa chu kỳ khác. Khác biệt đó là lý do tỉ lệ phát hiện giảm trên sự cố thật.')], 'real_current_at_first_alarm.png': [("Across: the real fault current (A rms over the detector's window) when the first alarm was raised. Up: how many recordings.", 'Trục ngang: dòng sự cố thật (A rms trong cửa sổ của bộ phát hiện) lúc báo động đầu tiên. Trục đứng: số bản ghi.'), ('Tall bars on the left mean most faults the detector caught carried very small currents, far below what a relay sees.', 'Các cột cao bên trái nghĩa là phần lớn sự cố bộ phát hiện bắt được có dòng rất nhỏ, thấp xa so với mức rơ-le thấy được.')], 'phase15_adaptation.png': [('Left: across, the share of the adaptation recordings used; up, detection on real recordings held out for testing. Green fine-tunes the whole network, blue only its last layer; solid lines are all recordings, dashed the small-current ones; whiskers show the spread over splits.', 'Bên trái: trục ngang là phần bản ghi dùng để tinh chỉnh; trục đứng là tỉ lệ phát hiện trên bản ghi thật để riêng. Xanh lá là tinh chỉnh cả mạng, xanh dương chỉ tinh chỉnh lớp cuối; nét liền là mọi bản ghi, nét đứt là bản ghi dòng nhỏ; râu cho thấy độ trải qua các lần chia.'), ('Right: the same held-out recordings by current band, grey before adaptation and green after.', 'Bên phải: cùng phần bản ghi để riêng, chia theo dải dòng, xám là trước tinh chỉnh và xanh lá là sau.')], 'phase15_ablation.png': [('Each group keeps one set of input features (named under the group, with the count in brackets). Blue is detection on simulated arcs, orange on real recordings, red the false alarms on simulated normal events.', 'Mỗi nhóm giữ một bộ đặc trưng đầu vào (tên dưới nhóm, số đặc trưng trong ngoặc). Xanh là phát hiện trên hồ quang mô phỏng, cam là trên bản ghi thật, đỏ là báo nhầm trên sự kiện bình thường mô phỏng.'), ('Where the orange bar falls most, the features left out are the ones real faults need.', 'Nhóm nào thanh cam tụt nhiều nhất thì các đặc trưng bị bỏ ra chính là thứ sự cố thật cần.')], 'front_end_bode.png': [('Top: gain of the input filter against frequency on a log scale. The vertical lines mark the −3 dB corner and the Nyquist frequency of the ADC. Solid is LTspice, dashed the Python model; when they overlap, the two agree.', 'Trên: độ lợi của bộ lọc đầu vào theo tần số, thang log. Hai vạch đứng là tần số cắt −3 dB và tần số Nyquist của ADC. Nét liền là LTspice, nét đứt là mô hình Python; trùng nhau nghĩa là hai bên khớp.'), ('Bottom: the phase shift the filter adds at each frequency.', 'Dưới: độ lệch pha mà bộ lọc thêm vào ở từng tần số.')], 'phase15_50hz_vs_60hz.png': [('Left: filter gain against frequency for the current board and for the board with two resistors scaled for 50 Hz. The dotted lines mark the Nyquist frequency on a 50 Hz and a 60 Hz grid; the lower a curve sits at its line, the more aliasing it blocks.', 'Bên trái: độ lợi bộ lọc theo tần số của mạch hiện tại và của mạch đã đổi hai điện trở cho 50 Hz. Hai vạch chấm là tần số Nyquist ở lưới 50 Hz và 60 Hz; đường cong càng thấp tại vạch của nó thì càng chặn được nhiều nhiễu răng cưa.'), ('Right: detection on the real recordings by current band, resampled to 60 Hz (blue) and at their native 50 Hz (orange). Bars of equal height mean the grid frequency does not change the result.', 'Bên phải: tỉ lệ phát hiện trên bản ghi thật theo dải dòng, khi lấy mẫu lại về 60 Hz (xanh) và ở 50 Hz gốc (cam). Hai thanh cao bằng nhau nghĩa là tần số lưới không làm đổi kết quả.')]}
+
+
 def figure_img(fig_dir: Path, fname: str, cap_en: str, cap_vi: str, n: str = "") -> str:
     """A result figure (PNG) with its caption; empty when the PNG was not produced."""
     if not (fig_dir / fname).exists():
         return ""
     lab = f"<b>{T('Figure ' + n + '.', 'Hình ' + n + '.')}</b> " if n else ""
+    hr = howread(PNG_HOWREAD[fname], ("How to read the figure", "Cách đọc hình")) if fname in PNG_HOWREAD else ""
     return (f'<figure class="pfig"><img src="figures/{esc(fname)}" alt="{esc(cap_en)}" loading="lazy">'
-            f'<figcaption>{lab}{T(esc(cap_en), esc(cap_vi))}</figcaption></figure>')
+            f'<figcaption>{lab}{T(esc(cap_en), esc(cap_vi))}</figcaption>{hr}</figure>')
 
 
 def _width(v, vmax) -> float:
@@ -217,7 +245,7 @@ def build(out_dir: Path | None = None, parent_href: str = "../") -> Path:
         <p class="stage-of">{T("Front end", "Mạch đầu vào")}</p>
         <h3>{T("Clamp CT and low-pass filter", "Biến dòng kẹp và lọc thông thấp")}</h3>
         <p class="desc">{T(f"{esc(ct_name)} and a {esc(filt_name)} filter, checked in {esc(tool)}.",
-                           f"{esc(ct_name)} và bộ lọc {esc(filt_name)}, kiểm bằng {esc(tool)}.")}</p>
+                           f"{esc(vi_part(ct_name))} và bộ lọc {esc(vi_part(filt_name))}, kiểm bằng {esc(tool)}.")}</p>
         <p class="stage-num"><b>{num(ac.get('f_minus3dB_Hz'), ',.1f')} Hz</b>, {T("the −3 dB corner", "tần số cắt −3 dB")}</p>
       </div>
       <div class="flow" aria-hidden="true">{arrow}{T("ADC samples", "mẫu ADC")}</div>
@@ -240,6 +268,7 @@ def build(out_dir: Path | None = None, parent_href: str = "../") -> Path:
     <figcaption id="fig1-cap"><b>{T("Figure 1.", "Hình 1.")}</b> {T(
         "The signal path of the sensor. The circuit is simulated in LTspice and Python; it has not been built or connected to an energized line.",
         "Đường đi của tín hiệu trong cảm biến. Mạch được mô phỏng bằng LTspice và Python; chưa được hàn hay nối vào đường dây mang điện.")}</figcaption>
+    {howread([("Read left to right: what happens to the line current inside the sensor. Each box is one stage: the analog front end, the features, the detector.", "Đọc từ trái sang phải: dòng điện trên dây đi qua cảm biến thế nào. Mỗi ô là một tầng: mạch đầu vào tương tự, đặc trưng, bộ phát hiện."), ("The figure under each box is its key value; the words after it are what it hands to the next box, and the last box sends its two values to Tier 2.", "Số dưới mỗi ô là giá trị chính của tầng đó; chữ phía sau là thứ nó chuyển cho ô kế tiếp, và ô cuối gửi hai giá trị lên Tầng 2.")], ("How to read the figure", "Cách đọc hình"))}
   </figure>"""
 
     # ---------- abstract + scope ----------
@@ -289,6 +318,7 @@ def build(out_dir: Path | None = None, parent_href: str = "../") -> Path:
           <div class="panel"><p class="panel-t">{T("(b) Detection by ground surface", "(b) Tỉ lệ phát hiện theo bề mặt")}</p>
             {grouped(surf_groups, [("acc", T("trained on all surfaces", "học đủ bề mặt")), ("acc2", T("surface left out of training", "bỏ bề mặt khi học")), ("base", T("51N relay", "rơ-le 51N"))])}</div>
           <figcaption><b>{T("Figure 2.", "Hình 2.")}</b> {T("Simulated test events, int8 network against two conventional detectors.", "Sự kiện mô phỏng để kiểm tra, mạng int8 so với hai cách phát hiện truyền thống.")}</figcaption>
+          {howread([('(a) Each bar is one detector: the share of simulated arcing faults it catches. A full track is every one.', '(a) Mỗi thanh là một cách phát hiện: tỉ lệ sự cố hồ quang mô phỏng mà nó bắt được. Thanh kéo đầy là bắt được hết.'), ('(b) One row per ground surface: the network trained on every surface, the network trained with that surface left out, and the ground-fault relay. Close first two bars mean the network copes with a surface it never saw.', '(b) Mỗi hàng là một loại mặt đất: mạng học đủ các bề mặt, mạng học mà bỏ bề mặt đó, và rơ-le chạm đất. Hai thanh đầu gần bằng nhau nghĩa là mạng vẫn xử lý được bề mặt chưa từng thấy.')])}
         </figure>
       </article>"""
 
@@ -311,6 +341,7 @@ def build(out_dir: Path | None = None, parent_href: str = "../") -> Path:
         <figure class="fig">
           {grouped(band_groups, [("base", T("simulated arcs", "hồ quang mô phỏng")), ("acc2", T("real, no retraining", "thật, không học lại")), ("acc", T(f"real, adapted on {top_pc}", f"thật, tinh chỉnh {top_pc}"))])}
           <figcaption><b>{T("Figure 3.", "Hình 3.")}</b> {T("Detection by peak fault current. n is the number of real recordings in each band; the adapted model is scored on held-out recordings only.", "Tỉ lệ phát hiện theo dòng sự cố đỉnh. n là số bản ghi thật trong mỗi dải; mô hình đã tinh chỉnh chỉ được chấm trên bản ghi để riêng.")}{T(f" The {', '.join(left_out)} A band ({left_n} real recording) has no adapted result and is not shown.", f" Dải {', '.join(left_out)} A ({left_n} bản ghi thật) không có kết quả tinh chỉnh nên không vẽ.") if left_out else ""}</figcaption>
+          {howread([('One group per band of peak fault current, smallest first; n is how many real recordings fall in the band.', 'Mỗi nhóm là một dải dòng sự cố đỉnh, nhỏ nhất ở trên; n là số bản ghi thật trong dải đó.'), ('In each group: simulated arcs, real recordings with no retraining, and real recordings after adaptation. The gap between the first two bars is what the simulator misses.', 'Trong mỗi nhóm: hồ quang mô phỏng, bản ghi thật khi chưa học lại, và bản ghi thật sau tinh chỉnh. Khoảng cách giữa hai thanh đầu là phần mà bộ mô phỏng chưa bắt được.')])}
         </figure>
       </article>"""
 
@@ -336,13 +367,14 @@ def build(out_dir: Path | None = None, parent_href: str = "../") -> Path:
         <div>
           <h3>{T("Adapting on a few real recordings helps, but misses its target", "Tinh chỉnh bằng ít bản ghi thật có giúp, nhưng chưa đạt mục tiêu")}</h3>
           <p data-l="en">The same {num(nbytes, 'd')}-byte network was fine-tuned on part of the real recordings and scored on the rest ({esc(fsa.get('split_protocol', ''))}). With {top_pc} of the recordings, detection rises from {pct(z0.get('real_detection_mean'))} to <b>{pct(jtop.get('real_detection_mean'))}</b>, and from {pct(z0.get('real_0_to_2A_mean'))} to <b>{pct(jtop.get('real_0_to_2A_mean'))}</b> below 2 A. That is a gain of {num(gain_pp * 100 if gain_pp is not None else None, '+.1f')} points at low current, short of the +{num(target_pp, 'd')} points set before the run.</p>
-          <p data-l="vi">Chính mạng {num(nbytes, 'd')} byte đó được tinh chỉnh trên một phần bản ghi thật và chấm trên phần còn lại ({esc(fsa.get('split_protocol', ''))}). Với {top_pc} số bản ghi, tỉ lệ phát hiện tăng từ {pct(z0.get('real_detection_mean'))} lên <b>{pct(jtop.get('real_detection_mean'))}</b>, và từ {pct(z0.get('real_0_to_2A_mean'))} lên <b>{pct(jtop.get('real_0_to_2A_mean'))}</b> ở dưới 2 A. Mức tăng ở dòng thấp là {num(gain_pp * 100 if gain_pp is not None else None, '+.1f')} điểm, chưa tới +{num(target_pp, 'd')} điểm đặt ra trước khi chạy.</p>
+          <p data-l="vi">Chính mạng {num(nbytes, 'd')} byte đó được tinh chỉnh trên một phần bản ghi thật và chấm trên phần còn lại ({esc(vi_split(fsa.get('split_protocol', '')))}). Với {top_pc} số bản ghi, tỉ lệ phát hiện tăng từ {pct(z0.get('real_detection_mean'))} lên <b>{pct(jtop.get('real_detection_mean'))}</b>, và từ {pct(z0.get('real_0_to_2A_mean'))} lên <b>{pct(jtop.get('real_0_to_2A_mean'))}</b> ở dưới 2 A. Mức tăng ở dòng thấp là {num(gain_pp * 100 if gain_pp is not None else None, '+.1f')} điểm, chưa tới +{num(target_pp, 'd')} điểm đặt ra trước khi chạy.</p>
           <div class="verdicts">{chips}</div>
           <p class="note">{T("Criteria P1.5-A to D were written before the run (<code>hif_sensor/PLAN_PHASE15.md</code>).", "Tiêu chí P1.5-A đến D được viết trước khi chạy (<code>hif_sensor/PLAN_PHASE15.md</code>).")}</p>
         </div>
         <figure class="fig">
           {grouped(adapt_groups, [("acc", T("all real faults", "mọi sự cố thật")), ("acc2", T("faults below 2 A", "sự cố dưới 2 A"))])}
           <figcaption><b>{T("Figure 4.", "Hình 4.")}</b> {T(f"Detection on held-out real recordings, mean of {num(n_seeds, 'd')} recording-disjoint seeds.", f"Tỉ lệ phát hiện trên bản ghi thật để riêng, trung bình {num(n_seeds, 'd')} lần chia không trùng bản ghi.")}</figcaption>
+          {howread([('Each row is how many real recordings went into adaptation, from none up. The two bars are detection on every held-out recording and on those under 2 A.', 'Mỗi hàng là số bản ghi thật đem đi tinh chỉnh, từ không có trở lên. Hai thanh là tỉ lệ phát hiện trên mọi bản ghi để riêng và trên các bản ghi dưới 2 A.'), ('Every row is scored on the same held-out recordings, so the rows can be compared directly.', 'Mọi hàng đều chấm trên cùng phần bản ghi để riêng, nên so trực tiếp được giữa các hàng.')])}
         </figure>
       </article>"""
 
@@ -377,12 +409,13 @@ def build(out_dir: Path | None = None, parent_href: str = "../") -> Path:
       <article class="result" id="frontend">
         <div>
           <h3>{T("The board also fits 50 Hz grids after two resistor changes", "Mạch dùng được cho lưới 50 Hz sau khi đổi hai điện trở")}</h3>
-          <p data-l="en">{esc(tool)} puts the filter's −3 dB corner at {num(ac.get('f_minus3dB_Hz'), ',.1f')} Hz and its loss at the 60 Hz Nyquist frequency at {num(ac.get('attenuation_at_7680Hz_dB'), '.1f')} dB; a test current keeps the ADC pin between {num(tran.get('adc_pin_min_V'), '.3f')} and {num(tran.get('adc_pin_max_V'), '.3f')} V. On a 50 Hz grid such as Vietnam's, the same board loses only {num(a50, '.1f')} dB at Nyquist; scaling two resistors brings it back to {num(a50r, '.1f')} dB (Figure 5). On the paired VeHIF test, detection is {pct(v60)} at 60 Hz and {pct(v50)} at 50 Hz.</p>
-          <p data-l="vi">{esc(tool)} cho tần số cắt −3 dB của bộ lọc ở {num(ac.get('f_minus3dB_Hz'), ',.1f')} Hz và mức suy giảm tại tần số Nyquist của lưới 60 Hz là {num(ac.get('attenuation_at_7680Hz_dB'), '.1f')} dB; với dòng thử, chân ADC nằm trong {num(tran.get('adc_pin_min_V'), '.3f')} đến {num(tran.get('adc_pin_max_V'), '.3f')} V. Trên lưới 50 Hz như ở Việt Nam, giữ nguyên mạch thì chỉ suy giảm {num(a50, '.1f')} dB ở Nyquist; đổi hai điện trở đưa lại {num(a50r, '.1f')} dB (Hình 5). Trên phép thử VeHIF đối cặp, tỉ lệ phát hiện là {pct(v60)} ở 60 Hz và {pct(v50)} ở 50 Hz.</p>
+          <p data-l="en">{esc(tool)} puts the filter's −3 dB corner at {num(ac.get('f_minus3dB_Hz'), ',.1f')} Hz. In the recorded 50/60 Hz run behind Figure 5, its loss at the Nyquist frequency of a 60 Hz grid is {num(a60, '.1f')} dB; a test current keeps the ADC pin between {num(tran.get('adc_pin_min_V'), '.3f')} and {num(tran.get('adc_pin_max_V'), '.3f')} V. On a 50 Hz grid such as Vietnam's, the same board loses only {num(a50, '.1f')} dB at Nyquist; scaling two resistors brings it back to {num(a50r, '.1f')} dB (Figure 5). On the paired VeHIF test, detection is {pct(v60)} at 60 Hz and {pct(v50)} at 50 Hz.</p>
+          <p data-l="vi">{esc(tool)} cho tần số cắt −3 dB của bộ lọc ở {num(ac.get('f_minus3dB_Hz'), ',.1f')} Hz. Trong lần chạy 50/60 Hz đã ghi (số của Hình 5), mức suy giảm tại tần số Nyquist của lưới 60 Hz là {num(a60, '.1f')} dB; với dòng thử, chân ADC nằm trong {num(tran.get('adc_pin_min_V'), '.3f')} đến {num(tran.get('adc_pin_max_V'), '.3f')} V. Trên lưới 50 Hz như ở Việt Nam, giữ nguyên mạch thì chỉ suy giảm {num(a50, '.1f')} dB ở Nyquist; đổi hai điện trở đưa lại {num(a50r, '.1f')} dB (Hình 5). Trên phép thử VeHIF đối cặp, tỉ lệ phát hiện là {pct(v60)} ở 60 Hz và {pct(v50)} ở 50 Hz.</p>
         </div>
         <figure class="fig">
           {bars(att_rows, vmax=att_max, fmt=lambda v: f"{v:.1f} dB")}
           <figcaption><b>{T("Figure 5.", "Hình 5.")}</b> {T("How much the anti-alias filter cuts at the Nyquist frequency (more is better). Values from the recorded 50/60 Hz run.", "Mức bộ lọc chống răng cưa cắt tại tần số Nyquist (càng lớn càng tốt). Số lấy từ lần chạy 50/60 Hz đã ghi.")}</figcaption>
+          {howread([('Each bar is how much the filter cuts at the Nyquist frequency of that board and grid, in dB. A longer bar keeps more of the aliasing out.', 'Mỗi thanh là mức bộ lọc cắt tại tần số Nyquist của mạch và lưới đó, tính bằng dB. Thanh càng dài thì càng ít nhiễu răng cưa lọt vào.'), ('Grey is the same board moved to a 50 Hz grid unchanged; compare it with the bar after the two resistor changes.', 'Thanh xám là cùng mạch đem sang lưới 50 Hz mà không đổi gì; so nó với thanh sau khi đổi hai điện trở.')])}
         </figure>
       </article>"""
 
@@ -607,6 +640,10 @@ h1 { font: 700 clamp(34px, 5.4vw, 54px)/1.06 var(--serif); letter-spacing: -0.01
 .flow { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 40px 14px 0; color: var(--muted); font: 600 12px/1.25 var(--mono); text-align: center; min-width: 96px; }
 .flow svg { width: 52px; height: 14px; color: var(--fg2); }
 figcaption { font-size: 14px; color: var(--muted); margin: 14px 0 0; line-height: 1.55; }
+.howread { margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 8px; background: var(--soft, var(--surface)); font-size: 14px; color: var(--fg2, var(--fg)); line-height: 1.5; }
+.howread .hr-h { margin: 0 0 4px; font-weight: 600; color: var(--fg); }
+.howread ul { margin: 0; padding-left: 18px; }
+.howread li { margin: 3px 0; }
 figcaption b { color: var(--fg); }
 
 .sec { padding-block: 48px 4px; }
@@ -821,6 +858,9 @@ footer { margin-top: 52px; border-top: 1px solid var(--rule2); padding-block: 22
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=None, help="Output directory (default: docs/)")
-    ap.add_argument("--parent-href", default="../", help="Relative link back to Tier-2 FLISR root")
+    # inside self-healing-feeder (hif_sensor/) the site's other pages sit one folder up; in the standalone
+    # hif-sensor repo they do not exist, so the links go to the published site instead
+    site = "../" if (ROOT.parent / "shf").is_dir() else "https://chau1912550.github.io/self-healing-feeder/"
+    ap.add_argument("--parent-href", default=site, help="Link back to the Tier-2 FLISR site root")
     args = ap.parse_args()
     build(args.out, args.parent_href)

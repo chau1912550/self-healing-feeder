@@ -1,0 +1,235 @@
+[
+ {
+  "kernel": "christoopherchau/hif-sensor-phase-1-5-vehif-adaptation",
+  "what": "Tier-1 HIF sensor Phase 1.5 few-shot VeHIF adaptation (hif_sensor/)",
+  "feeds_run_records": [],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-27T15:45:30+00:00",
+  "folder": "archive/kaggle/hif-sensor-phase-1-5-vehif-adaptation",
+  "files": 34,
+  "bytes": 712126,
+  "files_sha256": "3bc1d36303f827ec553c6f15a860b935ce0533720ee86d07fb953c4c873f2353"
+ },
+ {
+  "kernel": "christoopherchau/self-healing-feeder-active-grid-gnn",
+  "what": "Active-grid GNN + conformal on IEEE 123/34 (notebooks/kaggle_active_grid.ipynb)",
+  "feeds_run_records": [
+   "active_grid",
+   "active_conformal_posthoc"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-27T15:41:21+00:00",
+  "folder": "archive/kaggle/self-healing-feeder-active-grid-gnn",
+  "files": 10,
+  "bytes": 6535832,
+  "files_sha256": "a108cff6547bae688b5a12a662ecfe7ae54c38974ab3c04d10f39fd11ea33209"
+ },
+ {
+  "kernel": "christoopherchau/self-healing-feeder-active-hard34",
+  "what": "Active grid, hard IEEE 34 variant (notebooks/kaggle_active_hard34.ipynb)",
+  "feeds_run_records": [],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-27T15:41:26+00:00",
+  "folder": "archive/kaggle/self-healing-feeder-active-hard34",
+  "files": 8,
+  "bytes": 6735394,
+  "files_sha256": "ef2813ac98ae8be5703a59c18e4a924b4e20ecd26f8ca3e5558ea601c9807db1"
+ },
+ {
+  "kernel": "christoopherchau/self-healing-feeder-active-ieee37",
+  "what": "Active grid on IEEE 37 (notebooks/kaggle_active_ieee37.ipynb)",
+  "feeds_run_records": [
+   "active_grid_ieee37",
+   "active_conformal_posthoc_ieee37"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-27T15:41:32+00:00",
+  "folder": "archive/kaggle/self-healing-feeder-active-ieee37",
+  "files": 12,
+  "bytes": 6366670,
+  "files_sha256": "fa6c6df15513fdb2527117ea52510ddeff5d3bab8dad28dcacc2b4e90c93ee4f"
+ },
+ {
+  "kernel": "christoopherchau/self-healing-feeder-bench-g1",
+  "what": "Multi-feeder zero-shot benchmark, group 1",
+  "feeds_run_records": [
+   "transfer_multi_feeder_benchmark"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-27T15:45:55+00:00",
+  "folder": "archive/kaggle/self-healing-feeder-bench-g1",
+  "files": 6,
+  "bytes": 26258,
+  "files_sha256": "3734d84ee04a767670c11027ac16b19ad2679c418df82fd6fc28ef5a32cc11ee"
+ },
+ {
+  "kernel": "christoopherchau/self-healing-feeder-bench-g2",
+  "what": "Multi-feeder zero-shot benchmark, group 2",
+  "feeds_run_records": [
+   "transfer_multi_feeder_benchmark"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-27T15:45:57+00:00",
+  "folder": "archive/kaggle/self-healing-feeder-bench-g2",
+  "files": 5,
+  "bytes": 33994,
+  "files_sha256": "327faf368b007a14a0a536abf6b6b34b9d5ebffc150a608cb97f6383222631de"
+ },
+ {
+  "kernel": "christoopherchau/self-healing-feeder-bench-g3",
+  "what": "Multi-feeder zero-shot benchmark, group 3",
+  "feeds_run_records": [
+   "transfer_multi_feeder_benchmark"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-27T15:46:01+00:00",
+  "folder": "archive/kaggle/self-healing-feeder-bench-g3",
+  "files": 7,
+  "bytes": 41694,
+  "files_sha256": "9f2e960195c078f1d07be54437c6fdd884eed140559d00da8786f63fe4a8444a"
+ },
+ {
+  "kernel": "christoopherchau/self-healing-feeder-hif-fusion",
+  "what": "Two-tier HIF fusion v1 (notebooks/kaggle_hif_fusion.ipynb)",
+  "feeds_run_records": [
+   "hif_fusion"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-27T15:41:51+00:00",
+  "folder": "archive/kaggle/self-healing-feeder-hif-fusion",
+  "files": 14,
+  "bytes": 73079986,
+  "files_sha256": "3598187ee3c06f55e634ad9c0dea126fcf3f4580058086351e77505c46c28bbb"
+ },
+ {
+  "kernel": "christoopherchau/self-healing-feeder-run",
+  "what": "Main study: fault sweep, FPI + ML, restoration (notebooks/kaggle_run.ipynb)",
+  "feeds_run_records": [
+   "run"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-27T15:41:11+00:00",
+  "folder": "archive/kaggle/self-healing-feeder-run",
+  "files": 61,
+  "bytes": 58073716,
+  "files_sha256": "67b494c1a35c7af78fad991494d470925e1a5d8f7469a6923b6b43e6b7e040d2"
+ },
+ {
+  "kernel": "christoopherchau/shf-hif-fusion-realistic-t66-gpu",
+  "what": "Two-tier HIF fusion, realistic v2 (notebooks/kaggle_hif_fusion_realistic.ipynb)",
+  "feeds_run_records": [
+   "hif_fusion_realistic"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-27T15:41:58+00:00",
+  "folder": "archive/kaggle/shf-hif-fusion-realistic-t66-gpu",
+  "files": 11,
+  "bytes": 13210816,
+  "files_sha256": "58c5d2923611fbf3e081cebca6d9f774a4dc5aea9823f84f39b3d105548f821c"
+ },
+ {
+  "kernel": "christoopherchau/shf-hif-fusion-vehif-gpu",
+  "what": "HIF fusion with real VeHIF arc shapes, study #12 (notebooks/kaggle_hif_fusion_vehif.ipynb)",
+  "feeds_run_records": [
+   "hif_fusion_vehif"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-27T22:54:56+00:00",
+  "folder": "archive/kaggle/shf-hif-fusion-vehif-gpu",
+  "files": 463,
+  "bytes": 306287410,
+  "files_sha256": "040da059fa0d0b8d51c59a31598e42dcd95ffbd638fd36085f99a93490c0be9c"
+ },
+ {
+  "kernel": "christoopherchau/shf-hourly-restoration",
+  "what": "Hourly restoration over a year of PJM AEP load (notebooks/kaggle_hourly.ipynb)",
+  "feeds_run_records": [
+   "load_shape",
+   "hourly_restoration"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-27T15:41:16+00:00",
+  "folder": "archive/kaggle/shf-hourly-restoration",
+  "files": 9,
+  "bytes": 1323585,
+  "files_sha256": "9f33bd63304244ddd546faa611e84c039bd5f8172d4d1e831d80bfe0aa218b26"
+ },
+ {
+  "kernel": "christoopherchau/shf-hif-fusion-feeders-g1",
+  "what": "Edge HIF sensor on 11 feeders, group 1: ckt7, ckt24, ieee34, ieee13 (notebooks/kaggle_hif_fusion_feeders.ipynb)",
+  "feeds_run_records": [
+   "hif_fusion_feeders"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-30T17:08:39+00:00",
+  "folder": "archive/kaggle/shf-hif-fusion-feeders-g1/pull-20261130-170834Z",
+  "files": 9,
+  "bytes": 28060550,
+  "files_sha256": "fd04c1e472531b63bd1e0dc57f692c78bd73d42da08c2273e3593a54640a4a37"
+ },
+ {
+  "kernel": "christoopherchau/shf-hif-fusion-feeders-g2",
+  "what": "Edge HIF sensor on 11 feeders, group 2: ieee8500, j1, m1",
+  "feeds_run_records": [
+   "hif_fusion_feeders"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-30T17:08:43+00:00",
+  "folder": "archive/kaggle/shf-hif-fusion-feeders-g2/pull-20261130-170840Z",
+  "files": 7,
+  "bytes": 14719945,
+  "files_sha256": "0c4d87616d3cb5a486632b91d7b8620102faa47b3d45cfc578fcac2c3ff829db"
+ },
+ {
+  "kernel": "christoopherchau/shf-hif-fusion-feeders-g3",
+  "what": "Edge HIF sensor on 11 feeders, group 3: eu_lv, ieee37, k1, ckt5",
+  "feeds_run_records": [
+   "hif_fusion_feeders"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-11-30T17:08:49+00:00",
+  "folder": "archive/kaggle/shf-hif-fusion-feeders-g3/pull-20261130-170844Z",
+  "files": 9,
+  "bytes": 32468487,
+  "files_sha256": "b3eb245c58319930113ed1a8add38e77125051affa126c6abbad3d02ab70be4e"
+ },
+ {
+  "kernel": "christoopherchau/shf-hif-fusion-stability-g1",
+  "what": "Stability check of the 11-feeder HIF result, 10 bus splits, group 1: ckt7, ieee13, m1, j1 (notebooks/kaggle_hif_fusion_stability.ipynb)",
+  "feeds_run_records": [
+   "hif_fusion_stability"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-12-01T00:43:37+00:00",
+  "folder": "archive/kaggle/shf-hif-fusion-stability-g1/pull-20261201-004335Z",
+  "files": 5,
+  "bytes": 91146,
+  "files_sha256": "fb9d75614c8095d4debcdecbeda5eb021abfc092aef8e7ab68d61e7ab7dbe76e"
+ },
+ {
+  "kernel": "christoopherchau/shf-hif-fusion-stability-g2",
+  "what": "Stability check, group 2: eu_lv, ieee37, ckt24",
+  "feeds_run_records": [
+   "hif_fusion_stability"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-12-01T00:43:40+00:00",
+  "folder": "archive/kaggle/shf-hif-fusion-stability-g2/pull-20261201-004338Z",
+  "files": 4,
+  "bytes": 69073,
+  "files_sha256": "d5e5fc92875489794637f74482e5cffcf133ba0255e8925e95e50a63db3f34d9"
+ },
+ {
+  "kernel": "christoopherchau/shf-hif-fusion-stability-g3",
+  "what": "Stability check, group 3: k1, ieee8500, ckt5, ieee34",
+  "feeds_run_records": [
+   "hif_fusion_stability"
+  ],
+  "status_at_pull": "KernelWorkerStatus.COMPLETE",
+  "pulled_utc": "2026-12-01T00:43:43+00:00",
+  "folder": "archive/kaggle/shf-hif-fusion-stability-g3/pull-20261201-004341Z",
+  "files": 5,
+  "bytes": 93393,
+  "files_sha256": "17929400473c3aa3758ef4249b3eeb8710259a4f1ecc38c6eb65e514491a8fcb"
+ }
+]

@@ -546,9 +546,9 @@ def test_dashboard_html_section_2d_before_after_and_bilingual_disclaimer():
     honest_slice = html[idx_honest:idx_section_end]
     assert 'data-l="en"' in honest_slice and 'data-l="vi"' in honest_slice
     assert "Simulation note (Branch 10 realistic HIF-Fusion)" in honest_slice
-    assert "100% simulation" in honest_slice
+    assert "not utility field oscillograms" in honest_slice
     assert "Ghi chú trung thực (HIF-Fusion thực tế Nhánh 10)" in honest_slice
-    assert "mô phỏng 100%" in honest_slice
+    assert "không phải dao động ký thực địa" in honest_slice
     assert "Emanuel" in honest_slice and "VeHIF" in honest_slice
 
 

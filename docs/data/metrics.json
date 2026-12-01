@@ -153,14 +153,14 @@
   "restoration": {
     "all_final_states_within_limits": true,
     "all_radial": true,
-    "kW_restored_by_tie_total": 2670.0,
+    "kW_restored_by_tie_total": 3425.0,
     "kW_downstream_healthy_total": 7175.0,
-    "kWmin_reduction_pct_weighted_by_line_length": 50.7,
+    "kWmin_reduction_pct_weighted_by_line_length": 55.7,
     "timing_assumption_min": {
       "automated": 1,
       "manual": 90,
       "repair": 240
     }
   },
-  "runtime_s": 297.8
+  "runtime_s": 322.8
 }

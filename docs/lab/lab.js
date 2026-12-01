@@ -112,6 +112,13 @@
   const ordersFor = z => D.orders[z] || [];
   const isolatedBy = z => { for (const l of ordersFor(z)) { const m = l.match(/^Isolate: open (.+?)\.$/); if (m) return m[1].split(/,\s*/); } return []; };
   const devKind = d => (S.config.sectionalizers || {})[d] || "";
+  /* the device names in data.js are English; the Vietnamese view translates the three patterns they use */
+  const devKindVi = t => { let m;
+    if ((m = t.match(/^Feeder-head recloser \((.+)\)$/))) return `Recloser đầu tuyến (${m[1]})`;
+    if ((m = t.match(/^Added auto-switch (\S+) on line (\S+)$/))) return `Dao tự động ${m[1]} thêm vào trên đoạn ${m[2]}`;
+    if ((m = t.match(/^IEEE (\S+) \((.+)\)$/))) return `Dao ${m[1]} của mô hình IEEE (${m[2]})`;
+    return t; };
+  const devKindB = d => B(esc(devKind(d)), esc(devKindVi(devKind(d))));
   const zoneKft = z => (ZI[z] ? +ZI[z].line_kft : null);
   const patrol = z => (z && z !== "none" && z === inc().zone ? zoneKft(z) : S.derived.total_kft);
   let ADJ = null;
@@ -250,7 +257,7 @@
         <div class="acts"><button type="button" class="abtn p" data-act="fly">${B("Fly to", "Bay tới")}</button><button type="button" class="abtn" data-act="explain">${B("Explain", "Giải thích")}</button></div>`;
     } else {
       const d = popFor, m = meas(d), pk = D.pickups[d], flag = it.fpi_flagged.includes(d);
-      h += `<div class="h"><div><h3>${esc(d)}</h3><p class="sub">${esc(devKind(d))}</p></div>${stage >= 3 ? `<span class="state ${flag ? "amber" : "blue"}">${flag ? B("Flag raised", "Bật cờ") : B("No flag", "Không cờ")}</span>` : ""}</div>`;
+      h += `<div class="h"><div><h3>${esc(d)}</h3><p class="sub">${devKindB(d)}</p></div>${stage >= 3 ? `<span class="state ${flag ? "amber" : "blue"}">${flag ? B("Flag raised", "Bật cờ") : B("No flag", "Không cờ")}</span>` : ""}</div>`;
       if (stage >= 1) h += `<div class="big">${F.n(dImax(m))}<small>A</small></div><p class="sub">${B("largest change in phase current", "mức thay đổi dòng pha lớn nhất")}</p>
         <div class="mini">${["dIa", "dIb", "dIc"].map(k => `<i style="height:${Math.max(2, 34 * m[k] / (dImax(m) || 1))}px"></i>`).join("")}<span>a · b · c</span></div>
         <div class="srcl">${tag("der")}<span>${B("phase pickup", "ngưỡng pha")} ${F.n(pk[0])} A</span></div>`;
@@ -284,7 +291,7 @@
     let h = `<header class="sh-h"><div><p class="crumb">${B(`${esc(it.id)} · fault at bus ${esc(it.bus)} · ${t[0]} · ${fmtR(it.r_ohm)} Ω · load ${F.d2(it.load_mult)} × peak`,
         `${esc(it.id)} · sự cố tại bus ${esc(it.bus)} · ${t[1]} · ${fmtR(it.r_ohm)} Ω · tải ${F.d2(it.load_mult)} × cao điểm`)}</p>
       <h2 id="sheet-h">${B(`Readings at ${esc(d)}`, `Số đo tại ${esc(d)}`)}</h2>
-      <p class="sub">${esc(devKind(d))} · ${B("from the substation", "từ trạm")}: ${chainTo(d).map(esc).join(" › ")}</p></div>
+      <p class="sub">${devKindB(d)} · ${B("from the substation", "từ trạm")}: ${chainTo(d).map(esc).join(" › ")}</p></div>
       <button type="button" class="sheet-x" aria-label="${esc(tr("Close", "Đóng"))}">×</button></header><div class="sh-b">`;
     if (stage < 1) h += `<p class="note">${B("The replay is still before the fault: these are the values the switch records once the fault starts.", "Phần phát lại vẫn ở trước sự cố: đây là các giá trị dao ghi được khi sự cố bắt đầu.")}</p>`;
     h += `<section class="sh-sec sh-lead"><div class="big">${F.n(Imax(m))}<small>A</small></div>
@@ -332,7 +339,7 @@
       const m = meas(d), pk = D.pickups[d], ratio = stage >= 1 ? Imax(m) / pk[0] : 0;
       const cls = iso.includes(d) ? "open" : (stage >= 4 && d === pred()) ? "pred" : (stage >= 3 && it.fpi_flagged.includes(d)) ? "flag" : "";
       return `<li><button type="button" class="d${Math.min(dep, 3)}" data-d="${d}" aria-current="${d === selDev}"><span class="t ${cls}"></span><span>${esc(d)}</span>
-        <span class="v">${stage >= 1 ? `${F.n(dImax(m))}<small>A</small>` : `${F.d3(vMinPre(m))}<small>pu</small>`}</span><span class="k">${esc(devKind(d))}</span>
+        <span class="v">${stage >= 1 ? `${F.n(dImax(m))}<small>A</small>` : `${F.d3(vMinPre(m))}<small>pu</small>`}</span><span class="k">${devKindB(d)}</span>
         ${stage >= 1 ? `<span class="thr${ratio > 1 ? " over" : ""}"><i style="width:${Math.min(100, 50 * ratio).toFixed(1)}%"></i></span>` : ""}</button></li>`;
     }).join("");
     $("tree").querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => { selectDev(b.dataset.d, true); if (SC) SC.flyTo(b.dataset.d); }));
@@ -360,7 +367,7 @@
     document.querySelectorAll("#tabs [data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
     document.querySelectorAll("#rail [data-tab]").forEach(b => b.setAttribute("aria-current", String(b.dataset.tab === tab)));
     const box = $("tabbody");
-    box.innerHTML = tab === "switch" ? switchHtml() : tab === "voltage" ? voltageHtml() : tab === "formulas" ? formulasHtml() : askHtml();
+    box.innerHTML = tab === "switch" ? switchHtml() : tab === "voltage" ? voltageHtml() : tab === "formulas" ? formulasHtml() : tab === "read" ? readHtml() : askHtml();
     box.querySelectorAll("[data-row]").forEach(b => b.addEventListener("click", () => { openRow = openRow === b.dataset.row ? null : b.dataset.row; renderTab(); }));
     box.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => { openQ = openQ === b.dataset.q ? null : b.dataset.q; renderTab(); }));
     box.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => { const L = G.devices.map(x => x[0]), i = L.indexOf(selDev || inc().zone); selectDev(L[(i + (+b.dataset.nav) + L.length) % L.length], false); }));
@@ -392,7 +399,7 @@
     const sp = (a, b, c) => { const k = Math.max(a, b, c, 1e-9); return [a, b, c].map(v => `<i style="height:${Math.max(2, 22 * v / k)}px"></i>`).join(""); };
     const row = (key, label, small, spark, value, kind, explain) => `<div class="row"><div class="row-m"><span class="l">${label}${explain ? `<button type="button" class="xbtn" data-row="${key}" aria-expanded="${openRow === key}">${openRow === key ? B("hide", "ẩn") : B("explain", "giải thích")}</button>` : ""}<small>${small}</small></span><span class="sp">${spark}</span><span class="val">${value}<small>${tag(kind)}</small></span></div>${explain && openRow === key ? explain() : ""}</div>`;
     let h = `<div class="sub">${B(`Switch ${L.indexOf(d) + 1} of ${L.length}`, `Dao ${L.indexOf(d) + 1} / ${L.length}`)} <button type="button" class="xbtn" data-nav="-1" aria-label="Previous switch">‹</button><button type="button" class="xbtn" data-nav="1" aria-label="Next switch">›</button></div>
-      <p class="big2">${esc(d)}</p><p>${esc(devKind(d))}</p>`;
+      <p class="big2">${esc(d)}</p><p>${devKindB(d)}</p>`;
     if (stage < 1) h += `<p class="sub">${B("No fault yet: the rows show what this switch records once the fault starts.", "Chưa có sự cố: các dòng dưới là những gì dao ghi được khi sự cố bắt đầu.")}</p>`;
     h += `<div class="rows">`
       + row("i", B("Phase current", "Dòng pha"), "a · b · c", sp(m.Ia, m.Ib, m.Ic), `${F.n(Imax(m))} A`, "sim")
@@ -403,6 +410,28 @@
       + row("v", B("Lowest voltage", "Điện áp thấp nhất"), B("before → during", "trước → trong lúc"), sp(vMinPre(m), vMin(m), 0), `${F.d3(vMin(m))} pu`, "sim", () => FX.dv(d, m, pk, C))
       + `</div>`;
     return h;
+  }
+  /* "How to read" tab (AGENTS.md rule 9): what the scene, the current map layer, the panels and the timeline show.
+     Words only; it follows the layer, which follows the step. */
+  const LAYER_READ = {
+    zones: ["Each switching zone has its own colour. Brighter, thicker lines mark the path the fault current takes.", "Mỗi vùng đóng cắt một màu. Đường sáng và dày hơn là đường dòng sự cố đi."],
+    current: ["Columns on the switches grow with the change in current at each one; the tallest sit on the path to the fault.", "Cột trên các dao cao theo mức thay đổi dòng tại dao đó; cột cao nhất nằm trên đường tới chỗ sự cố."],
+    voltage: ["Each zone is coloured by the lowest voltage at its switch: red is the lowest, green is at or above the allowed lower limit.", "Mỗi vùng tô theo điện áp thấp nhất tại dao của vùng: đỏ là thấp nhất, xanh là bằng hoặc trên giới hạn dưới cho phép."],
+    fpi: ["Switches turn amber one by one, from the substation outwards, as the fixed-threshold rule flags them; then the zone the rule names turns amber.", "Các dao chuyển màu hổ phách lần lượt từ trạm ra khi luật ngưỡng cố định bật cờ; sau đó vùng mà luật chỉ ra chuyển màu hổ phách."],
+    model: ["Line brightness and thickness follow the probability the model gives each of its top zones; the blue switch heads the zone it names.", "Độ sáng và độ dày của đường theo xác suất mô hình gán cho các vùng đầu bảng; dao màu xanh là đầu vùng mà mô hình chọn."],
+    restore: ["The switching orders play one at a time: red is the isolated zone, dark lines have no power, green is fed through a tie, blue has power again.", "Lệnh thao tác chạy lần lượt: đỏ là vùng bị cô lập, đường tối là mất điện, xanh lá được cấp qua dao liên lạc, xanh dương đã có điện lại."],
+  };
+  function readHtml() {
+    const L = LAYERS.find(x => x[0] === layer) || LAYERS[0], lr = LAYER_READ[layer] || LAYER_READ.zones;
+    const li = (en, vi) => `<li>${B(en, vi)}</li>`;
+    return `<h3>${B("How to read this screen", "Cách đọc màn hình này")}</h3><ul class="readlist">
+      ${li("The town, hills, trees and birds are illustration: the test feeder has no real location. Poles and glowing lines are the feeder drawn from its OpenDSS bus coordinates; each building is one load point and goes dark when its zone loses power.", "Thị trấn, đồi, cây và chim chỉ để minh họa: lưới thử không có vị trí thật. Cột và đường dây sáng là lưới vẽ theo tọa độ bus trong OpenDSS; mỗi tòa nhà là một điểm tải, tắt đèn khi vùng của nó mất điện.")}
+      <li>${B(`<b>Map layer now: ${L[1]}.</b> `, `<b>Lớp bản đồ đang xem: ${L[2]}.</b> `)}${B(lr[0], lr[1])}</li>
+      ${li("Left panel: the measuring switches from the substation down. The number beside each is the value of the current layer; click one to open all its readings.", "Khung trái: các dao đo, từ trạm trở xuống. Số cạnh mỗi dao là giá trị của lớp đang xem; bấm một dao để mở mọi số đo của nó.")}
+      ${li("Top right: guess the zone before the model answers. The answer opens when you pick one, or at the Model step.", "Trên bên phải: đoán vùng trước khi mô hình trả lời. Đáp án mở khi bạn chọn, hoặc tới bước Mô hình.")}
+      ${li("Bottom: the six steps; Play runs them. The small chart is kW without power over time after the fault, on a log time axis: bars with automated switching, dashed line with manual switching. It is the study's plan for the zone the model names, computed at peak load, so it is the same for every fault in that zone.", "Dưới cùng: sáu bước; bấm Chạy để chạy hết. Biểu đồ nhỏ là kW mất điện theo thời gian sau sự cố, trục thời gian log: cột là đóng cắt tự động, nét đứt là đóng cắt bằng tay. Đây là phương án của nghiên cứu cho vùng mà mô hình chọn, tính ở tải cao điểm, nên như nhau cho mọi sự cố trong vùng đó.")}
+      ${li("Every value carries a tag: Simulated (an OpenDSS result), Derived (computed from simulated values), Model, or Rule.", "Mỗi giá trị có nhãn: Mô phỏng (kết quả OpenDSS), Suy ra (tính từ số mô phỏng), Mô hình, hoặc Luật.")}
+    </ul>`;
   }
   function voltageHtml() {
     const C = S.config;
@@ -481,7 +510,7 @@
     const it = inc(), p = pred(), t = typeName(it.ftype), ord = ordersFor(p);
     $("step-t").innerHTML = B(`Step ${stage + 1} of 6 · ${STAGES[stage].en}`, `Bước ${stage + 1} / 6 · ${STAGES[stage].vi}`);
     const notes = [
-      B(`Normal supply: ${F.n(D.metrics.total_kw)} kW fed from the substation through ${G.devices.length} switches. Every lit building is a load point. Press Play.`, `Cấp điện bình thường: ${F.n(D.metrics.total_kw)} kW từ trạm qua ${G.devices.length} dao. Mỗi tòa nhà sáng đèn là một điểm tải. Bấm Chạy.`),
+      B(`Normal supply from the substation through ${G.devices.length} switches. This fault happens at ${F.d2(it.load_mult)} × peak load; the feeder's peak load is ${F.n(D.metrics.total_kw)} kW. Every lit building is a load point. Press Play.`, `Cấp điện bình thường từ trạm qua ${G.devices.length} dao. Sự cố này xảy ra lúc tải bằng ${F.d2(it.load_mult)} × cao điểm; tải cao điểm của lưới là ${F.n(D.metrics.total_kw)} kW. Mỗi tòa nhà sáng đèn là một điểm tải. Bấm Chạy.`),
       B(`A ${t[0]} fault through ${fmtR(it.r_ohm)} Ω at bus ${esc(it.bus)}. Fault current runs from the substation along the bright path.`, `Sự cố ${t[1]} qua ${fmtR(it.r_ohm)} Ω tại bus ${esc(it.bus)}. Dòng sự cố chạy từ trạm theo đường sáng.`),
       B(`Each switch records currents and voltages before and during the fault: ${S.model.n_full} numbers in all. The columns grow with the change in current.`, `Mỗi dao ghi dòng và áp trước và trong lúc sự cố: tổng ${S.model.n_full} con số. Các cột cao dần theo mức thay đổi dòng.`),
       B(`The fixed-threshold rule flags ${it.fpi_flagged.length} switch${it.fpi_flagged.length === 1 ? "" : "es"} and blames the zone below the deepest: ${it.fpi === "none" ? "no answer" : esc(it.fpi)}.`, `Luật ngưỡng cố định bật cờ ${it.fpi_flagged.length} dao và quy cho vùng dưới dao sâu nhất: ${it.fpi === "none" ? "không có" : esc(it.fpi)}.`),
@@ -503,8 +532,8 @@
       $("hist").innerHTML = bars + `<path d="${path}V46" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>`;
       $("axis").innerHTML = [0, D.timing.automated_min, 10, D.timing.manual_min, T].filter((v, i, a) => a.indexOf(v) === i).map((t2, i, a) => `<span style="left:${Math.min(97, Math.max(2, logX(t2, T)))}%">${t2}${i === a.length - 1 ? " min" : ""}</span>`).join("");
       const rp = D.restoration.find(x => x.fault_zone === p);
-      $("hcap").innerHTML = B(`kW without power after the fault, plan for zone ${esc(p)}: bars automated, dashed manual (log time) · <b>${F.n(o.kWmin_automated)}</b> vs <b>${F.n(o.kWmin_conventional)}</b> kW·min${rp ? `, ${esc(rp.kWmin_reduction_pct)}% less` : ""}`,
-        `kW mất điện sau sự cố, phương án cho vùng ${esc(p)}: cột là tự động, nét đứt là thủ công (thời gian log) · <b>${F.n(o.kWmin_automated)}</b> so với <b>${F.n(o.kWmin_conventional)}</b> kW·phút${rp ? `, giảm ${esc(rp.kWmin_reduction_pct)}%` : ""}`);
+      $("hcap").innerHTML = B(`kW out, zone ${esc(p)} plan at peak load: bars automated, dashed manual (log time) · <b>${F.n(o.kWmin_automated)}</b> vs <b>${F.n(o.kWmin_conventional)}</b> kW·min${rp ? `, −${esc(rp.kWmin_reduction_pct)}%` : ""}`,
+        `kW mất điện, phương án vùng ${esc(p)} ở tải cao điểm: cột tự động, nét đứt thủ công (thời gian log) · <b>${F.n(o.kWmin_automated)}</b> so với <b>${F.n(o.kWmin_conventional)}</b> kW·phút${rp ? `, giảm ${esc(rp.kWmin_reduction_pct)}%` : ""}`);
     }
   }
   let playing = false, playT = null;
@@ -518,7 +547,7 @@
   }
   function go(s, auto) {
     if (!auto && playing) { playing = false; clearTimeout(playT); }
-    stage = Math.max(0, Math.min(5, s)); layer = STAGES[stage].layer; orderShown = -1;
+    stage = Math.max(0, Math.min(5, s)); layer = STAGES[stage].layer; orderShown = -1; if (tab === "read") renderTab();
     if (stage === 1 && !popFor) popFor = "fault";
     renderAll(true);
     if (SC && stage === 1 && auto) SC.flyTo("fault");
@@ -528,7 +557,7 @@
 
   function renderLayers() {
     $("layers").innerHTML = LAYERS.map(([k, en, v]) => `<button type="button" role="tab" data-layer="${k}" aria-selected="${k === layer}">${B(en, v)}</button>`).join("");
-    $("layers").querySelectorAll("[data-layer]").forEach(b => b.addEventListener("click", () => { layer = b.dataset.layer; renderLayers(); pinsContent(); paint3D(false); }));
+    $("layers").querySelectorAll("[data-layer]").forEach(b => b.addEventListener("click", () => { layer = b.dataset.layer; renderLayers(); pinsContent(); paint3D(false); if (tab === "read") renderTab(); }));
   }
   function renderTitle() {
     const it = inc();
@@ -587,6 +616,7 @@
       $("pick-miss").addEventListener("click", () => pickWhere(x => x.ml_top[0].zone !== x.zone));
       $("pick-hif").addEventListener("click", () => pickWhere(x => x.ftype === "SLG" && x.r_ohm >= S.config.hif_arc_min_r));
       document.querySelectorAll("#tabs [data-tab], #rail [data-tab]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+      $("read-btn").addEventListener("click", () => setTab("read"));
       $("play").addEventListener("click", () => setPlay(!playing));
       $("z-in").addEventListener("click", () => SC && SC.zoom(0.7)); $("z-out").addEventListener("click", () => SC && SC.zoom(1.4));
       $("z-home").addEventListener("click", () => SC && SC.home()); $("z-top").addEventListener("click", () => SC && SC.topDown());

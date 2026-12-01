@@ -77,14 +77,15 @@ def to_level(mult) -> np.ndarray:
 
 
 def plan_at(zones: topology.Zones, level: float) -> list[dict]:
-    """Restoration for every fault zone at one load level, from a fresh circuit
-    (so regulator taps do not carry over from the previous level)."""
+    """Restoration for every fault zone at one load level. Each zone starts from a fresh circuit at that level,
+    so regulator taps carry over neither from the previous level nor from the previous zone (PLAN.md section 9)."""
     feeder.load_feeder()
     feeder.set_load_level(level)
     feeder.set_normal_configuration()
     base = restoration.check_power_flow(zones, set(zones.names))
     rows = []
     for zf in zones.names:
+        restoration.normal_start(level)
         plan = restoration.plan_restoration(zones, zf)
         km = restoration.kw_minutes(zones, plan)
         final = plan.checks[-1]

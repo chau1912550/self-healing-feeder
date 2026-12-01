@@ -324,3 +324,10 @@ h1 { margin: 2px 0 4px; font: 300 30px/1.1 var(--sans); letter-spacing: -0.01em;
   .card { width: min(300px, calc(100% - 24px)); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* lead line under the title, and the timeline's "How to read" button (AGENTS.md rule 9) */
+.title .lead { margin: 4px 0 8px; font-size: 13px; color: var(--fg2); line-height: 1.45; max-width: 48ch; }
+.readb { margin-top: 4px; padding: 0; border: 0; background: none; color: var(--accent); font: 600 12px var(--sans, inherit); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.readb:hover { text-decoration-thickness: 2px; }
+.readlist { margin: 6px 0 0; padding-left: 18px; line-height: 1.5; font-size: 13px; }
+.readlist li { margin: 4px 0; }

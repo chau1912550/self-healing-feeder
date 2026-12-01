@@ -35,7 +35,7 @@ Everything is in English and Vietnamese (`shf-lang`) and follows the site theme 
 - **Live Wokwi MQTT listener (`wss://broker.hivemq.com:8884/mqtt`):** toggle **Live Wokwi MQTT** to listen directly to the simulated ESP32 panel ([`board/README.md`](../../board/README.md)) and `scripts/panel_bridge.py` using a self-contained pure-JS MQTT 3.1.1-over-WSS client (no external CDN dependency). It subscribes to `shf/shf123-demo/hif` (Tier-1 C99 HIF alerts) and `shf/shf123-demo/state` (Tier-2 FLISR frames including `flow` and `hif` metadata).
 - **Directional & reversed back-feed flow animation:** the SVG feeder map computes BFS power flow from Substation `150` along energized lines during normal feed; when a tie switch (`Sw7` or `Sw9`) closes to restore a downstream island (`restored_by_tie`), it computes reversed BFS flow from the tie and highlights animated pulses/arrows with a **Reversed back-feed via tie** legend (respecting `prefers-reduced-motion`).
 
-> **Simulation only:** Wokwi is a browser ESP32 simulator connecting through a public demo MQTT broker (`broker.hivemq.com`) for interactive demonstration. Nothing here controls energized field hardware or connects to a live utility SCADA system.
+> **Browser & OpenDSS simulation:** Wokwi is a browser ESP32 simulator connecting through a public demo MQTT broker (`broker.hivemq.com`) for interactive demonstration. Nothing here controls energized field hardware or connects to a live utility SCADA system.
 
 ## Data & Running Locally
 

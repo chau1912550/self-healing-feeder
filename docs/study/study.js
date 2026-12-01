@@ -72,6 +72,7 @@
     pct2: x => (100 * x).toFixed(2) + "%",
     pct3: x => (100 * x).toFixed(3) + "%",
     pp: x => (x >= 0 ? "+" : "−") + (100 * Math.abs(x)).toFixed(1) + " pp",
+    pts: x => (100 * x).toFixed(1),
     d1: x => Number(x).toFixed(1), d2: x => Number(x).toFixed(2), d3: x => Number(x).toFixed(3), d4: x => Number(x).toFixed(4),
     exp1: x => Number(x).toExponential(1),
     kv: x => { const v = Number(x); return v < 1 ? v.toFixed(3) : Number.isInteger(v) ? v.toFixed(0) : v.toFixed(2).replace(/0$/, ""); },
@@ -1243,6 +1244,13 @@
         [tr("<b>Test buses never seen in training</b>", "<b>Nút kiểm tra chưa từng có khi học</b>"),
           tr("GroupKFold by fault bus, 5 folds, on every IEEE 123 model", "GroupKFold theo nút sự cố, 5 fold, cho mọi mô hình trên IEEE 123"),
           tr("No bus is on both sides of a split (checked by a test in <code>tests/test_transfer.py</code>)", "Không nút nào nằm ở cả hai phía (có test trong <code>tests/test_transfer.py</code>)"), badge(OK, "pass")],
+        ...((EX.hif_fusion_feeders && EX.hif_fusion_feeders.available) ? (() => {
+          const H = EX.hif_fusion_feeders, St = H.stability, bar = F.pts(H.criteria.help_gain);
+          return [[tr("<b>Which buses are held out</b>", "<b>Nút nào bị giữ lại để kiểm</b>"),
+            tr("One five-fold split by bus per model. Buses carry the same or nearly the same number of faults, so the split comes down largely to how the library breaks ties", "Một cách chia năm fold theo nút cho mỗi mô hình. Các nút có số sự cố bằng hoặc gần bằng nhau, nên cách chia phụ thuộc phần lớn vào cách thư viện xếp các nút bằng nhau"),
+            tr(`Scoring the same data on ${F.n(St.splits)} fixed splits moves M0 at 400 Ω by more than ${bar} points on ${F.n(St.s3_count)} of ${F.n(St.feeders_run)} other feeders (widest: ${esc(St.widest_m0_range_feeder)}, ${F.pts(St.widest_m0_range)} points), and one split scores differently under two scikit-learn versions (§9.7). The IEEE 123 scores were measured on one split; their spread is not measured`, `Chấm cùng dữ liệu trên ${F.n(St.splits)} cách chia cố định làm M0 ở 400 Ω dao động quá ${bar} điểm trên ${F.n(St.s3_count)} trong ${F.n(St.feeders_run)} lưới khác (rộng nhất: ${esc(St.widest_m0_range_feeder)}, ${F.pts(St.widest_m0_range)} điểm), và cùng một cách chia cho điểm khác nhau dưới hai phiên bản scikit-learn (§9.7). Điểm IEEE 123 đo trên một cách chia; mức dao động chưa đo`),
+            badge(WARN, "partial")]];
+        })() : []),
         [tr("<b>Hyperparameters picked on the same folds</b>", "<b>Siêu tham số chọn trên chính các fold kiểm tra</b>"),
           tr(`The best of ${F.n(nCfg)} settings (4 models) was kept and its cross-validated score reported, with no separate inner split`, `Giữ thiết lập tốt nhất trong ${F.n(nCfg)} thiết lập (4 mô hình) và báo luôn điểm CV của nó, không có tập trong riêng`),
           tr(`Best and worst setting differ by at most ${maxSpread != null ? F.pp(maxSpread) : "—"}, so the selection effect on IEEE 123 scores is negligible`, `Thiết lập tốt nhất và kém nhất chênh tối đa ${maxSpread != null ? F.pp(maxSpread) : "—"}, nên ảnh hưởng của việc chọn lên điểm IEEE 123 không đáng kể`), badge(OK, "pass")],
@@ -1688,6 +1696,23 @@
         N(F.n(p.freq_hz)), N(`${F.n(p.sample_rate_hz)} Hz`), N(F.n(p.n_samples)), esc(p.license), badge(p.ok ? "PASS" : "FAIL"),
       ]));
     }
+
+    // 9.7 Edge HIF sensor on the 11 other feeders: one run and ten bus splits
+    const HFX = EX.hif_fusion_feeders;
+    if (HFX && HFX.available) {
+      const s1 = v => ({ "stable help": [tr("Stable help", "Giúp ổn định"), "pass"], "split-dependent": [tr("Depends on split", "Tùy cách chia"), "partial"],
+        "stable no help": [tr("No help", "Không giúp"), "muted"], "ceiling: holds": [tr("Ceiling, holds", "Mức trần, giữ được"), "info"],
+        "ceiling: broken": [tr("Ceiling, broken", "Mức trần, bị phá"), "fail"] }[v] || [v, "muted"]);
+      const range = (d, fn) => `${fn(d.mean)} <span class="muted">(${fn(d.min)} ${tr("to", "đến")} ${fn(d.max)})</span>`;
+      table("tab-ext-hff", [
+        tr("Feeder", "Lưới"), N(tr("One run: M0 → E", "Một lần chạy: M0 → E")), N(tr("Ten splits: M0, mean (range)", "Mười cách chia: M0, TB (khoảng)")),
+        N(tr("Gain, mean (range)", "Mức tăng, TB (khoảng)")), N(tr("Splits where E helps", "Số cách chia E giúp")), tr("Verdict", "Kết luận"),
+      ], HFX.feeders.map(f => {
+        const S = f.stab, v = S ? s1(S.S1) : ["—", "muted"];
+        return [esc(f.label), N(pair(f.m0_400, f.e_400)), N(S ? range(S.m0_400, F.pct) : "—"), N(S ? range(S.gain_400, F.pp) : "—"),
+          N(S ? `${F.n(S.helps_in_splits)} / ${F.n(S.splits)}` : "—"), badge(v[0], v[1])];
+      }));
+    }
   };
 
   const renderHifRealisticNote = () => {
@@ -1761,6 +1786,7 @@
         { label: tr("Passive · SLG 0-shot (fail)", "Thụ động · SLG 0-shot"),
           gbdt: p.zero_shot.per_node_gbdt.slg, gnn: p.zero_shot.zone_tree_gnn.slg },
       ];
+      const PASS_ACC = (((S.extensions || {}).multi_feeder || {}).pass_rule || {}).acc;   // from data.js, never typed in
       hbars("ext-ieee37-chart", {
         aria: tr("IEEE 37-bus accuracy breakdown: phase vs SLG", "Phân rã độ chính xác IEEE 37 nút: sự cố pha so với SLG"),
         rows, minW: 540, lw: 196, right: 70, bh: 11, gap: 10, x: [0, 1], xticks: [0, .25, .5, .75, 1], xfmt: F.pct0,
@@ -1768,7 +1794,7 @@
           { name: "PerNodeGBDT", color: "var(--s2)", v: r => r.gbdt },
           { name: "ZoneTreeGNN / GATv2", color: "var(--s3)", v: r => r.gnn },
         ],
-        vlines: [{ v: 0.8, color: "var(--muted)", tip: tr("Pass bar: 80%", "Ngưỡng đạt: 80%") }],
+        vlines: PASS_ACC == null ? [] : [{ v: PASS_ACC, color: "var(--muted)", tip: tr("Pass bar: ", "Ngưỡng đạt: ") + F.pct0(PASS_ACC) }],
         tipfmt: v => F.pct(v),
         endLabel: r => F.pct(Math.max(r.gbdt, r.gnn)),
         table: () => [[tr("IEEE 37-bus slice", "Nhánh IEEE 37 nút"), N("GBDT"), N("GNN / GATv2")],
@@ -1809,6 +1835,44 @@
         endLabel: r => `${F.pct(r.e)} (${F.pp(r.e - r.b)})`,
         table: () => [[tr("Branch & model", "Nhánh & mô hình"), N(tr("60 Hz only", "60 Hz thuần")), N("+504 B Edge"), N("Δ")],
           rows.map(r => [r.label, N(F.pct(r.b)), N(`<b>${F.pct(r.e)}</b>`), N(F.pp(r.e - r.b))])],
+      });
+    }
+
+    // §9.7 edge sensor on the 11 other feeders: 400-ohm gain over ten bus splits (lowest to highest, dot = mean)
+    const HF = EX.hif_fusion_feeders;
+    if (HF && HF.available && $("#ext-hff-chart")) {
+      const col = { "stable help": "var(--st-on)", "split-dependent": "var(--accent2)", "stable no help": "var(--fg2)",
+        "ceiling: holds": "var(--accent)", "ceiling: broken": "var(--st-fault)" };
+      const name = { "stable help": tr("Stable help", "Giúp ổn định"), "split-dependent": tr("Depends on split", "Tùy cách chia"),
+        "stable no help": tr("No help", "Không giúp"), "ceiling: holds": tr("Ceiling, holds", "Mức trần, giữ được"),
+        "ceiling: broken": tr("Ceiling, broken", "Mức trần, bị phá") };
+      const rows = HF.feeders.filter(f => f.stab).slice().sort((a, b) => b.stab.gain_400.mean - a.stab.gain_400.mean);
+      const bar = HF.criteria.help_gain;
+      const { holder, W } = chartBox("ext-hff-chart", () => [[tr("Feeder", "Lưới"), N(tr("Lowest", "Thấp nhất")), N(tr("Mean", "Trung bình")), N(tr("Highest", "Cao nhất")), tr("Verdict", "Kết luận")],
+        rows.map(f => [esc(f.label), N(F.pp(f.stab.gain_400.min)), N(`<b>${F.pp(f.stab.gain_400.mean)}</b>`), N(F.pp(f.stab.gain_400.max)), esc(name[f.stab.S1] || f.stab.S1)])], 520);
+      htmlLegend(holder, [...new Set(rows.map(f => f.stab.S1))].map(k => ({ name: name[k] || k, color: col[k] || "var(--fg2)" })));
+      const step = 0.05, lo = Math.min(0, Math.floor(Math.min(...rows.map(f => f.stab.gain_400.min)) / step) * step),
+        hi = Math.max(bar, Math.ceil(Math.max(...rows.map(f => f.stab.gain_400.max)) / step) * step);
+      const rowH = 24, m = { l: 150, r: 24, t: 10, b: 30 }, H = m.t + rows.length * rowH + m.b;
+      const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", style: "min-width:520px",
+        "aria-label": tr("400-ohm accuracy gain from the edge sensor over ten bus splits, per feeder", "Mức tăng độ chính xác 400 Ω nhờ cảm biến biên qua mười cách chia nút, theo lưới") }, holder);
+      const x = v => m.l + ((v - lo) / (hi - lo)) * (W - m.l - m.r);
+      const g = sv("g", {}, svg);
+      for (let v = lo; v <= hi + 1e-9; v += step) {
+        sv("line", { x1: x(v), x2: x(v), y1: m.t - 4, y2: H - m.b, style: "stroke:var(--rule2)" }, g);
+        sv("text", { x: x(v), y: H - m.b + 15, "text-anchor": "middle", class: "lbl" }, g, (v > 1e-9 ? "+" : "") + F.pts(v).replace(/\.0$/, "").replace("-", "−"));
+      }
+      sv("text", { x: (m.l + W - m.r) / 2, y: H - 2, "text-anchor": "middle", class: "lbl" }, g, tr("gain in points at 400 Ω", "mức tăng (điểm) ở 400 Ω"));
+      sv("line", { x1: x(0), x2: x(0), y1: m.t - 4, y2: H - m.b, style: "stroke:var(--fg2);stroke-width:1.5" }, g);
+      sv("line", { x1: x(bar), x2: x(bar), y1: m.t - 4, y2: H - m.b, style: "stroke:var(--fg);stroke-width:1.5;stroke-dasharray:4 3" }, g).dataset.tip =
+        tr(`Bar written before the run: ${F.pp(bar)}`, `Ngưỡng viết trước khi chạy: ${F.pp(bar)}`);
+      rows.forEach((f, i) => {
+        const y = m.t + i * rowH + rowH / 2, S = f.stab, c = col[S.S1] || "var(--fg2)";
+        sv("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", style: "fill:var(--fg);font-weight:600;font-size:12px" }, g, f.label);
+        const tip = `<b>${esc(f.label)}</b> · ${esc(name[S.S1] || S.S1)}<br>${tr("Gain", "Mức tăng")}: <b>${F.pp(S.gain_400.mean)}</b> (${F.pp(S.gain_400.min)} ${tr("to", "đến")} ${F.pp(S.gain_400.max)})<br>M0: ${F.pct(S.m0_400.mean)} → E: ${F.pct(S.e_400.mean)} · ${tr("helps in", "giúp ở")} ${F.n(S.helps_in_splits)} / ${F.n(S.splits)}`;
+        const hit = sv("rect", { x: m.l, y: y - rowH / 2, width: W - m.l - m.r, height: rowH, style: "fill:transparent" }, g); hit.dataset.tip = tip;
+        sv("line", { x1: x(S.gain_400.min), x2: x(S.gain_400.max), y1: y, y2: y, style: `stroke:${c};stroke-width:3;stroke-linecap:round` }, g).dataset.tip = tip;
+        sv("circle", { cx: x(S.gain_400.mean), cy: y, r: 5, style: `fill:${c};stroke:var(--surface);stroke-width:1.5` }, g).dataset.tip = tip;
       });
     }
   };

@@ -113,7 +113,7 @@ def frame(lamp: str, lines: list[str], lock: bool = False, wait: bool = False, i
 
 
 def idle_frame(zones: Zones) -> dict:
-    return frame(lamps(live=zones.names), lcd("SELF-HEALING FEEDER", "", "FAULT: new fault", "simulation only"),
+    return frame(lamps(live=zones.names), lcd("SELF-HEALING FEEDER", "", "FAULT: new fault", "OpenDSS / ESP32 sim"),
                  idle=True, flow=_flow(upstream=zones.names))
 
 

@@ -416,7 +416,7 @@ def test_monitor_and_report_two_tier_demo_markup():
         "reversed back-feed",
         "dòng đổi hướng",
         "monitor/",
-        "simulation only",
+        "OpenDSS simulation",
         "mô phỏng",
     ):
         assert marker in report_html, f"missing {marker!r} in docs/index.html"

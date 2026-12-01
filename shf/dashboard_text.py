@@ -25,14 +25,14 @@ FAQ = [
            "(2) <b>isolates that zone and restores the healthy ones</b> through tie switches, closing a tie only when a "
            "power flow shows every limit is met. Utilities call this FLISR.</p>",
            "<p>Khi sự cố làm recloser đầu tuyến cắt hẳn (lockout), cả tuyến mất điện và đội sửa chữa phải đi dọc "
-           "đường dây để tìm chỗ hỏng. Nghiên cứu này (1) chỉ ra <b>sự cố nằm ở zone nào trong 10 zone</b>, chỉ dùng "
-           "số đo mà recloser và dao tự động vốn đã ghi lại, và (2) <b>cô lập zone đó rồi cấp điện lại cho các zone "
+           "đường dây để tìm chỗ hỏng. Nghiên cứu này (1) chỉ ra <b>sự cố nằm ở vùng nào trong 10 vùng</b>, chỉ dùng "
+           "số đo mà recloser và dao tự động vốn đã ghi lại, và (2) <b>cô lập vùng đó rồi cấp điện lại cho các vùng "
            "còn lành</b> qua dao liên lạc (tie), chỉ đóng tie khi tính trào lưu công suất cho thấy mọi giới hạn đều "
            "đạt. Các công ty điện gọi hệ thống này là FLISR.</p>")},
     {"id": "real-data", "cat": "project",
      "q": ("Is this real utility data?",
            "Đây có phải dữ liệu thật của công ty điện không?"),
-     "a": ("<p>No. Everything on this page is <b>simulation only</b> in OpenDSS (60 Hz phasors) on the IEEE 123-bus "
+     "a": ("<p>No. The feeder faults and switching plans on this page are <b>simulated in OpenDSS</b> (60 Hz phasors) on the IEEE 123-bus "
            "test feeder: {faults} faults across all four types (0.01–400 Ω nominal). Ground faults at 100 Ω or more "
            "use an <b>intermittent arcing HIF</b> equivalent 60 Hz resistance (Emanuel two-diode describing function + "
            "45% intermittent conduction probability + contact-path jitter, capped at 2,500 Ω); each event also draws "
@@ -42,15 +42,34 @@ FAQ = [
            "EMTP transients, CT core saturation, or cycle-by-cycle arc harmonics (harmonics are examined in LTspice "
            "§2b and the Tier-1 / §2d Edge HIF Sensor). Real deployment would require validation on utility field event "
            "records.</p>",
-           "<p>Không. Toàn bộ trang này là <b>mô phỏng 100%</b> trong OpenDSS (miền phasor 60 Hz) trên lưới thử nghiệm "
+           "<p>Không. Các sự cố lưới và phương án khôi phục trên trang này được <b>mô phỏng trong OpenDSS</b> (miền phasor 60 Hz) trên lưới thử nghiệm "
            "IEEE 123-bus: {faults} sự cố đủ 4 loại (điện trở danh định 0.01–400 Ω). Sự cố chạm đất từ 100 Ω trở lên "
            "dùng mô hình <b>hồ quang HIF chập chờn</b> quy đổi sang điện trở tương đương 60 Hz (hàm mô tả hai diode "
            "Emanuel + xác suất dẫn chập chờn 45% + dao động trở kháng tiếp xúc, trần 2,500 Ω); mỗi ca còn lấy mẫu "
-           "<b>tải biến động độc lập theo từng zone</b> (±30% 1σ), <b>trôi tải giữa pre/post</b> (0.8% theo zone / "
+           "<b>tải biến động độc lập theo từng vùng</b> (±30% 1σ), <b>trôi tải giữa pre/post</b> (0.8% theo vùng / "
            "1.5% theo điểm tải) và <b>nhiễu đo CT/PT thực tế</b> (sai số hệ thống tỉ số/góc pha, nhiễu ngẫu nhiên "
            "1% / 0.5° và sàn nhiễu cộng tính 0.5 A / 0.001 pu).</p><p>Dù sát thực tế hơn, đây vẫn là mô phỏng phasor "
            "60 Hz, chưa có quá độ điện từ EMTP, bão hòa lõi CT hay sóng hài từng chu kỳ (sóng hài được xét riêng ở "
            "LTspice mục 2b và Cảm biến HIF Tầng 1 / mục 2d).</p>")},
+    {"id": "two-models", "cat": "project",
+     "q": ("Why do the twelve-feeder pages show a higher accuracy on IEEE 123 than this report?",
+           "Sao các trang mười hai lưới ghi độ chính xác trên IEEE 123 cao hơn báo cáo này?"),
+     "a": ("<p>They are two different models on two different fault sets. This report's {acc} is the <b>zone "
+           "classifier</b> of the main study: a GBDT on the readings of the ten named devices, scored on faults with "
+           "intermittent arcing, per-zone load drift and CT/PT error. The twelve-feeder views (the model page, the "
+           "Monitor and the Lab) show the <b>feeder-independent models</b>, a per-node GBDT and a graph network that read "
+           "relative values at each device so they fit any feeder. Those were trained and cross-validated on a simpler "
+           "fault set with plain resistive faults and no arc or CT/PT error model, which is easier, so their numbers are "
+           "not compared with this one.</p><p>The summary page lists which number comes from which experiment: "
+           "<a href=\"summary/#which-number\">summary, which number is which</a>.</p>",
+           "<p>Đó là hai mô hình khác nhau trên hai bộ sự cố khác nhau. Con số {acc} của báo cáo này là <b>bộ phân loại "
+           "vùng</b> của nghiên cứu chính: một GBDT đọc số đo của mười thiết bị có tên, chấm trên bộ sự cố có hồ quang "
+           "chập chờn, tải trôi theo vùng và sai số CT/PT. Các phần mười hai lưới (trang Mô hình, Giám sát và Lab) dùng "
+           "<b>mô hình độc lập lưới</b>, gồm GBDT theo nút và mạng đồ thị, đọc giá trị tương đối ở từng thiết bị nên lắp "
+           "được vào lưới bất kỳ. Các mô hình này học và kiểm định chéo trên bộ sự cố đơn giản hơn, chỉ có sự cố điện trở "
+           "thuần, không có mô hình hồ quang và sai số CT/PT, nên dễ hơn; vì vậy không so số của chúng với số này.</p>"
+           "<p>Trang Tóm tắt có bảng con số nào từ thí nghiệm nào: "
+           "<a href=\"summary/#which-number\">Tóm tắt, con số nào từ thí nghiệm nào</a>.</p>")},
     {"id": "run-it", "cat": "project",
      "q": ("How can I run it myself?",
            "Tôi tự chạy thử thế nào?"),
@@ -64,15 +83,6 @@ FAQ = [
            "<code>python scripts/error_analysis.py</code> thêm phần phân tích lỗi (khoảng 1 phút). Cả hai đều tự "
            "dựng lại trang này khi chạy xong. Muốn chạy mà không cài gì thì dùng notebook Kaggle trong "
            "<code>notebooks/</code>.</p>")},
-    {"id": "ai", "cat": "project",
-     "q": ("Was AI used to build this?",
-           "Dự án có dùng AI hỗ trợ không?"),
-     "a": ("<p>Yes. It was built with AI-assisted development (Claude Code), as the README states. Every assumption "
-           "is marked in <code>shf/config.py</code> and every number on this page comes from code that anyone can "
-           "rerun and check.</p>",
-           "<p>Có. Dự án được làm với sự hỗ trợ của AI (Claude Code), như README đã ghi. Mọi giả định đều được đánh "
-           "dấu trong <code>shf/config.py</code> và mọi con số trên trang đều đến từ code mà ai cũng có thể chạy "
-           "lại và kiểm tra.</p>")},
     {"id": "why-not-accuracy", "cat": "results", "needs_ea": True,
      "q": ("Why not just report accuracy? What do FNR and FPR mean here?",
            "Sao không chỉ báo accuracy? FNR và FPR ở đây nghĩa là gì?"),
@@ -82,15 +92,15 @@ FAQ = [
            "<li><b>FPR</b>: share of other zones' faults that were blamed on this zone.</li></ul>"
            "<p>The worst FNR is {fnr_zone} at {fnr_max} and the worst FPR is {fpr_zone} at {fpr_max}; zones at the "
            "ends of the feeder stay at or below {leaf_fnr} FNR. The full table is in <a href='#errors'>the error analysis</a>.</p>",
-           "<p>Accuracy ({acc}) che mất việc sự cố <i>nào</i> bị bỏ sót và câu trả lời sai rơi vào đâu. Model luôn "
-           "chọn 1 trong 10 zone, nên bỏ sót và báo nhầm được tính theo từng zone, một zone so với phần còn lại:</p>"
-           "<ul><li><b>FNR</b>: tỉ lệ sự cố của zone đó bị đoán sang zone khác.</li>"
-           "<li><b>FPR</b>: tỉ lệ sự cố ở zone khác bị đổ cho zone này.</li></ul>"
-           "<p>FNR cao nhất là {fnr_zone} với {fnr_max}, FPR cao nhất là {fpr_zone} với {fpr_max}; các zone ở cuối "
+           "<p>Accuracy ({acc}) che mất việc sự cố <i>nào</i> bị bỏ sót và câu trả lời sai rơi vào đâu. Mô hình luôn "
+           "chọn 1 trong 10 vùng, nên bỏ sót và báo nhầm được tính theo từng vùng, một vùng so với phần còn lại:</p>"
+           "<ul><li><b>FNR</b>: tỉ lệ sự cố của vùng đó bị đoán sang vùng khác.</li>"
+           "<li><b>FPR</b>: tỉ lệ sự cố ở vùng khác bị đổ cho vùng này.</li></ul>"
+           "<p>FNR cao nhất là {fnr_zone} với {fnr_max}, FPR cao nhất là {fpr_zone} với {fpr_max}; các vùng ở cuối "
            "tuyến có FNR không quá {leaf_fnr}. Bảng đầy đủ ở mục <a href='#errors'>Phân tích lỗi</a>.</p>")},
     {"id": "what-missed", "cat": "results", "needs_ea": True,
      "q": ("Which faults does the model miss most, and why?",
-           "Model hay bỏ sót loại sự cố nào, và tại sao?"),
+           "Mô hình hay bỏ sót loại sự cố nào, và tại sao?"),
      "a": ("<p><b>Weak intermittent arcing ground faults.</b> {slg_hi} of the {errors} errors ({slg_hi_share}) are "
            "ground faults at 200 Ω nominal or more. At 400 Ω the error rate is {err400} (only {r400} correct); for "
            "three-phase faults it is {err3ph}.</p>"
@@ -106,12 +116,12 @@ FAQ = [
            "<p>Lý do là vật lý: ngay cả khi là điện trở tuyến tính 400 Ω ở tải định mức, sự cố trên pha 2.4 kV chỉ tạo "
            "{s2l_i400_123} (OpenDSS), bằng {s2l_sh400_123} dòng {s2l_head123} ở đầu tuyến. Với <b>mô hình hồ quang "
            "chập chờn</b>, điện áp mồi và chu kỳ tắt/mồi đẩy điện trở tương đương 60 Hz cao hơn nữa (lên tới 2,500 Ω), "
-           "làm dòng sự cố 60 Hz chìm dưới <b>trôi tải pre/post</b> (0.8% theo zone / 1.5% theo điểm tải) và <b>nhiễu "
+           "làm dòng sự cố 60 Hz chìm dưới <b>trôi tải pre/post</b> (0.8% theo vùng / 1.5% theo điểm tải) và <b>nhiễu "
            "CT/PT + sàn 0.5 A</b>. Tải càng nặng càng khó: tỉ lệ sai là {load_lo} ở 1/3 kịch bản tải nhẹ nhất và "
            "{load_hi} ở 1/3 nặng nhất.</p>")},
     {"id": "where-wrong", "cat": "results", "needs_ea": True,
      "q": ("When the model is wrong, where does it point? Does that matter?",
-           "Khi model sai, nó đoán sang đâu? Điều đó có quan trọng không?"),
+           "Khi mô hình sai, nó đoán sang đâu? Điều đó có quan trọng không?"),
      "a": ("<p>Most stay on the same feeder path, though weak arcing faults can spill to other busy trunk zones. "
            "{same_path} of errors stay on the same path from the substation ({off1} off by exactly one zone, "
            "{upstream} leaning toward the substation); the largest confusion pair is {top_pair} ({top_n} faults). "
@@ -121,10 +131,10 @@ FAQ = [
            "this by checking for fault current after each switching step; this study does not yet simulate those "
            "consequences.</p>",
            "<p>Phần lớn vẫn nằm trên cùng đường đi từ trạm ra, nhưng sự cố hồ quang rất yếu có thể lệch sang nhánh "
-           "trục chính đông tải khác. {same_path} số lỗi nằm trên cùng đường từ trạm ({off1} lệch đúng 1 zone, "
+           "trục chính đông tải khác. {same_path} số lỗi nằm trên cùng đường từ trạm ({off1} lệch đúng 1 vùng, "
            "{upstream} lệch về phía trạm); cặp nhầm nhiều nhất là {top_pair} ({top_n} sự cố). Khi hồ quang chập chờn "
            "chỉ kéo vài ampe, trôi tải và nhiễu CT ở nhánh đông tải khác có biên độ tương đương.</p>"
-           "<p>Điều này quan trọng vì đoán sai zone nghĩa là đoạn bị cắt ra không phải đoạn đang sự cố, nên khi đóng "
+           "<p>Điều này quan trọng vì đoán sai vùng nghĩa là đoạn bị cắt ra không phải đoạn đang sự cố, nên khi đóng "
            "lại hoặc cấp điện qua tie có thể đóng điện vào đúng chỗ sự cố. Hệ thống thật chặn việc này bằng cách "
            "kiểm tra dòng sự cố sau mỗi bước đóng cắt; nghiên cứu này chưa mô phỏng các hậu quả đó.</p>")},
     {"id": "fpi-bad", "cat": "results",
@@ -149,7 +159,7 @@ FAQ = [
            "<p>Hệ thống thật có thêm phần tử định hướng, nên baseline này hơi bi quan.</p>")},
     {"id": "memorizing", "cat": "model",
      "q": ("How do you know the model is not memorizing the test data?",
-           "Làm sao biết model không “học thuộc” dữ liệu kiểm tra?"),
+           "Làm sao biết mô hình không “học thuộc” dữ liệu kiểm tra?"),
      "a": ("<p>Validation is grouped by fault bus (5-fold GroupKFold): every test fault sits on a bus the model "
            "never saw a fault at during training, so near-duplicate rows (same bus, different resistance) cannot "
            "leak into the test.</p><p>An early version scored almost perfectly with simple magnitude features (its "
@@ -158,15 +168,15 @@ FAQ = [
            "demand, adding pre/post load drift, and re-sampling CT/PT bias per event removed those shortcuts and "
            "produced the realistic gap shown here ({acc_mag} with magnitudes only vs {acc} with full features).</p>",
            "<p>Kiểm định được chia nhóm theo bus sự cố (GroupKFold 5 phần): mọi sự cố dùng để kiểm tra nằm ở bus "
-           "mà model chưa từng thấy sự cố khi huấn luyện, nên các dòng gần giống nhau (cùng bus, khác điện trở) "
+           "mà mô hình chưa từng thấy sự cố khi huấn luyện, nên các dòng gần giống nhau (cùng bus, khác điện trở) "
            "không lọt sang tập kiểm tra.</p><p>Phiên bản đầu gần như đúng tuyệt đối chỉ với đặc trưng biên độ đơn "
-           "giản (file kết quả lần đó không được giữ lại), tốt đến mức đáng ngờ: chỉ có 3 mức tải cố định nên model "
-           "đã học thuộc dòng điện “bình thường”. Ngẫu nhiên hóa tải toàn tuyến, tải độc lập từng zone (±30% 1σ), "
+           "giản (file kết quả lần đó không được giữ lại), tốt đến mức đáng ngờ: chỉ có 3 mức tải cố định nên mô hình "
+           "đã học thuộc dòng điện “bình thường”. Ngẫu nhiên hóa tải toàn tuyến, tải độc lập từng vùng (±30% 1σ), "
            "tải từng điểm, thêm trôi tải pre/post và lấy mẫu lại sai số CT/PT cho mỗi sự cố đã bịt các đường tắt đó "
            "và cho ra khoảng cách thực tế trên trang ({acc_mag} chỉ biên độ so với {acc} đủ đặc trưng).</p>")},
     {"id": "features", "cat": "model",
      "q": ("What does the model look at?",
-           "Model thực sự nhìn vào những gì?"),
+           "Mô hình thực sự nhìn vào những gì?"),
      "a": ("<p>For each of the 10 devices: phase currents, residual (zero-sequence) current, phase voltages, and how "
            "much each changed from just before the fault to during it, plus the change in negative-sequence "
            "current. A recloser's event record holds all of these.</p><p>Instantaneous magnitudes alone (what a "
@@ -185,24 +195,24 @@ FAQ = [
      "a": ("<p>During training one random device is blanked on {dropout} of the rows, so the model learns to cope. "
            "With any single device offline it still places {miss_lo}–{miss_hi} of faults correctly; the worst case "
            "is {miss_dev} offline ({miss_lo}).</p>",
-           "<p>Khi huấn luyện, {dropout} số dòng bị xóa ngẫu nhiên số liệu của một thiết bị, nên model học cách "
-           "xoay xở. Khi bất kỳ một thiết bị nào mất tín hiệu, model vẫn đoán đúng {miss_lo}–{miss_hi} số sự cố; "
+           "<p>Khi huấn luyện, {dropout} số dòng bị xóa ngẫu nhiên số liệu của một thiết bị, nên mô hình học cách "
+           "xoay xở. Khi bất kỳ một thiết bị nào mất tín hiệu, mô hình vẫn đoán đúng {miss_lo}–{miss_hi} số sự cố; "
            "trường hợp tệ nhất là mất {miss_dev} ({miss_lo}).</p>")},
     {"id": "not-sure", "cat": "model", "needs_ea": True,
      "q": ("What does “let the model say not sure” mean in practice?",
-           "“Cho model nói không chắc” nghĩa là gì trong thực tế?"),
+           "“Cho mô hình nói không chắc” nghĩa là gì trong thực tế?"),
      "a": ("<p>The model gives a probability for each zone. When the top probability is below a cutoff, the system "
            "does not act on the guess and the crew patrols as it does today. Wrong answers have a median confidence "
            "of {conf_wrong}, right ones {conf_right}, so a 0.95 cutoff defers {deferred} of faults, raises "
            "accuracy on the rest to {acc_kept}, and cuts errors from {errors} to {errors_kept} (−{err_cut}).</p>",
-           "<p>Model đưa ra xác suất cho từng zone. Khi xác suất cao nhất thấp hơn ngưỡng, hệ thống không hành động "
+           "<p>Mô hình đưa ra xác suất cho từng vùng. Khi xác suất cao nhất thấp hơn ngưỡng, hệ thống không hành động "
            "theo dự đoán đó và đội sửa chữa đi tuần như hiện nay. Câu trả lời sai có độ tự tin trung vị "
            "{conf_wrong}, câu đúng là {conf_right}, nên với ngưỡng 0.95 hệ thống chuyển {deferred} số sự cố sang "
            "tuần tra tay, accuracy phần còn lại lên {acc_kept}, và số lỗi giảm từ {errors} xuống {errors_kept} "
            "(−{err_cut}).</p>")},
     {"id": "comtrade", "cat": "model", "needs_ct": True,
      "q": ("Can the model read real relay/recloser COMTRADE files?",
-           "Model có đọc được file COMTRADE thật từ rơ-le / recloser không?"),
+           "Mô hình có đọc được file COMTRADE thật từ rơ-le / recloser không?"),
      "a": ("<p>Yes — the ingestion pipeline is ready, though it has not yet been evaluated on utility field faults. "
            "<code>scripts/comtrade_ingest.py</code> reads standard IEEE C37.111 <code>.cfg</code>/<code>.dat</code> "
            "recordings in 3 steps: (1) scale channels using CT/PT ratios, (2) extract pre- and post-fault 1-cycle DFT "
@@ -215,7 +225,7 @@ FAQ = [
            "<p>Có — đường ống đọc và đổi đặc trưng đã sẵn sàng, dù chưa kiểm chứng trên dữ liệu sự cố thực tế của "
            "điện lực. <code>scripts/comtrade_ingest.py</code> đọc bản ghi chuẩn IEEE C37.111 <code>.cfg</code>/<code>.dat</code> "
            "qua 3 bước: (1) đọc sóng và quy đổi tỉ số CT/PT, (2) tính phasor DFT 1 chu kỳ trước/sau sự cố, và (3) xuất "
-           "đúng khuôn đặc trưng mà các model Tier-2, Transfer, Active-Grid và Tier-1 HIF đang dùng.</p><p>Hiện đã kiểm "
+           "đúng khuôn đặc trưng mà các mô hình Tier-2, Transfer, Active-Grid và Tier-1 HIF đang dùng.</p><p>Hiện đã kiểm "
            "thử đạt <b>{ct_passed}/{ct_total}</b>: {ct_pub} file mẫu công khai từ lưới ngoài và {ct_sim} bản ghi sóng "
            "mô phỏng vòng kín (OpenDSS, LTspice, hồ quang HIF mô phỏng; {ct_dss_match}/{ct_dss_total} ca OpenDSS khớp "
            "100% dự đoán trực tiếp). Khi xin được file thật, chỉ cần đưa vào lệnh "
@@ -242,7 +252,7 @@ FAQ = [
            "(fault in {kwmin_lo_zone}) to {kwmin_hi} (fault in {kwmin_hi_zone}).</p><p>The number moves directly "
            "with those time assumptions, so read it as an illustration; it is no forecast.</p>",
            "<p>Mức mất điện của khách hàng được tính bằng kW·phút: kW bị mất × số phút mất. Trường hợp tự động giả "
-           "định {t_auto} phút để cô lập và cấp lại qua tie, thủ công {t_man} phút, sửa chữa {t_rep} phút. Các zone "
+           "định {t_auto} phút để cô lập và cấp lại qua tie, thủ công {t_man} phút, sửa chữa {t_rep} phút. Các vùng "
            "được tính trọng số theo chiều dài đường dây (giả định số sự cố trên mỗi dặm như nhau). Mức tiết kiệm dao "
            "động từ {kwmin_lo} (sự cố ở {kwmin_lo_zone}) đến {kwmin_hi} (sự cố ở {kwmin_hi_zone}).</p><p>Con số "
            "thay đổi trực tiếp theo các giả định thời gian này, nên chỉ xem là minh họa, không phải dự báo.</p>")},
@@ -296,9 +306,9 @@ FAQ = [
            "<ul><li><b>Báo động giả ở bộ lõi:</b> bộ dữ liệu 123-bus chính chỉ chứa các ca sự cố (nhiễu không sự cố "
            "NO_FAULT được đánh giá riêng ở lưới chủ động mục 2c và HIF-Fusion mục 2d).</li>"
            "<li><b>Giới hạn miền phasor 60 Hz:</b> bộ lõi nay đã mô phỏng hồ quang HIF chập chờn (SLG ≥ 100 Ω) qua "
-           "điện trở tương đương 60 Hz cùng trôi tải theo zone và sai số CT/PT, nhưng vẫn chưa có quá độ điện từ EMTP, "
+           "điện trở tương đương 60 Hz cùng trôi tải theo vùng và sai số CT/PT, nhưng vẫn chưa có quá độ điện từ EMTP, "
            "bão hòa lõi CT hay sóng hài dạng sóng (sóng hài được xét riêng ở LTspice mục 2b và Cảm biến HIF Tầng 1 "
-           "15.36 kHz mục 2d).</li><li><b>Hậu quả khi đoán sai zone:</b> mô phỏng việc đóng lại vào chỗ sự cố và thêm "
+           "15.36 kHz mục 2d).</li><li><b>Hậu quả khi đoán sai vùng:</b> mô phỏng việc đóng lại vào chỗ sự cố và thêm "
            "bước kiểm tra dòng sự cố sau mỗi lần đóng cắt.</li><li><b>Baseline công bằng hơn:</b> so với bộ chỉ báo sự "
            "cố có phần tử định hướng.</li><li><b>Dữ liệu thực địa:</b> kiểm chứng bằng bản ghi sự kiện thật của công "
            "ty điện (mở rộng từ kiểm chứng ngoại tuyến Tầng 1 trên bản ghi VeHIF 22 kV thật).</li></ul>")},
@@ -315,7 +325,7 @@ GLOSSARY = {
                  "Recloser / lockout", "Máy cắt trên đường dây, cắt khi có sự cố rồi tự đóng lại vài lần; nếu sự cố "
                  "vẫn còn thì mở hẳn (lockout)."),
     "zone": ("Zone", "The section of feeder between switching devices: the smallest piece that can be switched out.",
-             "Zone (vùng)", "Đoạn lưới nằm giữa các thiết bị đóng cắt: phần nhỏ nhất có thể cắt ra riêng."),
+             "Vùng (vùng)", "Đoạn lưới nằm giữa các thiết bị đóng cắt: phần nhỏ nhất có thể cắt ra riêng."),
     "tie": ("Tie switch", "A normally-open switch that connects this feeder to another source to pick up load.",
             "Dao liên lạc (tie)", "Dao thường mở, khi đóng sẽ nối tuyến này với nguồn khác để nhận tải."),
     "fpi": ("FPI", "Fault passage indicator: flags when a current above a fixed pickup flows through it.",
@@ -336,8 +346,8 @@ GLOSSARY = {
     "loaddrift": ("Per-zone load & drift", "Each of the 10 zones draws its own load multiplier (1σ = 30%), and spot "
                   "loads drift slightly (0.8% zone / 1.5% spot) between pre- and post-fault snapshots while regulators "
                   "stay frozen.",
-                  "Tải theo zone & trôi tải", "Mỗi zone trong 10 zone lấy hệ số tải riêng (1σ = 30%), và tải điểm trôi "
-                  "nhẹ (0.8% theo zone / 1.5% theo điểm) giữa ảnh trước và sau sự cố khi nấc điều áp bị khóa."),
+                  "Tải theo vùng & trôi tải", "Mỗi vùng trong 10 vùng lấy hệ số tải riêng (1σ = 30%), và tải điểm trôi "
+                  "nhẹ (0.8% theo vùng / 1.5% theo điểm) giữa ảnh trước và sau sự cố khi nấc điều áp bị khóa."),
     "ctbias": ("CT/PT bias & noise floor", "Per-event systematic CT (1.5% / 0.8°) and PT (0.8% / 0.4°) calibration "
                "bias held fixed pre→post, plus 1% / 0.5° random error and a 0.5 A / 0.001 pu additive floor on "
                "energized phases.",
@@ -357,21 +367,21 @@ GLOSSARY = {
     "kft": ("kft", "Thousand feet of line (1 kft ≈ 305 m).",
             "kft", "Nghìn feet đường dây (1 kft ≈ 305 m)."),
     "fnr": ("FNR", "False negative rate of a zone: the share of its faults that were placed in another zone.",
-            "FNR", "Tỉ lệ bỏ sót của một zone: phần sự cố của zone đó bị đoán sang zone khác."),
+            "FNR", "Tỉ lệ bỏ sót của một vùng: phần sự cố của vùng đó bị đoán sang vùng khác."),
     "fpr": ("FPR", "False positive rate of a zone: the share of other zones' faults that were blamed on it.",
-            "FPR", "Tỉ lệ báo nhầm của một zone: phần sự cố ở zone khác bị đổ cho zone này."),
+            "FPR", "Tỉ lệ báo nhầm của một vùng: phần sự cố ở vùng khác bị đổ cho vùng này."),
     "precision": ("Precision", "When the model names this zone, how often it is right.",
-                  "Precision", "Khi model chọn zone này, tỉ lệ chọn đúng là bao nhiêu."),
+                  "Precision", "Khi mô hình chọn vùng này, tỉ lệ chọn đúng là bao nhiêu."),
     "confusion": ("Confusion matrix", "Table of true zone (rows) against predicted zone (columns); cells off the "
                   "diagonal are mistakes.",
-                  "Ma trận nhầm lẫn", "Bảng zone thật (hàng) so với zone dự đoán (cột); các ô ngoài đường chéo là "
+                  "Ma trận nhầm lẫn", "Bảng vùng thật (hàng) so với vùng dự đoán (cột); các ô ngoài đường chéo là "
                   "lỗi."),
     "grouped": ("Grouped cross-validation", "Testing only on buses the model never saw in training, so the score "
                 "reflects new locations.",
-                "Kiểm định chéo theo nhóm", "Chỉ kiểm tra trên các bus model chưa thấy khi huấn luyện, nên điểm số "
+                "Kiểm định chéo theo nhóm", "Chỉ kiểm tra trên các bus mô hình chưa thấy khi huấn luyện, nên điểm số "
                 "phản ánh vị trí mới."),
     "confidence": ("Confidence", "The probability the model gives to the zone it picks (0 to 1).",
-                   "Độ tự tin", "Xác suất model gán cho zone nó chọn (từ 0 đến 1)."),
+                   "Độ tự tin", "Xác suất mô hình gán cho vùng nó chọn (từ 0 đến 1)."),
     "loadmult": ("LoadMult (load level)", "One number that scales every load on the feeder: 1.00 is the IEEE nominal "
                  "load, taken here as the yearly peak; 0.50 is half of it.",
                  "LoadMult (mức tải)", "Một hệ số nhân cho mọi phụ tải trên tuyến: 1.00 là tải danh định IEEE, ở đây "
@@ -410,27 +420,27 @@ GLOSSARY = {
 # element's data-x attribute; each field is (English, Vietnamese) and may use {name} fields.
 EXPLAIN = {
     "tile-acc": {
-        "title": ("Fault zone found", "Tìm đúng zone sự cố"),
+        "title": ("Fault zone found", "Tìm đúng vùng sự cố"),
         "what": ("The share of simulated faults where the model named the right one of the 10 zones, tested on buses "
                  "it never saw in training.",
-                 "Tỉ lệ sự cố mô phỏng mà model chọn đúng 1 trong 10 zone, kiểm tra trên các bus model chưa từng thấy "
+                 "Tỉ lệ sự cố mô phỏng mà mô hình chọn đúng 1 trong 10 vùng, kiểm tra trên các bus mô hình chưa từng thấy "
                  "khi huấn luyện."),
         "read": ("{acc} for the model against {acc_fpi} for conventional fault indicators. Higher is better; a blind "
                  "guess would get about 10%.",
-                 "Model đạt {acc}, bộ chỉ báo sự cố truyền thống đạt {acc_fpi}. Càng cao càng tốt; đoán mò chỉ được "
+                 "Mô hình đạt {acc}, bộ chỉ báo sự cố truyền thống đạt {acc_fpi}. Càng cao càng tốt; đoán mò chỉ được "
                  "khoảng 10%."),
         "why": ("A correct zone sends the crew to one section instead of the whole feeder, so power comes back sooner.",
-                "Đoán đúng zone thì đội sửa chữa chỉ cần tới một đoạn thay vì cả tuyến, nên có điện lại sớm hơn."),
+                "Đoán đúng vùng thì đội sửa chữa chỉ cần tới một đoạn thay vì cả tuyến, nên có điện lại sớm hơn."),
     },
     "tile-patrol": {
         "title": ("Average crew patrol", "Quãng đường tuần tra trung bình"),
         "what": ("How much line a crew has to check, on average, to find the fault. A wrong zone is charged a "
                  "full-feeder patrol.",
-                 "Trung bình đội sửa chữa phải kiểm tra bao nhiêu đường dây để tìm chỗ hỏng. Đoán sai zone bị tính như "
+                 "Trung bình đội sửa chữa phải kiểm tra bao nhiêu đường dây để tìm chỗ hỏng. Đoán sai vùng bị tính như "
                  "đi cả tuyến."),
         "read": ("{patrol_ml} kft with the model vs {patrol_none} kft with no fault location (1 kft ≈ 305 m). Lower "
                  "is better.",
-                 "{patrol_ml} kft khi có model so với {patrol_none} kft khi không định vị (1 kft ≈ 305 m). Càng thấp "
+                 "{patrol_ml} kft khi có mô hình so với {patrol_none} kft khi không định vị (1 kft ≈ 305 m). Càng thấp "
                  "càng tốt."),
         "why": ("Patrolling is a large part of every outage, especially at night or in a storm.",
                 "Đi tuần chiếm phần lớn thời gian mỗi lần mất điện, nhất là ban đêm hoặc khi có bão."),
@@ -439,7 +449,7 @@ EXPLAIN = {
         "title": ("Healthy load restored by ties", "Phụ tải lành được cấp lại qua tie"),
         "what": ("Load in healthy zones that goes dark only because it sits beyond the fault, then gets power back "
                  "through a tie switch from another source.",
-                 "Phụ tải ở các zone lành bị mất điện chỉ vì nằm phía sau chỗ sự cố, rồi được cấp điện lại qua dao "
+                 "Phụ tải ở các vùng lành bị mất điện chỉ vì nằm phía sau chỗ sự cố, rồi được cấp điện lại qua dao "
                  "liên lạc từ nguồn khác."),
         "read": ("{kw_back} of {kw_dark} kW, summed over the 10 fault cases ({kw_share}). The rest waits for the "
                  "repair.",
@@ -467,7 +477,7 @@ EXPLAIN = {
                  "from 0.01 to 400 Ω with intermittent arcing HIFs from 100 Ω up, independent per-zone loading + "
                  "pre/post drift, and CT/PT bias + noise floor.",
                  "Toàn bộ sự cố mô phỏng trong OpenDSS: 4 loại sự cố trên các bus của tuyến, điện trở danh định từ "
-                 "0.01 đến 400 Ω kèm hồ quang HIF chập chờn từ 100 Ω trở lên, tải biến động theo zone + trôi tải "
+                 "0.01 đến 400 Ω kèm hồ quang HIF chập chờn từ 100 Ω trở lên, tải biến động theo vùng + trôi tải "
                  "pre/post, và sai số CT/PT + sàn nhiễu."),
         "read": ("{faults} simulated faults in total. Most are line-to-ground (SLG), the most common fault on real feeders.",
                  "Tổng cộng {faults} sự cố mô phỏng. Phần lớn là chạm đất một pha (SLG), loại sự cố hay gặp nhất ngoài thực tế."),
@@ -487,11 +497,11 @@ EXPLAIN = {
         "title": ("Accuracy vs fault resistance", "Độ chính xác theo điện trở sự cố"),
         "what": ("How often each method finds the right zone for line-to-ground faults, from a bolted fault (0.01 Ω) "
                  "to 400 Ω nominal (with intermittent arcing equivalent 60 Hz resistance active from 100 Ω upward).",
-                 "Mỗi phương pháp đoán đúng zone bao nhiêu với sự cố chạm đất một pha, từ chạm trực tiếp (0.01 Ω) tới "
+                 "Mỗi phương pháp đoán đúng vùng bao nhiêu với sự cố chạm đất một pha, từ chạm trực tiếp (0.01 Ω) tới "
                  "400 Ω danh định (có mô hình hồ quang chập chờn quy đổi 60 Hz từ 100 Ω trở lên)."),
         "read": ("One line per method; higher is better. At 100 Ω the model is at {r100} (FPI {r100_fpi}); at 400 Ω "
                  "under intermittent arcing + load drift it drops to {r400}. Hover a point for exact numbers.",
-                 "Mỗi đường là một phương pháp; càng cao càng tốt. Ở 100 Ω model đạt {r100} (FPI {r100_fpi}); ở 400 Ω "
+                 "Mỗi đường là một phương pháp; càng cao càng tốt. Ở 100 Ω mô hình đạt {r100} (FPI {r100_fpi}); ở 400 Ω "
                  "dưới hồ quang chập chờn + trôi tải độ chính xác giảm còn {r400}. Rê chuột vào điểm để xem số."),
         "why": ("Intermittent weak ground faults expose the physical ceiling of 60 Hz phasors and motivate the edge "
                 "harmonic sensor in §2d.",
@@ -519,53 +529,53 @@ EXPLAIN = {
                  "Thanh càng dài càng tốt. Đường nét đứt là độ chính xác khi đủ cảm biến ({acc}). Tệ nhất là mất "
                  "{miss_dev}, còn {miss_lo}."),
         "why": ("Field sensors fail or lose communication; a useful model has to degrade gracefully.",
-                "Cảm biến ngoài hiện trường có lúc hỏng hoặc mất liên lạc; model dùng được phải giảm chất lượng từ "
+                "Cảm biến ngoài hiện trường có lúc hỏng hoặc mất liên lạc; mô hình dùng được phải giảm chất lượng từ "
                 "từ chứ không sập."),
     },
     "table-zone": {
         "needs_ea": True,
-        "title": ("Misses and false blames per zone", "Bỏ sót và báo nhầm theo zone"),
+        "title": ("Misses and false blames per zone", "Bỏ sót và báo nhầm theo vùng"),
         "what": ("For each zone: how many of its faults were missed (FNR) and how often other zones' faults were "
                  "blamed on it (FPR).",
-                 "Với mỗi zone: bao nhiêu sự cố của nó bị bỏ sót (FNR) và bao nhiêu lần sự cố ở zone khác bị đổ cho nó "
+                 "Với mỗi vùng: bao nhiêu sự cố của nó bị bỏ sót (FNR) và bao nhiêu lần sự cố ở vùng khác bị đổ cho nó "
                  "(FPR)."),
         "read": ("Lower FNR and FPR are better. The worst FNR is {fnr_zone} at {fnr_max}; zones at the ends of the "
                  "feeder stay at or below {leaf_fnr}.",
-                 "FNR và FPR càng thấp càng tốt. FNR cao nhất là {fnr_zone} với {fnr_max}; các zone ở cuối tuyến không "
+                 "FNR và FPR càng thấp càng tốt. FNR cao nhất là {fnr_zone} với {fnr_max}; các vùng ở cuối tuyến không "
                  "quá {leaf_fnr}."),
         "why": ("Accuracy alone hides where the model fails; this table shows it is the busy zones near the "
                 "substation.",
-                "Accuracy một mình che mất chỗ model sai; bảng này cho thấy đó là các zone đông tải gần trạm."),
+                "Accuracy một mình che mất chỗ mô hình sai; bảng này cho thấy đó là các vùng đông tải gần trạm."),
     },
     "heat": {
         "needs_ea": True,
         "title": ("Confusion matrix", "Ma trận nhầm lẫn"),
         "what": ("Every fault counted by its true zone (row) and the zone the model picked (column).",
-                 "Mọi sự cố được đếm theo zone thật (hàng) và zone model chọn (cột)."),
+                 "Mọi sự cố được đếm theo vùng thật (hàng) và vùng mô hình chọn (cột)."),
         "read": ("The gray diagonal is correct answers. Blue cells are mistakes, darker means more; the biggest is "
                  "{top_pair} ({top_n} faults).",
                  "Đường chéo xám là câu trả lời đúng. Ô xanh là lỗi, càng đậm càng nhiều; lớn nhất là {top_pair} "
                  "({top_n} sự cố)."),
         "why": ("Most mistakes cluster among the busy trunk zones ({same_path} on the same path, {off1} one zone off), "
                 "while the weakest arcing HIFs can spill across branches.",
-                "Phần lớn lỗi tập trung ở các zone trục chính đông tải ({same_path} cùng đường từ trạm, {off1} lệch "
-                "đúng 1 zone), còn hồ quang yếu nhất có thể lệch sang nhánh khác."),
+                "Phần lớn lỗi tập trung ở các vùng trục chính đông tải ({same_path} cùng đường từ trạm, {off1} lệch "
+                "đúng 1 vùng), còn hồ quang yếu nhất có thể lệch sang nhánh khác."),
     },
     "chart-dir": {
         "needs_ea": True,
         "title": ("Where the wrong answers point", "Câu trả lời sai rơi vào đâu"),
         "what": ("Every wrong answer grouped by where the guess sits relative to the true zone in the feeder tree.",
-                 "Mọi câu trả lời sai được nhóm theo vị trí của zone đoán so với zone thật trên cây lưới."),
+                 "Mọi câu trả lời sai được nhóm theo vị trí của vùng đoán so với vùng thật trên cây lưới."),
         "read": ("{same_path} of errors stay on the same path ({off1} off by one zone, {upstream} toward the "
                  "substation); the rest fall on sibling or unrelated branches.",
-                 "{same_path} số lỗi nằm trên cùng đường đi ({off1} lệch 1 zone, {upstream} về phía trạm); phần còn "
-                 "lại rơi vào zone anh em hoặc nhánh khác."),
+                 "{same_path} số lỗi nằm trên cùng đường đi ({off1} lệch 1 vùng, {upstream} về phía trạm); phần còn "
+                 "lại rơi vào vùng anh em hoặc nhánh khác."),
         "why": ("Knowing which way errors go tells an engineer what extra check to add before switching.",
                 "Biết lỗi hay lệch về hướng nào giúp kỹ sư biết cần thêm bước kiểm tra gì trước khi đóng cắt."),
     },
     "table-defer": {
         "needs_ea": True,
-        "title": ("Let the model say “not sure”", "Cho model nói “không chắc”"),
+        "title": ("Let the model say “not sure”", "Cho mô hình nói “không chắc”"),
         "what": ("What happens if low-confidence answers go to a manual patrol instead of being acted on.",
                  "Điều gì xảy ra nếu các câu trả lời có độ tự tin thấp được chuyển sang tuần tra tay thay vì hành động "
                  "theo."),
@@ -574,13 +584,13 @@ EXPLAIN = {
                  "Mỗi hàng là một ngưỡng. Ở 0.95, {deferred} số sự cố được chuyển sang tuần tra tay, accuracy phần "
                  "còn lại tăng lên {acc_kept}, và số lỗi giảm còn {errors_kept}."),
         "why": ("A model that knows when it is unsure is safer to put in front of a real operator.",
-                "Model biết lúc nào mình không chắc thì an toàn hơn khi đưa cho điều độ viên thật dùng."),
+                "Mô hình biết lúc nào mình không chắc thì an toàn hơn khi đưa cho điều độ viên thật dùng."),
     },
     "table-rest": {
         "title": ("Isolation and restoration", "Cô lập và khôi phục"),
         "what": ("One row per faulted zone: what was switched, how much healthy load came back, and whether every "
                  "limit held.",
-                 "Mỗi hàng là một zone bị sự cố: đã đóng cắt gì, cấp lại được bao nhiêu tải lành, và mọi giới hạn có "
+                 "Mỗi hàng là một vùng bị sự cố: đã đóng cắt gì, cấp lại được bao nhiêu tải lành, và mọi giới hạn có "
                  "được giữ không."),
         "read": ("Status should be ✓ on every row. Voltage must stay within {vmin}–{vmax} pu; “Still dark” is load "
                  "that could not be picked up within limits.",
@@ -656,14 +666,14 @@ EXPLAIN = {
     },
     "heat-hour": {
         "needs_h": True,
-        "title": ("Faulted zone × hour", "Zone sự cố × giờ"),
+        "title": ("Faulted zone × hour", "Vùng sự cố × giờ"),
         "what": ("One row per faulted zone that leaves healthy load dark, one column per hour of the fault, for summer "
                  "and for winter.",
-                 "Mỗi hàng là một zone sự cố làm mất điện phần tải lành phía sau, mỗi cột là một giờ xảy ra sự cố, cho "
+                 "Mỗi hàng là một vùng sự cố làm mất điện phần tải lành phía sau, mỗi cột là một giờ xảy ra sự cố, cho "
                  "mùa hè và mùa đông."),
         "read": ("Darker cells mean a larger share of that zone's dark load comes back. A row that keeps one colour "
                  "all day is limited by the network, not by the load level.",
-                 "Ô càng đậm thì phần tải bị mất điện của zone đó được cấp lại càng nhiều. Hàng giữ một màu cả ngày là "
+                 "Ô càng đậm thì phần tải bị mất điện của vùng đó được cấp lại càng nhiều. Hàng giữ một màu cả ngày là "
                  "bị giới hạn bởi lưới, không phải bởi mức tải."),
         "why": ("It shows which faults gain from low load and which do not; {h_flips_en} sit right at the voltage "
                 "limit.",
@@ -674,7 +684,7 @@ EXPLAIN = {
         "title": ("Why options were rejected", "Vì sao phương án bị loại"),
         "what": ("The average number of rejected power-flow checks per fault hour, by the limit that failed, summed over "
                  "the 10 fault zones.",
-                 "Số lần tính trào lưu bị loại trung bình ở mỗi giờ sự cố, theo giới hạn bị vi phạm, cộng cho 10 zone "
+                 "Số lần tính trào lưu bị loại trung bình ở mỗi giờ sự cố, theo giới hạn bị vi phạm, cộng cho 10 vùng "
                  "sự cố."),
         "read": ("Compare the columns: the limit that fails most often is the one that stops more load from coming "
                  "back. One check can fail for more than one reason.",
@@ -688,38 +698,38 @@ EXPLAIN = {
         "what": ("The feeder as an engineering one-line diagram, drawn in AutoCAD from the same data as the study: every "
                  "line, switch, tie, regulator and capacitor, with the 10 zones in colour.",
                  "Tuyến vẽ thành sơ đồ một sợi kỹ thuật bằng AutoCAD, từ cùng dữ liệu với nghiên cứu: mọi đường dây, "
-                 "dao, dao liên lạc, bộ điều áp và tụ bù, với 10 zone tô màu."),
+                 "dao, dao liên lạc, bộ điều áp và tụ bù, với 10 vùng tô màu."),
         "read": ("Heavy lines are 3-phase, light lines 1-phase, dashed lines underground cable. Filled squares are "
                  "normally-closed switches, hollow squares normally-open ties, R is the feeder-head recloser.",
                  "Nét đậm là 3 pha, nét mảnh là 1 pha, nét đứt là cáp ngầm. Ô vuông đặc là dao thường đóng, ô vuông "
                  "rỗng là dao liên lạc thường mở, R là recloser đầu tuyến."),
         "why": ("It is the kind of drawing an engineer works from: where each zone's switches sit on the circuit.",
-                "Đây là loại bản vẽ kỹ sư dùng để làm việc: dao của từng zone nằm ở đâu trên mạch."),
+                "Đây là loại bản vẽ kỹ sư dùng để làm việc: dao của từng vùng nằm ở đâu trên mạch."),
     },
     "table-zones": {
-        "title": ("Feeder zones", "Các zone của tuyến"),
+        "title": ("Feeder zones", "Các vùng của tuyến"),
         "what": ("The 10 sections the feeder is split into by its switching devices.",
                  "10 đoạn mà tuyến được chia ra bởi các thiết bị đóng cắt."),
         "read": ("Each row gives the device that feeds the zone, the zone above it, its load and its line length.",
-                 "Mỗi hàng cho biết thiết bị cấp điện cho zone, zone phía trên, phụ tải và chiều dài đường dây."),
+                 "Mỗi hàng cho biết thiết bị cấp điện cho vùng, vùng phía trên, phụ tải và chiều dài đường dây."),
         "why": ("Everything on this page is counted per zone, so this is the map for reading the rest.",
-                "Mọi số liệu trên trang đều tính theo zone, nên đây là bản đồ để đọc các phần còn lại."),
+                "Mọi số liệu trên trang đều tính theo vùng, nên đây là bản đồ để đọc các phần còn lại."),
     },
     "map3d": {
         "title": ("3D feeder model", "Mô hình lưới 3D"),
         "what": ("The whole IEEE 123-bus feeder built from the study's own data: lines colored by zone, poles, "
                  "switches, ties, regulators, capacitors, and one column per load.",
-                 "Toàn bộ lưới IEEE 123-bus dựng từ chính dữ liệu của nghiên cứu: đường dây tô màu theo zone, cột "
+                 "Toàn bộ lưới IEEE 123-bus dựng từ chính dữ liệu của nghiên cứu: đường dây tô màu theo vùng, cột "
                  "điện, dao đóng cắt, dao liên lạc, bộ điều áp, tụ bù, và mỗi phụ tải là một cột."),
         "read": ("Drag to rotate, scroll or pinch to zoom. Taller columns are bigger loads; thicker lines carry "
                  "more phases. Click a zone, switch or column to have it explained, or press 10s HIF → FLISR to "
                  "watch all 6 self-healing steps with animated forward and reversed tie back-feed pulses.",
                  "Kéo để xoay, cuộn chuột hoặc chụm hai ngón để phóng to. Cột càng cao là tải càng lớn; đường dây "
-                 "càng dày là càng nhiều pha. Nhấp vào zone, dao hay cột tải để xem giải thích, hoặc bấm 10s HIF → "
+                 "càng dày là càng nhiều pha. Nhấp vào vùng, dao hay cột tải để xem giải thích, hoặc bấm 10s HIF → "
                  "FLISR để xem trọn 6 bước tự phục hồi kèm xung dòng điện cấp xuôi và đổi hướng qua dao liên lạc."),
         "why": ("Every number on this page is counted per zone, so seeing where each zone sits makes the rest "
                 "easier to read.",
-                "Mọi con số trên trang đều tính theo zone, nên thấy được mỗi zone nằm ở đâu giúp đọc phần còn lại dễ "
+                "Mọi con số trên trang đều tính theo vùng, nên thấy được mỗi vùng nằm ở đâu giúp đọc phần còn lại dễ "
                 "hơn."),
     },
     "table-transfer": {
@@ -729,7 +739,7 @@ EXPLAIN = {
                  "IEEE 123-bus and transferred unchanged to unseen IEEE 34-bus (24.9 kV, 7 switches) and underground "
                  "delta IEEE 37-bus (4.8 kV, 10 switches), first on passive radial graphs and then on active grids "
                  "with 0–50% inverter DER, reconfiguration/loops, HIFs and non-fault switching transients.",
-                 "Độ chính xác tìm zone khi các model CHỈ học trên IEEE 123-bus (4.16 kV, 10 dao) được kiểm tra trên "
+                 "Độ chính xác tìm vùng khi các mô hình CHỈ học trên IEEE 123-bus (4.16 kV, 10 dao) được kiểm tra trên "
                  "123-bus và thử thẳng sang IEEE 34-bus (24.9 kV, 7 dao) cùng lưới cáp ngầm delta IEEE 37-bus (4.8 kV, "
                  "10 dao) chưa từng thấy, từ lưới hình tia thụ động tới lưới hiện đại có 0–50% điện mặt trời DER, đổi "
                  "cấu trúc/vòng kín, sự cố trở kháng cao và quá độ đóng cắt không phải sự cố."),
@@ -803,7 +813,7 @@ EXPLAIN = {
         "title": ("Branch-10 Realistic HIF-Fusion: Before vs After +Edge", "HIF-Fusion thực tế Nhánh 10: Trước vs Sau khi ghép +Edge"),
         "what": ("Paired comparison under Branch-10 realistic intermittent arcing, per-zone load drift, and CT/PT noise "
                  "comparing Realistic 60 Hz alone (grey) against Realistic + 504 B Edge (orange).",
-                 "Biểu đồ đối chứng cặp dưới hồ quang chập chờn, trôi tải theo zone và nhiễu CT/PT Nhánh 10, so sánh "
+                 "Biểu đồ đối chứng cặp dưới hồ quang chập chờn, trôi tải theo vùng và nhiễu CT/PT Nhánh 10, so sánh "
                  "60 Hz thực tế (xám) với Thực tế + Edge 504 B (cam)."),
         "read": ("Each row shows the paired recovery on identical high-impedance events (400 Ω on 123-bus and passive "
                  "34-bus; 1–10 kΩ on active 34-bus) with the percentage-point gain printed beside each orange bar.",
@@ -816,10 +826,10 @@ EXPLAIN = {
     },
     "table-bus-stage": {
         "needs_tr": True,
-        "title": ("Stage 2: from zone down to bus", "Stage 2: từ zone xuống tới từng bus"),
+        "title": ("Stage 2: from zone down to bus", "Stage 2: từ vùng xuống tới từng bus"),
         "what": ("Inside the predicted zone, ranking individual buses by 3-phase Takagi reactance (using OpenDSS 3×3 "
                  "line impedances, zero training) versus a bus-graph GNN and random selection.",
-                 "Bên trong zone dự đoán, xếp hạng từng bus bằng phương pháp điện kháng Takagi 3 pha (dùng ma trận "
+                 "Bên trong vùng dự đoán, xếp hạng từng bus bằng phương pháp điện kháng Takagi 3 pha (dùng ma trận "
                  "đường dây 3×3 của OpenDSS, không cần học) so với mạng GNN đồ thị bus và chọn ngẫu nhiên."),
         "read": ("Physics beats ML on grounded overhead feeders: Takagi reactance reaches {tr_b123_top1} top-1 / "
                  "{tr_b123_top3} top-3 on 123-bus (vs {tr_b123_rand3} random top-3) and {tr_b34_top1} / {tr_b34_top3} "
@@ -830,8 +840,8 @@ EXPLAIN = {
                  "(ΔX₁ ≈ 0 Ω).{b37_explain_vi}"),
         "why": ("Naming the top-3 candidate buses cuts crew search inside a multi-lateral zone while showing "
                 "the physical observability limit of boundary-only sensors.",
-                "Chỉ ra top-3 bus khả nghi giúp thu hẹp phạm vi tìm kiếm trong zone nhiều nhánh, đồng thời chỉ rõ "
-                "giới hạn quan sát vật lý khi chỉ đặt cảm biến ở đầu zone."),
+                "Chỉ ra top-3 bus khả nghi giúp thu hẹp phạm vi tìm kiếm trong vùng nhiều nhánh, đồng thời chỉ rõ "
+                "giới hạn quan sát vật lý khi chỉ đặt cảm biến ở đầu vùng."),
     },
     "table-conformal": {
         "needs_tr": True,
@@ -840,7 +850,7 @@ EXPLAIN = {
                  "true answer for 95% of events. A one-label set is the only case where switching could be automatic; "
                  "anything larger goes to an operator. Rows compare the pre-registered score with a randomized APS "
                  "score tried afterwards on the same probabilities.",
-                 "Tập conformal liệt kê mọi zone (hoặc NO_FAULT) mà model chưa loại được, chọn cỡ sao cho chứa đáp án "
+                 "Tập conformal liệt kê mọi vùng (hoặc NO_FAULT) mà mô hình chưa loại được, chọn cỡ sao cho chứa đáp án "
                  "đúng ở 95% số ca. Chỉ khi tập có 1 nhãn mới có thể tự đóng cắt; tập lớn hơn thì chuyển cho điều độ "
                  "viên. Các hàng so cách tính đã đăng ký trước với APS ngẫu nhiên thử sau trên cùng xác suất."),
         "read": ("Pre-registered APS: {ag_conf123_cov} coverage but {ag_pd_size} labels per set, so only "
@@ -870,7 +880,7 @@ EXPLAIN = {
         "title": ("Breakdown across 5 Emanuel arc surfaces", "Phân rã theo 5 bề mặt hồ quang Emanuel"),
         "what": ("Zone localization accuracy on arcing high-impedance ground faults split by the 5 simulated contact "
                  "surfaces (wet grass, wet sand, concrete, dry grass, dry asphalt) from the two-diode Emanuel arc model.",
-                 "Độ chính xác định vị zone trên các sự cố chạm đất trở kháng cao có hồ quang, tách theo 5 bề mặt tiếp "
+                 "Độ chính xác định vị vùng trên các sự cố chạm đất trở kháng cao có hồ quang, tách theo 5 bề mặt tiếp "
                  "xúc mô phỏng (cỏ ướt, cát ướt, bê tông, cỏ khô, nhựa đường khô) của mô hình hồ quang hai diode Emanuel."),
         "read": ("{hif_surf_read_en}", "{hif_surf_read_vi}"),
         "why": ("Higher ignition voltage and resistance (dry grass, dry asphalt) produce sparser, weaker arcs and test "
@@ -897,16 +907,15 @@ EXPLAIN = {
                  "drops to {r400}) → paired Realistic + Edge 15.36 kHz (frozen 504 B int8 Tier-1 MLP) for ml_full, "
                  "PerNodeGBDT, ZoneTreeGNN, and unseen 34-bus / active branches where run.",
                  "Bảng đối chứng 3 cột trên mô phỏng: 60 Hz sạch cũ → 60 Hz thực tế Nhánh 10 (hồ quang chập chờn Emanuel "
-                 "R_eff, trôi tải theo zone, sai số CT/PT + sàn 0.5 A khiến ml_full SLG 400 Ω tụt xuống {r400}) → ghép "
+                 "R_eff, trôi tải theo vùng, sai số CT/PT + sàn 0.5 A khiến ml_full SLG 400 Ω tụt xuống {r400}) → ghép "
                  "Thực tế + Edge 15.36 kHz (Tiny MLP int8 504 B đóng băng) cho ml_full, PerNodeGBDT, ZoneTreeGNN và nhánh "
                  "34-bus / lưới chủ động đã chạy thật."),
         "read": ("{hif_real_read_en}", "{hif_real_read_vi}"),
         "why": ("Tests whether the two-tier architecture still rescues high-impedance faults when Tier 1 receives "
                 "genuinely attenuated r_eff fault current and intermittent arc extinction cycles, without cheating on "
-                "clean linear currents. Simulation only.",
+                "clean linear currents (OpenDSS + Emanuel arc simulation).",
                 "Kiểm tra xem kiến trúc 2 tầng có còn cứu được sự cố trở kháng cao khi Tầng 1 cũng phải chịu dòng suy "
-                "giảm thực theo r_eff và các chu kỳ tắt/mồi chập chờn (không ăn gian bằng dòng tuyến tính sạch). "
-                "Hoàn toàn là mô phỏng."),
+                "giảm thực theo r_eff và các chu kỳ tắt/mồi chập chờn (không ăn gian bằng dòng tuyến tính sạch; mô phỏng OpenDSS + hồ quang Emanuel)."),
     },
     "table-hif-realistic-arc": {
         "title": ("Intermittent vs. continuous arcs & 5 Emanuel surfaces (Branch 10)", "Hồ quang chập chờn vs. liên tục & 5 bề mặt Emanuel (Nhánh 10)"),
@@ -926,7 +935,7 @@ EXPLAIN = {
         "title": ("1 sensor offline under Branch-10 realistic noise (R4)", "Mất 1 cảm biến dưới nhiễu thực tế Nhánh 10 (R4)"),
         "what": ("Zone accuracy when any single switch loses both its 60 Hz phasor channels and its local Edge HIF "
                  "(p_hif, hif_alarm) outputs simultaneously (worst-case, mean across devices, and mean on SLG 200–400 Ω).",
-                 "Độ chính xác định vị zone khi bất kỳ một thiết bị đóng cắt nào mất đồng thời cả kênh đo 60 Hz lẫn "
+                 "Độ chính xác định vị vùng khi bất kỳ một thiết bị đóng cắt nào mất đồng thời cả kênh đo 60 Hz lẫn "
                  "tín hiệu Edge HIF (p_hif, hif_alarm) tại chỗ (tệ nhất, trung bình mọi thiết bị và trung bình trên "
                  "SLG 200–400 Ω)."),
         "read": ("{hif_real_miss_read_en}", "{hif_real_miss_read_vi}"),
@@ -971,9 +980,9 @@ EXPLAIN = {
                  "Bảng đối chiếu song song giữa bằng chứng đạt tiêu chí (FLISR chính, 10/11 đa lưới, H1–H4 HIF-Fusion) "
                  "với các ca thất bại trung thực (P1-Fail SLG lưới cáp ngầm delta IEEE 37-bus, BusGraphGNN thua Takagi, "
                  "conformal liên lưới) và khoảng cách miền hồ quang thật VeHIF."),
-        "read": ("Every project metric comes directly from results/ (simulation only); the VeHIF domain-gap check is "
+        "read": ("Every project metric comes directly from results/ (OpenDSS/LTspice simulations and offline public datasets); the VeHIF domain-gap check is "
                  "cited explicitly from research/hif-fusion/PLAN.md.",
-                 "Mọi chỉ số của dự án đều đọc trực tiếp từ results/ (hoàn toàn là mô phỏng); đối chiếu khoảng cách miền "
+                 "Mọi chỉ số của dự án đều đọc trực tiếp từ results/ (mô phỏng OpenDSS/LTspice và bộ dữ liệu công khai ngoại tuyến); đối chiếu khoảng cách miền "
                  "VeHIF được trích nguồn rõ từ research/hif-fusion/PLAN.md."),
         "why": ("Reporting where a model breaks under real physics builds scientific trust far more than hiding failures.",
                 "Báo cáo trung thực nơi mô hình gãy vì giới hạn vật lý tạo độ tin cậy khoa học hơn nhiều so với việc giấu lỗi."),
@@ -989,11 +998,11 @@ EXPLAIN = {
                  "zone predictions match direct simulation (max relative feature error {ct_dss_rel}). A single device "
                  "fills only {ct_single_feat}/{ct_all_feat} Tier-2 features.",
                  "Đạt {ct_passed}/{ct_total} ca kiểm thử; trên bộ OpenDSS đủ 10 thiết bị, {ct_dss_match}/{ct_dss_total} "
-                 "dự đoán zone khớp hoàn toàn với mô phỏng trực tiếp (sai số tương đối lớn nhất {ct_dss_rel}). Một "
+                 "dự đoán vùng khớp hoàn toàn với mô phỏng trực tiếp (sai số tương đối lớn nhất {ct_dss_rel}). Một "
                  "thiết bị đơn lẻ chỉ điền {ct_single_feat}/{ct_all_feat} đặc trưng Tier-2."),
         "why": ("Proves the waveform-to-feature bridge matches the exact schema the models expect, so real utility "
                 "COMTRADE files can be fed directly once available.",
-                "Chứng minh cầu nối từ dạng sóng sang đặc trưng khớp đúng khuôn của model, để khi xin được file "
+                "Chứng minh cầu nối từ dạng sóng sang đặc trưng khớp đúng khuôn của mô hình, để khi xin được file "
                 "COMTRADE thật từ điện lực chỉ cần đưa thẳng vào lệnh."),
     },
 }
@@ -1008,7 +1017,7 @@ MODEL = {
                  "{parent_vi}."),
         "read": ("The model finds faults in this zone {recall} of the time and wrongly blames it for {fpr} of "
                  "faults elsewhere.",
-                 "Model tìm đúng sự cố ở zone này {recall} số lần, và đổ nhầm cho zone này {fpr} số sự cố ở nơi "
+                 "Mô hình tìm đúng sự cố ở vùng này {recall} số lần, và đổ nhầm cho vùng này {fpr} số sự cố ở nơi "
                  "khác."),
         "why": ("If a fault hits here: {restore}", "Nếu sự cố xảy ra ở đây: {restore_vi}"),
     },
@@ -1026,29 +1035,29 @@ MODEL = {
     "ieee": {
         "title": ("{name} · sectionalizing switch", "{name} · dao phân đoạn"),
         "what": ("A switch from the IEEE test case that splits the feeder; it feeds zone {zone}.",
-                 "Dao có sẵn trong lưới thử nghiệm IEEE, chia tuyến thành nhiều đoạn; nó cấp điện cho zone {zone}."),
+                 "Dao có sẵn trong lưới thử nghiệm IEEE, chia tuyến thành nhiều đoạn; nó cấp điện cho vùng {zone}."),
         "read": ("Its current and voltage readings are part of what the fault-location model sees.",
-                 "Số đo dòng và áp của nó là một phần dữ liệu mà model định vị sự cố nhìn vào."),
+                 "Số đo dòng và áp của nó là một phần dữ liệu mà mô hình định vị sự cố nhìn vào."),
         "why": ("Opening it cuts zone {zone} off from everything upstream.",
-                "Mở dao này là tách zone {zone} khỏi toàn bộ phần phía trên."),
+                "Mở dao này là tách vùng {zone} khỏi toàn bộ phần phía trên."),
     },
     "added": {
         "title": ("{name} · automated switch (added)", "{name} · dao tự động (thêm vào)"),
         "what": ("An automated switch added in this study on an existing line, so the feeder splits into smaller "
                  "zones. It feeds zone {zone}.",
-                 "Dao tự động được thêm vào trong nghiên cứu này trên một đoạn dây có sẵn, để chia tuyến thành các zone "
-                 "nhỏ hơn. Nó cấp điện cho zone {zone}."),
+                 "Dao tự động được thêm vào trong nghiên cứu này trên một đoạn dây có sẵn, để chia tuyến thành các vùng "
+                 "nhỏ hơn. Nó cấp điện cho vùng {zone}."),
         "read": ("It reports current and voltage just like the IEEE switches.",
                  "Nó gửi số đo dòng và áp giống như các dao của IEEE."),
         "why": ("Smaller zones mean fewer customers out and a shorter patrol after a fault.",
-                "Zone càng nhỏ thì sau sự cố càng ít khách hàng mất điện và quãng tuần tra càng ngắn."),
+                "Vùng càng nhỏ thì sau sự cố càng ít khách hàng mất điện và quãng tuần tra càng ngắn."),
     },
     "tie": {
         "title": ("{name} · tie switch (normally open)", "{name} · dao liên lạc (thường mở)"),
         "what": ("{what}", "{what_vi}"),
         "read": ("{read}", "{read_vi}"),
         "why": ("Ties are how healthy zones beyond a fault get power back before the repair.",
-                "Dao liên lạc là cách để các zone lành phía sau chỗ sự cố có điện lại trước khi sửa xong."),
+                "Dao liên lạc là cách để các vùng lành phía sau chỗ sự cố có điện lại trước khi sửa xong."),
     },
     "reg": {
         "title": ("{name} · voltage regulator", "{name} · bộ điều áp"),
@@ -1081,7 +1090,7 @@ MODEL = {
     "load": {
         "title": ("Bus {bus} · load", "Bus {bus} · phụ tải"),
         "what": ("{kw} kW of customer load at bus {bus}, in zone {zone}.",
-                 "{kw} kW phụ tải khách hàng ở bus {bus}, thuộc zone {zone}."),
+                 "{kw} kW phụ tải khách hàng ở bus {bus}, thuộc vùng {zone}."),
         "read": ("Column height is load size: the tallest columns are the biggest customers.",
                  "Chiều cao cột là độ lớn phụ tải: cột cao nhất là khách hàng lớn nhất."),
         "why": ("Loads are what restoration is trying to bring back; every kW restored early counts.",
@@ -1333,7 +1342,7 @@ READ = {
         "<b>One row per switching zone.</b> <b>Fed by</b> is the switch at its upstream edge; <b>upstream zone</b> is the zone that feeds it (the substation for the first one).",
         "<b>Load kW, load points and line kft</b> say how much load and line each zone holds; a long zone takes longer to patrol.",
     ], [
-        "<b>Mỗi hàng là một vùng đóng cắt.</b> <b>Thiết bị cấp</b> là dao ở đầu vùng phía nguồn; <b>zone phía trên</b> là vùng cấp điện cho nó (vùng đầu tiên được trạm cấp).",
+        "<b>Mỗi hàng là một vùng đóng cắt.</b> <b>Thiết bị cấp</b> là dao ở đầu vùng phía nguồn; <b>vùng phía trên</b> là vùng cấp điện cho nó (vùng đầu tiên được trạm cấp).",
         "<b>Tải kW, điểm tải và đường dây kft</b> cho biết mỗi vùng có bao nhiêu tải và bao nhiêu dây; vùng dài thì tuần tra lâu hơn.",
     ]),
     # evidence

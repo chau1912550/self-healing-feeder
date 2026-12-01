@@ -1,10 +1,12 @@
 {
   "producer": "error_analysis",
   "command": "error_analysis.py",
-  "written_utc": "2026-11-25T16:01:53+00:00",
-  "git_commit": "9c5e86993311680d2b315b54c7d0d0f720d9fecc",
+  "written_utc": "2026-11-30T05:29:07+00:00",
+  "git_commit": "c530c570b7c749c44a62d8fc2a4e0db53c6f4758",
   "source_clean": false,
   "python": "3.13.2",
+  "script": "scripts/error_analysis.py",
+  "script_sha256": "5d5cf8798120d76c2c228ea6045bb869c6a650d1bef5edcf6d3b1914219d4b8a",
   "files": {
     "results/error_analysis/confusion_ml.csv": "de8d72742b45133aebb20715ce84cb1387c2e9f48e897abf5683de2caa5ad012",
     "results/error_analysis/error_analysis.json": "90f71266180880769d7602b4970e6ce4567cf339cfb541d5c6dc4cbc5763644d",

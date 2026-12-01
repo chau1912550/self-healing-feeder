@@ -278,3 +278,24 @@ SUBSTATION_MM = {                     # 4.16 kV source transformer on a concrete
 PANEL_BROKER = ("broker.hivemq.com", 1883)
 PANEL_ID = "shf123-demo"              # topics shf/<PANEL_ID>/state (study -> panel) and /cmd (panel -> study)
 PANEL_STEP_S = 1.5                    # seconds between the panel's automatic switching steps
+
+# Pass rule of the twelve-feeder benchmark, set before the run (research/multi-feeder-benchmark/PLAN.md, section 4).
+# Not an assumption about the grid: a criterion. scripts/multi_feeder_eval.py applies it; the pages draw it.
+BENCH_PASS_ACC = 0.80          # best frozen model: at least this share of faults in the right zone ...
+BENCH_PASS_MARGIN = 0.15       # ... and at least this many points above the FPI rule
+BENCH_PARTIAL_MARGIN = 0.10    # "Partial": this margin over FPI ...
+BENCH_PARTIAL_PHASE = 0.85     # ... or this accuracy on phase faults
+
+# Criteria of the edge HIF sensor on the 11 other feeders, set before the runs (research/hif-fusion-feeders/PLAN.md,
+# sections 4 and 8). Criteria, not assumptions. scripts/hif_fusion_feeders.py and scripts/hif_fusion_stability.py
+# apply them; the Paper page draws them. Shares of faults: 0.050 is 5 points.
+HFF_MIN_SLG400 = 30            # evaluable feeder: at least this many converged 400-ohm ground faults
+HFF_CEILING = 0.90             # M0 at 400 ohm at or above this: a ceiling feeder
+HFF_HELP_GAIN = 0.050          # room to improve: E helps if it gains at least this at 400 ohm ...
+HFF_GUARD_DROP = 0.005         # ... loses no more than this overall, on phase faults and on 0.01-50 ohm ground faults ...
+HFF_GUARD_DEVICE_DROP = 0.010  # ... and its worst single device offline is no more than this below M0's
+HFF_CEILING_HOLD_DROP = 0.010  # ceiling: E holds if it loses no more than this at 400 ohm, with the same guards
+HFF_SPLITS = 10                # stability check: bus splits, seeds 0 to HFF_SPLITS - 1
+HFF_STABLE_HELP_SPLITS = 8     # stable help: "helps" in at least this many splits
+HFF_STABLE_NO_HELP_SPLITS = 2  # stable no help: in at most this many
+HFF_CEILING_BROKEN_SPLITS = 3  # a ceiling feeder is broken if it breaks in this many splits or more

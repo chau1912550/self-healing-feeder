@@ -1,0 +1,13 @@
+{
+  "producer": "hif_fusion_stability",
+  "command": "hif_fusion_stability.py --merge archive/kaggle/shf-hif-fusion-stability-g1/pull-20261201-004335Z/hif_fusion_stability_g1,archive/kaggle/shf-hif-fusion-stability-g2/pull-20261201-004338Z/hif_fusion_stability_g2,archive/kaggle/shf-hif-fusion-stability-g3/pull-20261201-004341Z/hif_fusion_stability_g3",
+  "written_utc": "2026-12-01T00:54:08+00:00",
+  "git_commit": "c530c570b7c749c44a62d8fc2a4e0db53c6f4758",
+  "source_clean": false,
+  "python": "3.13.2",
+  "script": "scripts/hif_fusion_stability.py",
+  "script_sha256": "a11a32b62c2e3d8cc9b897db0d4612dbbc79c8483ae3aef49a0f446ad00dd90a",
+  "files": {
+    "results/hif_fusion_feeders/stability.json": "d5d7dc4d17255e79ca6b64864a3124acd657d793cc2096f2588b757c86252e36"
+  }
+}

@@ -1,0 +1,104 @@
+# Numbers in research/*/PLAN.md that equal no value in the result files the plan itself cites (or shf/config.py),
+# each with the reason it is there.
+#
+# harness/check.py (check "plannums") reads every PLAN, finds the numbers written with a decimal point, thousands
+# commas or a percent sign (not headings, links, paths, versions), and looks each one up in the JSON/CSV result files
+# and result folders that PLAN names. A number found nowhere must be listed here, or the check fails; a listed
+# number that is no longer in its PLAN also fails, so this list cannot rot. Plain integers are not checked.
+#
+# What a pass means: every such number equals some value in a file the plan cites. It does not prove the number
+# is the right value for the sentence it is in; facts in harness/facts.toml do that for the numbers they bind.
+#
+# Listed on 2026-11-30. "earlier value" entries were found in the git history of the cited file at the commits
+# named; "derived" entries were re-computed where the line says "checked"; the rest say what they are, and
+# "source not found" means exactly that: nobody has traced it yet.
+
+[plan.active-grid-gnn]
+"24.9" = "IEEE 34-bus rating (kV), not a result"
+"3,490" = "earlier value: IEEE 123 nominal load, in results/metrics.json from 79bb97e (2026-11-01) to 662753d (2026-11-25); written as ~3,490 kW"
+"1.44" = "worked in the text: current a 10 kΩ fault draws on 24.9 kV (approximate, ~1.44 A)"
+"30.1" = "derived: GATv2 minus FPI on active 34-bus (77.6% vs 47.6% in the same line, from unrounded values); arithmetic not re-checked"
+"1320.7" = "run time of the first Kaggle run, quoted against the re-run; source not found in results/ (run times live in run records and Kaggle logs)"
+
+[plan.gnn-transfer]
+"56.1%" = "earlier value: main-study FPI accuracy, in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23); the realistic-HIF update changed it"
+"52.4%" = "source not found: one cell of the FPI table on IEEE 34-bus; not in any version of the cited files"
+
+[plan.hif-fusion]
+"15.36" = "Tier-1 ADC sampling rate (kHz) = 256 samples x 60 Hz, a design constant"
+"7,680" = "Nyquist frequency of the 15,360 Hz ADC (half of it), a design constant"
+"4.38" = "source not found: LTspice phase lag at 60 Hz quoted from the Tier-1 circuit; not in the cited files (check hif_sensor/circuit)"
+"133.3" = "window length 8 cycles at 60 Hz (ms), a design constant"
+
+[plan.hif-fusion-realistic]
+"15.36" = "Tier-1 ADC sampling rate (kHz) = 256 samples x 60 Hz, a design constant"
+"133.3" = "window length 8 cycles at 60 Hz (ms), a design constant"
+
+[plan.ieee37-underground]
+"10,000" = "top of the fault-resistance range on IEEE 34-bus (Ω), a sweep setting"
+"1.33" = "worked in the text: (4.8 / 4.16)^2 = 1.331, checked"
+"1.73" = "square root of 3 (pu), neutral shift on an ungrounded system"
+"2,457.0" = "source not found: IEEE 37 total nominal load (kW) from the OpenDSS model; not in the cited files"
+"1,728" = "derived: 5,184 events / 3 scenarios, checked"
+"2,268" = "source not found: phase-fault count of the IEEE 37 sweep; with 2,916 it adds up to 5,184 (checked), each part not traced"
+"2,916" = "source not found: SLG count of the IEEE 37 sweep; with 2,268 it adds up to 5,184 (checked), each part not traced"
+"25.80" = "derived: gain in points quoted in the table; arithmetic not re-checked"
+"19.9%" = "derived: share of the few-shot gap closed; arithmetic not re-checked"
+
+[plan.multi-feeder-benchmark]
+"13.8" = "IEEE 342-node primary rating (kV), not a result"
+
+[plan.multi-feeder-replay]
+"2,670" = "earlier value: load restored by ties, in results/metrics.json from 79bb97e (2026-11-01) to 662753d (2026-11-25), quoted as the before of the 30/11 re-run"
+
+[plan.realistic-hif-sim]
+"4.16" = "IEEE 123-bus rating (kV), not a result"
+"15.36" = "Tier-1 ADC sampling rate (kHz), a design constant"
+"12.3" = "worked in the text: approximate current of a 200 Ω fault (~12.3 A)"
+"1,320" = "worked in the text: 3.30 x 400 Ω (approximate, ~1,320 Ω), checked"
+"6,000" = "worked in the text: upper end of the low-impedance fault current range (A)"
+"0.6238" = "worked in the text: k1(0.30) from the formula on that line"
+"0.5876" = "worked in the text: k1(0.33) from the formula on that line"
+"0.6057" = "worked in the text: kappa_arc from the two values before it"
+"0.97830" = "worked in the text: factor in the LTspice cross-check formula"
+"0.6054" = "worked in the text: result of the LTspice cross-check formula"
+"0.606" = "worked in the text: kappa_arc rounded"
+"99.5%" = "pre-registered pass bar (convergence), not a result"
+"3.6" = "derived: 56.1% - 52.5% FPI drop in points, checked"
+"81%" = "derived: patrol cut 39.0 -> 7.3 kft, checked (also an earlier value of results/metrics.json)"
+"87.1%" = "derived: 844 / 969 errors at >= 200 Ω, checked"
+"10.3%" = "derived: 100% - 89.7% kept, checked"
+"2.8%" = "derived: 100% - 97.2% kept (before column), checked"
+"297.8" = "earlier value: run.py runtime_s, in results/metrics.json at 662753d (2026-11-25)"
+"2,670" = "earlier value: load restored by ties, in results/metrics.json from 79bb97e (2026-11-01) to 662753d (2026-11-25); the line says restoration did not change at that time"
+"97.7%" = "earlier value (before column): ml_full accuracy, in results/metrics.json at 79bb97e (2026-11-01)"
+"0.9774" = "earlier value (before column): ml_full accuracy, in results/metrics.json at 79bb97e (2026-11-01)"
+"76.5%" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"87.5%" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"0.8751" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"56.1%" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"0.5609" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"25.8%" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"0.2582" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"96.5%" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"8.4%" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"70.8%" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"2.3%" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"22.4%" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"95.5%" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"19.5" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"5.1" = "earlier value (before column), in results/metrics.json from 79bb97e (2026-11-01) to 476044d (2026-11-23)"
+"1.8%" = "earlier value (before column), in results/error_analysis/error_analysis.json at 79bb97e (2026-11-01)"
+"4.1%" = "earlier value (before column), in results/error_analysis/error_analysis.json at 79bb97e (2026-11-01)"
+"97.2%" = "earlier value (before column), in results/error_analysis/error_analysis.json at 79bb97e (2026-11-01)"
+"99.1%" = "earlier value (before column), in results/error_analysis/error_analysis.json at 79bb97e (2026-11-01)"
+
+[plan.hif-fusion-feeders]
+"15.36" = "Tier-1 ADC sampling rate (kHz) = 256 samples x 60 Hz, a design constant"
+"4.6" = "derived: E minus M0 at 400 ohm, IEEE 13; checked by facts hif_fusion_feeders_table"
+"17.4" = "derived: E minus M0 at 400 ohm, EU LV; checked by facts hif_fusion_feeders_table"
+"3.2" = "derived: E minus M0 at 400 ohm, EPRI Ckt7; checked by facts hif_fusion_feeders_table"
+"1.3" = "derived: E minus M0 at 400 ohm, EPRI Ckt24; checked by facts hif_fusion_feeders_table"
+
+[plan.slg400-power-balance]
+"2.4" = "phase-to-neutral voltage of the 4.16 kV IEEE 123-bus feeder (kV), not a result"

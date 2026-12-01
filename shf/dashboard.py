@@ -38,8 +38,8 @@ METHODS = [  # (metrics key, English, Vietnamese, categorical slot)
 ]
 
 DIRECTIONS = {  # error_analysis.json key: (English, Vietnamese)
-    "predicted parent (1 zone upstream)": ("predicted parent", "đoán zone cha"),
-    "predicted child (1 zone downstream)": ("predicted child", "đoán zone con"),
+    "predicted parent (1 zone upstream)": ("predicted parent", "đoán vùng cha"),
+    "predicted child (1 zone downstream)": ("predicted child", "đoán vùng con"),
     "further upstream": ("further upstream", "lệch xa lên trạm"),
     "further downstream": ("further downstream", "lệch xa xuống"),
     "unrelated branch": ("unrelated branch", "khác nhánh"),
@@ -373,7 +373,7 @@ def confusion_heatmap(rows: list[dict], order: list[str]) -> str:
     off = [int(m[t][p]) for t in order for p in order if t != p]
     top = max(off) or 1
     g = [f'<svg viewBox="0 0 {W} {H}" class="heat" role="img" aria-label="Confusion matrix, true vs predicted zone">']
-    g.append(svg_text(L + n * cell / 2, 12, "predicted zone →", "zone dự đoán →", anchor="middle"))
+    g.append(svg_text(L + n * cell / 2, 12, "predicted zone →", "vùng dự đoán →", anchor="middle"))
     g.append(svg_text(L - 8, T_ - 10, "true ↓", "thật ↓", anchor="end"))
     for j, p in enumerate(order):
         g.append(svg_text(L + j * cell + cell / 2, T_ - 10, p, anchor="middle"))
@@ -484,7 +484,7 @@ def _restore_text(r: dict) -> tuple[str, str]:
     one = len(still) == 1
     if not dark:
         return ("nothing beyond it loses power, so only this zone waits for the repair.",
-                "không có zone nào phía sau bị mất điện, nên chỉ zone này chờ sửa xong.")
+                "không có vùng nào phía sau bị mất điện, nên chỉ vùng này chờ sửa xong.")
     if not back:
         return (f"none of the {num(dark)} kW left dark beyond it can be picked up within limits, so "
                 f"{listed(still, 'and')} {'waits' if one else 'wait'} for the repair.",
@@ -495,7 +495,7 @@ def _restore_text(r: dict) -> tuple[str, str]:
     if still:
         return (en + f"; {listed(still, 'and')} {'stays' if one else 'stay'} dark until the repair.",
                 vi + f"; {listed(still, 'và')} vẫn mất điện tới khi sửa xong.")
-    return en + "; every healthy zone gets power back.", vi + "; mọi zone lành đều có điện lại."
+    return en + "; every healthy zone gets power back.", vi + "; mọi vùng lành đều có điện lại."
 
 
 def publish_models(root=config.ROOT) -> dict[str, str]:
@@ -643,7 +643,7 @@ DATA_DIR = config.ROOT / "docs" / "data"   # files published with the page (GitH
 PUBLISHED = [  # (published name, source, English, Vietnamese)
     ("fault_dataset.csv.gz", config.GENERATED / "dataset.csv.gz",
      "All simulated faults, one row each: true zone, fault type, nominal & arcing R_eff diagnostics, load level and 150 measurements.",
-     "Toàn bộ sự cố mô phỏng, mỗi sự cố một dòng: zone thật, loại sự cố, điện trở danh định & chẩn đoán hồ quang R_eff, mức tải và 150 số đo."),
+     "Toàn bộ sự cố mô phỏng, mỗi sự cố một dòng: vùng thật, loại sự cố, điện trở danh định & chẩn đoán hồ quang R_eff, mức tải và 150 số đo."),
     ("fault_dataset_sample.csv", None,
      "A 300-row sample of the same table, small enough to open in a spreadsheet.",
      "Bản mẫu 300 dòng của cùng bảng đó, đủ nhỏ để mở bằng Excel."),
@@ -651,27 +651,27 @@ PUBLISHED = [  # (published name, source, English, Vietnamese)
      "Every headline number on this page.", "Mọi con số chính trên trang này."),
     ("zones.csv", config.RESULTS / "zones.csv",
      "The 10 zones: feeding device, upstream zone, load, line length and buses.",
-     "10 zone: thiết bị cấp, zone phía trên, phụ tải, chiều dài dây và các bus."),
+     "10 vùng: thiết bị cấp, vùng phía trên, phụ tải, chiều dài dây và các bus."),
     ("restoration.csv", config.RESULTS / "restoration.csv",
-     "Isolation and restoration result for each faulted zone.", "Kết quả cô lập và khôi phục cho từng zone sự cố."),
+     "Isolation and restoration result for each faulted zone.", "Kết quả cô lập và khôi phục cho từng vùng sự cố."),
     ("switching_orders.md", config.RESULTS / "switching_orders.md",
-     "The switching steps for each faulted zone, in order.", "Các bước đóng cắt theo thứ tự cho từng zone sự cố."),
+     "The switching steps for each faulted zone, in order.", "Các bước đóng cắt theo thứ tự cho từng vùng sự cố."),
     ("per_zone_ml.csv", config.RESULTS / "error_analysis" / "per_zone_ml.csv",
-     "Per-zone recall, FNR, precision and FPR of the model.", "Recall, FNR, precision và FPR của model theo từng zone."),
+     "Per-zone recall, FNR, precision and FPR of the model.", "Recall, FNR, precision và FPR của mô hình theo từng vùng."),
     ("confusion_ml.csv", config.RESULTS / "error_analysis" / "confusion_ml.csv",
-     "True zone × predicted zone counts.", "Số đếm zone thật × zone dự đoán."),
+     "True zone × predicted zone counts.", "Số đếm vùng thật × vùng dự đoán."),
     ("ml_errors.csv", config.RESULTS / "error_analysis" / "ml_errors.csv",
      "Every misplaced fault with its confidence and error direction.",
      "Mọi sự cố bị đoán sai, kèm độ tự tin và hướng lệch."),
     ("per_bus_ml.csv", config.RESULTS / "error_analysis" / "per_bus_ml.csv",
      "Errors per bus: faults simulated, misplaced by the model and by fault indicators (the 3D error map).",
-     "Lỗi theo từng bus: số sự cố mô phỏng, số bị model và bộ chỉ báo đoán sai (bản đồ lỗi 3D)."),
+     "Lỗi theo từng bus: số sự cố mô phỏng, số bị mô hình và bộ chỉ báo đoán sai (bản đồ lỗi 3D)."),
     ("hourly.json", config.HOURLY / "hourly.json",
      "Hourly restoration study: typical-day curves, zone × hour shares, rejection reasons, yearly summary.",
-     "Nghiên cứu khôi phục theo giờ: đường ngày điển hình, tỉ lệ zone × giờ, lý do bị loại, tóm tắt cả năm."),
+     "Nghiên cứu khôi phục theo giờ: đường ngày điển hình, tỉ lệ vùng × giờ, lý do bị loại, tóm tắt cả năm."),
     ("by_level.csv", config.HOURLY / "by_level.csv",
      "Restoration for every fault zone at every load level of the hourly study.",
-     "Kết quả khôi phục cho từng zone sự cố ở mọi mức tải của nghiên cứu theo giờ."),
+     "Kết quả khôi phục cho từng vùng sự cố ở mọi mức tải của nghiên cứu theo giờ."),
     ("by_hour.csv", config.HOURLY / "by_hour.csv",
      "Every hour of the year: load level, share restored at the fault hour and over the outage window, rejection reasons.",
      "Mỗi giờ trong năm: mức tải, tỉ lệ cấp lại ở giờ sự cố và trong cả thời gian mất điện, lý do bị loại."),
@@ -686,7 +686,7 @@ PUBLISHED = [  # (published name, source, English, Vietnamese)
      "Dạng sóng LTspice: sự cố chạm đất có hồ quang và điện trở cố định ở 100 Ω và 400 Ω (bước 20 µs)."),
     ("feeder_oneline.pdf", config.ROOT / "exports" / "feeder_oneline.pdf",
      "One-line diagram of the feeder and its 10 zones, drawn in AutoCAD from this study's data (A3).",
-     "Sơ đồ một sợi của tuyến và 10 zone, vẽ bằng AutoCAD từ dữ liệu của nghiên cứu này (khổ A3)."),
+     "Sơ đồ một sợi của tuyến và 10 vùng, vẽ bằng AutoCAD từ dữ liệu của nghiên cứu này (khổ A3)."),
     *[(f"oneline_{fid}.pdf", config.ROOT / "exports" / f"oneline_{fid}.pdf",
        f"A3 one-line diagram for {fid.replace('_', ' ').upper()}, every line at its OpenDSS bus coordinates (AutoCAD, from results/feeders/).",
        f"Sơ đồ một sợi khổ A3 cho {fid.replace('_', ' ').upper()}, mọi đường dây theo tọa độ bus OpenDSS (AutoCAD, từ results/feeders/).")
@@ -696,10 +696,10 @@ PUBLISHED = [  # (published name, source, English, Vietnamese)
      "Bus coordinates, lines and equipment used by the 3D model.", "Tọa độ bus, đường dây và thiết bị dùng cho mô hình 3D."),
     ("phase2_ieee123.json", config.RESULTS / "transfer" / "phase2_ieee123.json",
      "Feeder-independent models trained on IEEE 123-bus only (5-fold GroupKFold by bus): FPI, PerNodeGBDT, ZoneTreeGNN.",
-     "Các model độc lập với tên thiết bị, chỉ huấn luyện trên IEEE 123-bus (GroupKFold 5 phần theo bus): FPI, PerNodeGBDT, ZoneTreeGNN."),
+     "Các mô hình độc lập với tên thiết bị, chỉ huấn luyện trên IEEE 123-bus (GroupKFold 5 phần theo bus): FPI, PerNodeGBDT, ZoneTreeGNN."),
     ("phase2b_bus_location.json", config.RESULTS / "transfer" / "phase2b_bus_location.json",
      "Stage-2 bus ranking inside the predicted zone on IEEE 123-bus and 34-bus: Takagi reactance vs BusGraphGNN.",
-     "Xếp hạng tới từng bus bên trong zone dự đoán trên IEEE 123-bus và 34-bus: điện kháng Takagi so với BusGraphGNN."),
+     "Xếp hạng tới từng bus bên trong vùng dự đoán trên IEEE 123-bus và 34-bus: điện kháng Takagi so với BusGraphGNN."),
     ("phase3_ieee34.json", config.RESULTS / "transfer" / "phase3_ieee34.json",
      "Zero-shot, in-domain upper bound and few-shot transfer from IEEE 123-bus (4.16 kV) to unseen IEEE 34-bus (24.9 kV).",
      "Kết quả chuyển giao zero-shot, giới hạn trên và few-shot từ IEEE 123-bus (4.16 kV) sang IEEE 34-bus (24.9 kV) chưa từng thấy."),
@@ -711,7 +711,7 @@ PUBLISHED = [  # (published name, source, English, Vietnamese)
      "Kết quả chuyển giao zero-shot, giới hạn trên và few-shot từ IEEE 123-bus (4.16 kV) sang lưới cáp ngầm delta IEEE 37-bus (4.8 kV) chưa từng thấy."),
     ("phase2b_bus_ieee37.json", config.RESULTS / "transfer" / "phase2b_bus_ieee37.json",
      "Stage-2 bus ranking inside the predicted zone on IEEE 37-bus (4.8 kV delta cable): Takagi reactance vs BusGraphGNN.",
-     "Xếp hạng tới từng bus trong zone dự đoán trên IEEE 37-bus (cáp ngầm delta 4.8 kV): điện kháng Takagi so với BusGraphGNN."),
+     "Xếp hạng tới từng bus trong vùng dự đoán trên IEEE 37-bus (cáp ngầm delta 4.8 kV): điện kháng Takagi so với BusGraphGNN."),
     ("phase_active_ieee123.json", config.RESULTS / "active_grid" / "phase_active_ieee123.json",
      "Active IEEE 123-bus (0–50% inverter DER, reconfiguration, closed loop, non-fault transients): FPI vs GBDT vs ActiveGridGATv2.",
      "Lưới IEEE 123-bus chủ động (0–50% điện mặt trời DER, đổi cấu trúc, vòng kín, quá độ không sự cố): FPI so với GBDT và ActiveGridGATv2."),
@@ -744,13 +744,13 @@ PUBLISHED = [  # (published name, source, English, Vietnamese)
      "Dòng sự cố chạm đất so với dòng đầu tuyến ở tải định mức, IEEE 123-bus, 34-bus và 37-bus (OpenDSS)."),
     ("multi_feeder_benchmark.json", config.RESULTS / "transfer" / "multi_feeder_benchmark.json",
      "Multi-feeder zero-shot evidence benchmark across 15 official IEEE/EPRI OpenDSS feeders (frozen IEEE 123-bus models, Kaggle 3-VM run).",
-     "Bảng bằng chứng chuyển giao zero-shot trên 15 lưới phân phối chuẩn IEEE/EPRI OpenDSS (model IEEE 123-bus đóng băng, chạy 3 phiên Kaggle)."),
+     "Bảng bằng chứng chuyển giao zero-shot trên 15 lưới phân phối chuẩn IEEE/EPRI OpenDSS (mô hình IEEE 123-bus đóng băng, chạy 3 phiên Kaggle)."),
     ("multi_feeder_benchmark.csv", config.RESULTS / "transfer" / "multi_feeder_benchmark.csv",
      "CSV summary table of the 15-feeder zero-shot benchmark (FPI vs Per-node GBDT vs Zone-tree GNN).",
-     "Bảng CSV tổng hợp kiểm chứng đa lưới trên 15 lưới phân phối (FPI so với GBDT theo nút và GNN cây zone)."),
+     "Bảng CSV tổng hợp kiểm chứng đa lưới trên 15 lưới phân phối (FPI so với GBDT theo nút và GNN cây vùng)."),
     ("hif_fusion_dataset_summary.json", config.RESULTS / "hif_fusion" / "dataset_summary.json",
      "Two-tier Edge HIF-Sensor → Graph FLISR dataset summary, frozen int8 model metadata and front-end parameters.",
-     "Tóm tắt bộ dữ liệu ghép 2 tầng Edge HIF-Sensor → Graph FLISR, thông số model int8 đóng băng và mạch lọc đầu vào."),
+     "Tóm tắt bộ dữ liệu ghép 2 tầng Edge HIF-Sensor → Graph FLISR, thông số mô hình int8 đóng băng và mạch lọc đầu vào."),
     ("hif_fusion_passive_ieee123.json", config.RESULTS / "hif_fusion" / "passive_ieee123.json",
      "Paired ablation (60 Hz only vs +Edge p_hif) on passive IEEE 123-bus (5-fold GroupKFold by bus): FPI, PerNodeGBDT, ZoneTreeGNN.",
      "So sánh đối chứng (60 Hz thuần vs +Edge p_hif) trên lưới thụ động IEEE 123-bus (GroupKFold 5 phần theo bus): FPI, PerNodeGBDT, ZoneTreeGNN."),
@@ -768,7 +768,7 @@ PUBLISHED = [  # (published name, source, English, Vietnamese)
      "Split Conformal Prediction (aps_rand & lac ở mức 90%/95%) cho 60 Hz thuần vs +Edge p_hif trên lưới chủ động IEEE 123-bus và 34-bus."),
     ("hif_fusion_realistic_dataset_summary.json", config.RESULTS / "hif_fusion_realistic" / "dataset_summary.json",
      "Branch-10 realistic HIF-Fusion dataset summary (intermittent arcing R_eff, zone load drift, CT/PT bias + frozen 504 B int8 Tier-1).",
-     "Tóm tắt dữ liệu HIF-Fusion thực tế Nhánh 10 (hồ quang chập chờn R_eff, trôi tải theo zone, sai số CT/PT + Tầng 1 int8 504 B đóng băng)."),
+     "Tóm tắt dữ liệu HIF-Fusion thực tế Nhánh 10 (hồ quang chập chờn R_eff, trôi tải theo vùng, sai số CT/PT + Tầng 1 int8 504 B đóng băng)."),
     ("hif_fusion_realistic_passive_ieee123.json", config.RESULTS / "hif_fusion_realistic" / "passive_ieee123.json",
      "Branch-10 realistic passive IEEE 123-bus paired ablation (60 Hz vs +Edge): FPI, ml_full (150→170), PerNodeGBDT, ZoneTreeGNN.",
      "Đối chứng thụ động IEEE 123-bus thực tế Nhánh 10 (60 Hz vs +Edge): FPI, ml_full (150→170), PerNodeGBDT, ZoneTreeGNN."),
@@ -792,7 +792,7 @@ PUBLISHED = [  # (published name, source, English, Vietnamese)
      "JSON tóm tắt phân tích lỗi: số lỗi theo điện trở, loại sự cố, nhóm tải, hướng lệch và ngưỡng độ tự tin."),
     ("per_zone_fpi.csv", config.RESULTS / "error_analysis" / "per_zone_fpi.csv",
      "Per-zone recall, FNR, precision and FPR of the conventional FPI baseline.",
-     "Recall, FNR, precision và FPR theo từng zone của phương pháp FPI truyền thống."),
+     "Recall, FNR, precision và FPR theo từng vùng của phương pháp FPI truyền thống."),
     ("load_shape.csv", config.HOURLY / "load_shape.csv",
      "8,760 hourly PJM AEP 2017 load multipliers (normalized to yearly peak = 1.00).",
      "8,760 hệ số tải theo giờ PJM AEP năm 2017 (chuẩn hóa về đỉnh năm = 1.00)."),
@@ -801,10 +801,10 @@ PUBLISHED = [  # (published name, source, English, Vietnamese)
      "Thông tin mô tả đường phụ tải theo giờ PJM AEP năm 2017."),
     ("dataset_ieee123.json", config.RESULTS / "transfer" / "dataset_ieee123.json",
      "Passive cross-feeder transfer dataset summary for IEEE 123-bus (11,448 events, 10 zones).",
-     "Tóm tắt bộ dữ liệu chuyển giao thụ động trên IEEE 123-bus (11,448 sự cố, 10 zone)."),
+     "Tóm tắt bộ dữ liệu chuyển giao thụ động trên IEEE 123-bus (11,448 sự cố, 10 vùng)."),
     ("dataset_ieee34.json", config.RESULTS / "transfer" / "dataset_ieee34.json",
      "Passive cross-feeder transfer dataset summary for unseen IEEE 34-bus (4,104 events, 7 zones).",
-     "Tóm tắt bộ dữ liệu chuyển giao thụ động trên IEEE 34-bus chưa thấy (4,104 sự cố, 7 zone)."),
+     "Tóm tắt bộ dữ liệu chuyển giao thụ động trên IEEE 34-bus chưa thấy (4,104 sự cố, 7 vùng)."),
     ("dataset_summary.json", config.RESULTS / "active_grid" / "dataset_summary.json",
      "Active-grid OpenDSS dataset summary for IEEE 123-bus (17,847 events) and IEEE 34-bus (9,491 events).",
      "Tóm tắt bộ dữ liệu OpenDSS lưới chủ động IEEE 123-bus (17,847 ca) và IEEE 34-bus (9,491 ca)."),
@@ -858,7 +858,7 @@ def _size(n: int) -> str:
 
 COLUMNS = [  # dataset column, English, Vietnamese, unit
     ("bus", "Faulted bus (IEEE number)", "Bus bị sự cố (số hiệu IEEE)", "–"),
-    ("zone", "True zone: the answer the model has to learn", "Zone thật: đáp án model phải học", "–"),
+    ("zone", "True zone: the answer the model has to learn", "Vùng thật: đáp án mô hình phải học", "–"),
     ("ftype", "Fault type: SLG, LL, LLG or 3PH", "Loại sự cố: SLG, LL, LLG hoặc 3PH", "–"),
     ("phases", "Faulted phase(s): 1 = a, 2 = b, 3 = c", "Pha bị sự cố: 1 = a, 2 = b, 3 = c", "–"),
     ("r", "Nominal fault resistance", "Điện trở sự cố danh định", "Ω"),
@@ -866,7 +866,7 @@ COLUMNS = [  # dataset column, English, Vietnamese, unit
      "Arcing HIF diagnostics (SLG ≥ 100 Ω): equivalent 60 Hz resistance R_eff (≤ 2,500 Ω), Emanuel factor κ, conduction duty",
      "Chẩn đoán hồ quang HIF (SLG ≥ 100 Ω): điện trở tương đương 60 Hz R_eff (≤ 2,500 Ω), hệ số Emanuel κ, chu kỳ dẫn", "Ω / –"),
     ("scenario, load_mult", "Loading scenario and feeder-wide load level (0.3–1.1 × peak, plus independent per-zone ±30% & pre/post drift)",
-     "Kịch bản tải và mức tải toàn tuyến (0.3–1.1 × đỉnh, kèm tải độc lập từng zone ±30% và trôi tải pre/post)", "–"),
+     "Kịch bản tải và mức tải toàn tuyến (0.3–1.1 × đỉnh, kèm tải độc lập từng vùng ±30% và trôi tải pre/post)", "–"),
     ("converged", "Whether the power flow solved", "Trào lưu công suất có hội tụ không", "–"),
     ("‹dev›_Ia, _Ib, _Ic", "Phase current magnitude during the fault", "Biên độ dòng pha lúc sự cố", "A"),
     ("‹dev›_dIa, _dIb, _dIc", "Change in phase current, |I<sub>fault</sub> − I<sub>pre</sub>|",
@@ -926,7 +926,7 @@ FORMULAS = [
                  "current plus small pre/post load drift (0.8% zone / 1.5% spot) and random/floor noise. Adding these "
                  "columns still lifts accuracy from {acc_mag} to {acc}.",
                  "Trừ đi số đo trước sự cố loại bỏ phần lớn dòng tải tĩnh và sai số hệ thống CT, phần còn lại là dòng "
-                 "sự cố cộng trôi tải nhỏ pre/post (0.8% theo zone / 1.5% theo điểm) và nhiễu ngẫu nhiên/sàn nhiễu. "
+                 "sự cố cộng trôi tải nhỏ pre/post (0.8% theo vùng / 1.5% theo điểm) và nhiễu ngẫu nhiên/sàn nhiễu. "
                  "Thêm các cột này vẫn nâng accuracy từ {acc_mag} lên {acc}.")},
     {"title": ("How a conventional fault indicator decides", "Bộ chỉ báo sự cố truyền thống quyết định thế nào"),
      "rows": [("Phase flag", "Cờ pha", r"\max\bigl(\lvert I_a\rvert, \lvert I_b\rvert, \lvert I_c\rvert\bigr) > 2\,I_{pk}",
@@ -940,31 +940,31 @@ FORMULAS = [
                  "faults ({fpi_3ph} right) but not on ground faults ({fpi_slg}).",
                  "Sự cố được xác định nằm ngay sau thiết bị bật cờ xa nhất. Quy tắc này tốt với sự cố ba pha (đúng "
                  "{fpi_3ph}) nhưng kém với sự cố chạm đất ({fpi_slg}).")},
-    {"title": ("Scoring the model", "Chấm điểm model"),
+    {"title": ("Scoring the model", "Chấm điểm mô hình"),
      "rows": [("Accuracy", "Accuracy", r"\mathrm{Acc} = \dfrac{1}{N}\sum_{z} TP_z", "Acc = (Σ TP_z) / N"),
               ("Miss rate of zone z", "Tỉ lệ bỏ sót", r"\mathrm{FNR}_z = \dfrac{FN_z}{TP_z + FN_z}", "FNR_z = FN_z / (TP_z + FN_z)"),
               ("False-blame rate", "Tỉ lệ báo nhầm", r"\mathrm{FPR}_z = \dfrac{FP_z}{FP_z + TN_z}", "FPR_z = FP_z / (FP_z + TN_z)"),
               ("Precision", "Precision", r"\mathrm{Prec}_z = \dfrac{TP_z}{TP_z + FP_z}", "Prec_z = TP_z / (TP_z + FP_z)")],
-     "where": [(r"TP_z", "TP_z", "faults in zone z that the model placed in z", "sự cố ở zone z được đoán đúng là z"),
-               (r"FN_z", "FN_z", "faults in z placed somewhere else", "sự cố ở z bị đoán sang zone khác"),
+     "where": [(r"TP_z", "TP_z", "faults in zone z that the model placed in z", "sự cố ở vùng z được đoán đúng là z"),
+               (r"FN_z", "FN_z", "faults in z placed somewhere else", "sự cố ở z bị đoán sang vùng khác"),
                (r"FP_z", "FP_z", "faults elsewhere that were blamed on z", "sự cố ở nơi khác bị đổ cho z"),
                (r"TN_z", "TN_z", "faults elsewhere correctly kept out of z", "sự cố ở nơi khác và không bị đổ cho z"),
                (r"N", "N", "all simulated faults", "tổng số sự cố mô phỏng")],
      "example": ("Accuracy is {acc}. The worst miss rate is zone {fnr_zone} at {fnr_max}; the worst false-blame rate is "
                  "zone {fpr_zone} at {fpr_max}.",
-                 "Accuracy là {acc}. Tỉ lệ bỏ sót cao nhất là zone {fnr_zone} với {fnr_max}; tỉ lệ báo nhầm cao nhất là "
-                 "zone {fpr_zone} với {fpr_max}.")},
+                 "Accuracy là {acc}. Tỉ lệ bỏ sót cao nhất là vùng {fnr_zone} với {fnr_max}; tỉ lệ báo nhầm cao nhất là "
+                 "vùng {fpr_zone} với {fpr_max}.")},
     {"title": ("Average crew patrol", "Quãng tuần tra trung bình"),
      "rows": [("Average patrol", "Tuần tra trung bình", r"\bar{L} = \dfrac{1}{N}\sum_{k=1}^{N} \ell_k",
                "L̄ = (ℓ_1 + ℓ_2 + … + ℓ_N) / N"),
               ("One fault", "Một sự cố", r"\ell_k = \begin{cases} L_{z_k} & \hat{z}_k = z_k \\[2pt] L_F & \hat{z}_k \neq z_k \end{cases}",
                "ℓ_k = L_zk if ẑ_k = z_k, otherwise L_F")],
-     "where": [(r"z_k,\ \hat{z}_k", "z_k, ẑ_k", "the true and the predicted zone of fault k", "zone thật và zone dự đoán của sự cố k"),
-               (r"L_{z}", "L_z", "line length of zone z", "chiều dài đường dây của zone z"),
+     "where": [(r"z_k,\ \hat{z}_k", "z_k, ẑ_k", "the true and the predicted zone of fault k", "vùng thật và vùng dự đoán của sự cố k"),
+               (r"L_{z}", "L_z", "line length of zone z", "chiều dài đường dây của vùng z"),
                (r"L_F", "L_F", "line length of the whole feeder ({patrol_none} kft): a wrong answer is charged a full patrol",
                 "chiều dài cả tuyến ({patrol_none} kft): đoán sai bị tính như đi hết tuyến")],
      "example": ("With the model the average patrol is {patrol_ml} kft, down from {patrol_none} kft.",
-                 "Khi có model, quãng tuần tra trung bình là {patrol_ml} kft thay vì {patrol_none} kft.")},
+                 "Khi có mô hình, quãng tuần tra trung bình là {patrol_ml} kft thay vì {patrol_none} kft.")},
     {"title": ("Customer outage in kW·min", "Mức mất điện tính bằng kW·phút"),
      "rows": [("Outage size", "Mức mất điện", r"E = \sum P \times t", "E = Σ P × t"),
               ("Saving", "Mức giảm", r"S = 1 - \dfrac{E_{\mathrm{auto}}}{E_{\mathrm{manual}}}", "S = 1 − E_auto / E_manual"),
@@ -976,7 +976,7 @@ FORMULAS = [
                 "outage with automated switching ({t_auto} min) vs manual switching ({t_man} min); repair takes {t_rep} min",
                 "mức mất điện khi đóng cắt tự động ({t_auto} phút) so với thủ công ({t_man} phút); sửa chữa mất {t_rep} phút"),
                (r"w_z", "w_z", "share of line length: longer zones fault more often",
-                "tỉ lệ chiều dài dây: zone càng dài càng dễ gặp sự cố")],
+                "tỉ lệ chiều dài dây: vùng càng dài càng dễ gặp sự cố")],
      "example": ("For the whole feeder S = {kwmin}%. It ranges from {kwmin_lo} (fault in {kwmin_lo_zone}) to {kwmin_hi} "
                  "(fault in {kwmin_hi_zone}).",
                  "Trên toàn tuyến S = {kwmin}%. Con số dao động từ {kwmin_lo} (sự cố ở {kwmin_lo_zone}) đến {kwmin_hi} "
@@ -1005,38 +1005,38 @@ STEPS = [  # (English question, English action/result, Vietnamese question, Viet
     ("How can that be tested without a real outage?",
      "Model the IEEE 123-bus feeder in OpenDSS and add 5 automated switches. The feeder then has 10 zones.",
      "Làm sao kiểm chứng mà không cần sự cố thật?",
-     "Mô hình hóa lưới IEEE 123-bus trong OpenDSS và thêm 5 dao tự động, chia thành 10 zone."),
+     "Mô hình hóa lưới IEEE 123-bus trong OpenDSS và thêm 5 dao tự động, chia thành 10 vùng."),
     ("What evidence would a model need?",
      "Simulate every fault type at every bus, 9 nominal ground-fault resistances (intermittent arcing R_eff for SLG ≥ 100 Ω), "
      "independent per-zone loading with pre/post drift, and CT/PT bias + noise floor: {faults} labeled simulated faults.",
-     "Model cần bằng chứng gì?",
+     "Mô hình cần bằng chứng gì?",
      "Mô phỏng mọi loại sự cố ở mọi bus, 9 mức điện trở chạm đất danh định (hồ quang chập chờn R_eff cho SLG ≥ 100 Ω), "
-     "tải biến động độc lập theo zone kèm trôi tải pre/post, và sai số CT/PT + sàn nhiễu: {faults} sự cố mô phỏng có nhãn."),
+     "tải biến động độc lập theo vùng kèm trôi tải pre/post, và sai số CT/PT + sàn nhiễu: {faults} sự cố mô phỏng có nhãn."),
     ("What is the bar to beat?",
      "Replay the conventional fault-indicator rule on the same faults: {acc_fpi} correct.",
      "Mốc cần vượt qua là gì?",
      "Chạy lại quy tắc bộ chỉ báo sự cố truyền thống trên cùng các sự cố: đúng {acc_fpi}."),
     ("Which signals does the model use?",
      "Use what a recloser's event record already holds, plus the before/after change that strips out the pre-fault load current and static CT bias.",
-     "Model dùng những tín hiệu nào?",
+     "Mô hình dùng những tín hiệu nào?",
      "Dùng đúng những gì bản ghi sự kiện của recloser có sẵn, cộng thêm phần thay đổi trước/sau để loại dòng tải tĩnh và lệch CT."),
     ("Is the model learning, or memorizing the buses?",
      "Gradient-boosted trees, tested only on buses never seen in training; randomizing feeder, per-zone and spot loads "
      "plus pre/post drift and per-event CT/PT bias removes data-leak shortcuts. Result: {acc}.",
-     "Model có thật sự học, hay chỉ học thuộc?",
+     "Mô hình có thật sự học, hay chỉ học thuộc?",
      "Cây tăng cường gradient, chỉ kiểm tra trên bus chưa thấy khi huấn luyện; ngẫu nhiên hóa tải toàn tuyến, tải từng "
-     "zone, tải điểm cùng trôi tải pre/post và lệch CT/PT theo sự cố loại bỏ đường tắt học thuộc. Kết quả: {acc}."),
+     "vùng, tải điểm cùng trôi tải pre/post và lệch CT/PT theo sự cố loại bỏ đường tắt học thuộc. Kết quả: {acc}."),
     ("Where and why does it fail?",
      "Per-zone FNR/FPR and the confusion matrix point to weak intermittent arcing ground faults (≥ 200 Ω) on the busy "
      "trunk, where effective 60 Hz arc current drops below load drift and CT/PT noise.",
-     "Model sai ở đâu, vì sao?",
-     "FNR/FPR theo zone và ma trận nhầm lẫn chỉ ra sự cố chạm đất hồ quang chập chờn yếu (≥ 200 Ω) trên trục chính "
+     "Mô hình sai ở đâu, vì sao?",
+     "FNR/FPR theo vùng và ma trận nhầm lẫn chỉ ra sự cố chạm đất hồ quang chập chờn yếu (≥ 200 Ω) trên trục chính "
      "đông tải, nơi dòng 60 Hz hiệu dụng tụt xuống dưới trôi tải và nhiễu CT/PT."),
     ("What should happen once the zone is known?",
      "Isolate it, re-close upstream, and close a tie only if a power flow passes every limit: {kw_back} kW of "
      "healthy load restored.",
-     "Biết zone rồi thì làm gì?",
-     "Cô lập zone đó, đóng lại phía trên, và chỉ đóng tie khi tính trào lưu đạt mọi giới hạn: cấp lại {kw_back} kW "
+     "Biết vùng rồi thì làm gì?",
+     "Cô lập vùng đó, đóng lại phía trên, và chỉ đóng tie khi tính trào lưu đạt mọi giới hạn: cấp lại {kw_back} kW "
      "phụ tải lành."),
     ("What does it change for customers?",
      "Average patrol {patrol_ml} kft, down from {patrol_none} kft, and about {kwmin}% less outage under the "
@@ -1117,23 +1117,23 @@ def model_section(d: dict) -> str:
            '<button type="button" id="m3d-3d" aria-pressed="true">3D</button>'
            f'<button type="button" id="m3d-2d" aria-pressed="false">{T("2D map", "Bản đồ 2D")}</button></div>'
            '<div class="seg m3d-layer" role="group" aria-label="Layer">'
-           f'<button type="button" data-mlayer="zones" aria-pressed="true">{T("Zones", "Zone")}</button>'
-           f'<button type="button" data-mlayer="errors" aria-pressed="false">{T("Model errors", "Lỗi của model")}</button>'
+           f'<button type="button" data-mlayer="zones" aria-pressed="true">{T("Zones", "Vùng")}</button>'
+           f'<button type="button" data-mlayer="errors" aria-pressed="false">{T("Model errors", "Lỗi của mô hình")}</button>'
            f'<button type="button" data-mlayer="fault" aria-pressed="false">⚡ {T("Fault replay", "Diễn lại sự cố")}</button></div>'
            f'<button type="button" class="m3d-btn m3d-demo" id="m3d-hif-demo">▶ {T("10s HIF → FLISR", "10s HIF → FLISR")}</button>'
            f'<button type="button" class="m3d-btn m3d-fx" id="m3d-miss">⚡ {T("A missed fault", "Một sự cố bị đoán sai")}</button>'
            f'<button type="button" class="m3d-btn m3d-fx" id="m3d-hit">⚡ {T("A fault it gets right", "Một sự cố đoán đúng")}</button>'
-           f'<button type="button" class="m3d-btn" id="m3d-tour">▶ {T("Tour the zones", "Đi qua các zone")}</button>'
+           f'<button type="button" class="m3d-btn" id="m3d-tour">▶ {T("Tour the zones", "Đi qua các vùng")}</button>'
            f'<button type="button" class="m3d-btn" id="m3d-spin" aria-pressed="true">⟳ {T("Auto-rotate", "Tự xoay")}</button>'
            f'<button type="button" class="m3d-btn" id="m3d-reset">↺ {T("Reset view", "Góc nhìn ban đầu")}</button>'
            f'<button type="button" class="m3d-btn m3d-done" id="m3d-lock">✓ {T("Done", "Xong")}</button>'
            f'<span class="m3d-layers" role="group" aria-label="Labels"><span class="m3d-lt">{T("Labels:", "Nhãn:")}</span>'
-           f'<button type="button" class="m3d-btn" data-layer="zone" aria-pressed="true">{T("Zones", "Zone")}</button>'
+           f'<button type="button" class="m3d-btn" data-layer="zone" aria-pressed="true">{T("Zones", "Vùng")}</button>'
            f'<button type="button" class="m3d-btn" data-layer="eq" aria-pressed="true">{T("Equipment", "Thiết bị")}</button>'
            f'<button type="button" class="m3d-btn" data-layer="bus" aria-pressed="true">{T("Bus numbers", "Số bus")}</button>'
            '</span></div>')
     hint = TB("Drag to rotate · click the model, then scroll to zoom · click a zone, switch or load column",
-              "Kéo để xoay · nhấp vào mô hình rồi cuộn để phóng to · nhấp vào zone, dao hay cột tải", "div", "m3d-hint")
+              "Kéo để xoay · nhấp vào mô hình rồi cuộn để phóng to · nhấp vào vùng, dao hay cột tải", "div", "m3d-hint")
     if d.get("glb"):   # SolidWorks models replace the drawn stand-ins: describe what is on screen
         legend = TB("Column = load kW · one wire per phase · grey can on a pole = pole-top transformer · grey tank with "
                     "six bushings = recloser · box with antenna = added switch · red raised blades = open tie · round "
@@ -1163,14 +1163,14 @@ def model_section(d: dict) -> str:
     legend += TB("Red column = a bus where faults get misplaced (taller = more, redder = higher rate) · green dot = "
                  "no mistakes · arrow = true zone → wrong guess (thicker = more faults). Click any of them.",
                  "Cột đỏ = bus hay bị đoán sai (cao hơn = nhiều hơn, đỏ hơn = tỉ lệ cao hơn) · chấm xanh = không sai lần "
-                 "nào · mũi tên = zone thật → zone bị đoán nhầm (dày hơn = nhiều hơn). Nhấp vào để xem phân tích.",
+                 "nào · mũi tên = vùng thật → vùng bị đoán nhầm (dày hơn = nhiều hơn). Nhấp vào để xem phân tích.",
                  "div", "m3d-legend lg-errors")
     legend += TB("Click any line to put a fault there, or pick one above. Lamps: green = closed, red = open · grey = no "
                  "power · red zone = faulted · cyan pulses = forward supply from substation · amber pulses = reversed "
                  "back-feed via tie (Sw7/Sw9) · orange arrow = model's wrong guess.",
                  "Nhấp vào bất kỳ đường dây nào để đặt sự cố, hoặc chọn ở trên. Đèn: xanh = đóng, đỏ = mở · xám = mất "
-                 "điện · zone đỏ = sự cố · xung xanh dương = dòng cấp xuôi từ trạm nguồn · xung cam = dòng đổi hướng "
-                 "cấp ngược qua dao liên lạc (Sw7/Sw9) · mũi tên cam lớn = model đoán sai.",
+                 "điện · vùng đỏ = sự cố · xung xanh dương = dòng cấp xuôi từ trạm nguồn · xung cam = dòng đổi hướng "
+                 "cấp ngược qua dao liên lạc (Sw7/Sw9) · mũi tên cam lớn = mô hình đoán sai.",
                  "div", "m3d-legend lg-fault")
     unlock = (f'<button type="button" class="m3d-unlock" id="m3d-unlock">'
               f'{T("Tap to explore the 3D model", "Chạm để khám phá mô hình 3D")}</button>')
@@ -1193,9 +1193,9 @@ def model_section(d: dict) -> str:
                    ("The whole feeder, built from the study's own data. <b>Drag to rotate</b> and <b>click any zone, "
                     "switch or load column</b>: it lifts out of the model and the guide explains it. <b>Tour the "
                     "zones</b> walks through all 10; the <b>2D map</b> shows the same feeder as a flat drawing.",
-                    "Toàn bộ lưới, dựng từ chính dữ liệu của nghiên cứu. <b>Kéo để xoay</b> và <b>nhấp vào bất kỳ zone, "
+                    "Toàn bộ lưới, dựng từ chính dữ liệu của nghiên cứu. <b>Kéo để xoay</b> và <b>nhấp vào bất kỳ vùng, "
                     "dao hay cột tải nào</b>: phần đó nổi lên khỏi mô hình và nhân vật hướng dẫn sẽ giải thích. <b>Đi qua "
-                    "các zone</b> giới thiệu lần lượt cả 10 zone; <b>bản đồ 2D</b> vẽ cùng lưới đó dạng phẳng."), box)
+                    "các vùng</b> giới thiệu lần lượt cả 10 vùng; <b>bản đồ 2D</b> vẽ cùng lưới đó dạng phẳng."), box)
 
 
 def table(head: list[str], rows: list[list[str]], num_cols=frozenset()) -> str:
@@ -1262,7 +1262,7 @@ def oneline_figure(root=config.ROOT) -> str:
                + (" Nhấp vào bản vẽ để mở PDF khổ A3." if has_pdf else "")),
               "p", "note")
     return (f'<h3>{T("One-line diagram (AutoCAD)", "Sơ đồ một sợi (AutoCAD)")}</h3>'
-            + xbox("oneline", body) + note + f'<h3>{T("Zone table", "Bảng zone")}</h3>')
+            + xbox("oneline", body) + note + f'<h3>{T("Zone table", "Bảng vùng")}</h3>')
 
 
 def _feeder_oneline_links(root=config.ROOT) -> str:
@@ -1357,20 +1357,26 @@ def hourly_block(d: dict, v: dict, order: list[str]) -> str:
                 "A candidate tie pickup is rejected if any bus leaves 0.95–1.05 pu (<b>Undervoltage</b> / <b>Overvoltage</b>), exceeds 125% ampacity (<b>Line overload</b>), or fails to solve (<b>No convergence</b>); one check can trigger more than one reason.",
             ],
             [
-                "Mỗi con số là <b>số lần tính trào lưu bị loại trung bình mỗi giờ sự cố</b>, cộng gộp trên cả 10 zone sự cố.",
+                "Mỗi con số là <b>số lần tính trào lưu bị loại trung bình mỗi giờ sự cố</b>, cộng gộp trên cả 10 vùng sự cố.",
                 "Một phương án đóng tie bị loại nếu có bus ra ngoài 0.95–1.05 pu (<b>Thấp áp</b> / <b>Quá áp</b>), vượt 125% tải dây (<b>Quá tải dây</b>), hoặc không hội tụ (<b>Không hội tụ</b>); một lần kiểm tra có thể vi phạm nhiều lý do.",
             ],
         )
         + xbox("table-reasons", rtab)
         + TB(f'<ul class="kt">'
              f'<li><b>Voltage is the binding limit.</b> {cur_en}</li>'
-             f'<li><b>Sensitivity near {v["vmax"]} pu.</b> Decisions for {v["h_flips_en"]} sit within about one regulator tap '
-             f'of {v["vmax"]} pu, so they toggle between neighbouring load levels; {v["h_flag"]} of the {v["h_hours"]} hours '
+             + (f'<li><b>Sensitivity near {v["vmax"]} pu.</b> Decisions for {v["h_flips_en"]} sit within about one regulator tap '
+                f'of {v["vmax"]} pu, so they toggle between neighbouring load levels; ' if v["h_flips_any"] else
+                f'<li><b>Near {v["vmax"]} pu.</b> No zone has a decision that toggles between neighbouring load levels '
+                f'(each fault zone starts from the normal state); ')
+             + f'{v["h_flag"]} of the {v["h_hours"]} hours '
              f'fall on load levels where a state reaches {v["h_flag_v"]} pu (slightly above {v["vmax"]} pu).</li></ul>',
              f'<ul class="kt">'
              f'<li><b>Điện áp là giới hạn quyết định.</b> {cur_vi}</li>'
-             f'<li><b>Nhạy quanh ngưỡng {v["vmax"]} pu.</b> Quyết định cho {v["h_flips_vi"]} chỉ cách {v["vmax"]} pu '
-             f'khoảng một nấc điều áp nên bật/tắt giữa các mức tải sát nhau; {v["h_flag"]} trên {v["h_hours"]} giờ rơi vào '
+             + (f'<li><b>Nhạy quanh ngưỡng {v["vmax"]} pu.</b> Quyết định cho {v["h_flips_vi"]} chỉ cách {v["vmax"]} pu '
+                f'khoảng một nấc điều áp nên bật/tắt giữa các mức tải sát nhau; ' if v["h_flips_any"] else
+                f'<li><b>Quanh ngưỡng {v["vmax"]} pu.</b> Không vùng nào có quyết định bật/tắt giữa các mức tải sát nhau '
+                f'(mỗi vùng sự cố bắt đầu từ trạng thái bình thường); ')
+             + f'{v["h_flag"]} trên {v["h_hours"]} giờ rơi vào '
              f'mức tải có trạng thái chạm {v["h_flag_v"]} pu (vượt nhẹ {v["vmax"]} pu).</li></ul>',
              "div", "note"))
 
@@ -1525,7 +1531,7 @@ def transfer_block(d: dict, v: dict) -> str:
             f'<p class="chart-h">{T("IEEE 37-bus (4.8 kV underground ungrounded delta): strong on phase faults, breaks on zero-shot SLG", "IEEE 37-bus (cáp ngầm delta 4.8 kV không nối đất): tốt ở sự cố pha, gãy ở chạm đất SLG zero-shot")}</p>'
             + paired_hbar_chart(
                 i37, 1.0, pct, "IEEE 37-bus accuracy breakdown: phase faults vs SLG vs few-shot vs in-domain",
-                ("Per-node GBDT", "GBDT theo nút"), ("Zone-tree GNN / GATv2", "GNN cây zone / GATv2"),
+                ("Per-node GBDT", "GBDT theo nút"), ("Zone-tree GNN / GATv2", "GNN cây vùng / GATv2"),
                 ref=(0.8, "pass bar 80%", "ngưỡng đạt 80%"),
                 color_a="var(--axis)", color_b="var(--s2)",
             )
@@ -1613,7 +1619,7 @@ def transfer_block(d: dict, v: dict) -> str:
                   f'{pct(p3["few_shot"]["pct_20"]["models"]["per_node_gbdt"]["accuracy_mean"])} / {pct(p3["in_domain_upper_bound"]["per_node_gbdt"]["accuracy"])}',
                   p37_gbdt_zs, p37_gbdt_fs,
                   pct(p2["per_node_gbdt"]["missing_sensor_mean"]), pct(p3["zero_shot"]["per_node_gbdt"]["missing_sensor_mean"]), p37_gbdt_miss),
-            _zrow(T("Passive radial · Zone-tree GNN (2L)", "Hình tia thụ động · GNN cây zone (2 lớp)"),
+            _zrow(T("Passive radial · Zone-tree GNN (2L)", "Hình tia thụ động · GNN cây vùng (2 lớp)"),
                   pct(p2["gnn"]["accuracy"]), pct(p3["zero_shot"]["gnn"]["accuracy"]),
                   f'<b>{pct(p3["few_shot"]["pct_20"]["models"]["gnn"]["accuracy_mean"])}</b> / {pct(p3["in_domain_upper_bound"]["gnn"]["accuracy"])}',
                   p37_gnn_zs, p37_gnn_fs,
@@ -1642,7 +1648,7 @@ def transfer_block(d: dict, v: dict) -> str:
     b123, b34 = p2b["ieee123"], p2b["ieee34"]
     b37 = p2b_37["ieee37"] if p2b_37 else None
     bus_head = [
-        T("Stage-2 bus ranker (inside predicted zone)", "Bộ xếp hạng bus Stage 2 (trong zone dự đoán)"),
+        T("Stage-2 bus ranker (inside predicted zone)", "Bộ xếp hạng bus Stage 2 (trong vùng dự đoán)"),
         T("IEEE 123-bus top-1", "IEEE 123-bus top-1"), T("IEEE 123-bus top-3", "IEEE 123-bus top-3"),
         T("IEEE 34-bus top-1", "IEEE 34-bus top-1"), T("IEEE 34-bus top-3", "IEEE 34-bus top-3"),
     ]
@@ -1657,7 +1663,7 @@ def transfer_block(d: dict, v: dict) -> str:
         return f'{val}<small>{T("phase", "pha")} {pct(phase)}</small>'
 
     bus_rows = [
-        [T("Random bus in zone (baseline)", "Chọn ngẫu nhiên bus trong zone"),
+        [T("Random bus in zone (baseline)", "Chọn ngẫu nhiên bus trong vùng"),
          pct(b123["random_in_zone"]["top1"]), pct(b123["random_in_zone"]["top3"]),
          pct(b34["random_in_zone"]["top1"]), pct(b34["random_in_zone"]["top3"]),
          *([_b37_cell(b37["random_in_zone"]["top1"], b37["random_in_zone"]["phase_faults_top1"]),
@@ -1855,18 +1861,18 @@ def transfer_block(d: dict, v: dict) -> str:
                   f'OpenDSS simulations.'),
              emph(f'Bộ phân loại ở mục 2 gắn cứng với 10 thiết bị có tên của lưới IEEE 123-bus nên không chạy được trên '
                   f'lưới khác. Khi biểu diễn mỗi sự kiện thành <b>đồ thị dùng đại lượng tương đối</b> (mức thay đổi dòng '
-                  f'so với tải trước sự cố, điện áp per-unit, hướng dòng công suất và liên kết giữa các zone), model '
+                  f'so với tải trước sự cố, điện áp per-unit, hướng dòng công suất và liên kết giữa các vùng), mô hình '
                   f'<b>chỉ học trên IEEE 123-bus (4.16 kV)</b> có thể chạy thẳng trên <b>lưới IEEE 34-bus chưa từng thấy '
                   f'(24.9 kV, 7 dao đặt theo quy tắc nhánh ≥ 5% tải cố định trước)</b>{intro_37_vi}. Toàn bộ kết quả '
                   f'dưới đây là mô phỏng OpenDSS.'), "p", "note")
-        + f'<h4>{T("Zone transfer: passive radial vs active DER + reconfigured/looped grids", "Chuyển giao cấp zone: lưới hình tia thụ động so với lưới có DER + đổi cấu trúc/vòng kín")}</h4>'
+        + f'<h4>{T("Zone transfer: passive radial vs active DER + reconfigured/looped grids", "Chuyển giao cấp vùng: lưới hình tia thụ động so với lưới có DER + đổi cấu trúc/vòng kín")}</h4>'
         + howread_box(
             [
                 "<b>5-fold CV (123-bus)</b> tests on unseen buses of the training feeder; <b>zero-shot</b> freezes the 123-bus model and runs it unchanged on 34-bus or 37-bus; <b>20% few-shot / in-domain</b> fine-tunes on 20% of local buses vs trains from scratch on that feeder.",
                 "<b>FPR</b> (active rows) is the false-trip rate on non-fault events (capacitor switching, cloud drops, load steps) — <i>lower is better</i>. Sub-lines on 37-bus separate phase faults (<code>3PH/LL/LLG</code>) from ungrounded <code>SLG</code>.",
             ],
             [
-                "<b>CV 5 phần (123-bus)</b> kiểm tra trên bus chưa thấy của chính lưới học; <b>zero-shot</b> giữ nguyên model 123-bus chạy thẳng sang 34-bus hoặc 37-bus; <b>tinh chỉnh 20% / học tại chỗ</b> là tinh chỉnh bằng 20% bus lưới mới so với học từ đầu trên lưới đó.",
+                "<b>CV 5 phần (123-bus)</b> kiểm tra trên bus chưa thấy của chính lưới học; <b>zero-shot</b> giữ nguyên mô hình 123-bus chạy thẳng sang 34-bus hoặc 37-bus; <b>tinh chỉnh 20% / học tại chỗ</b> là tinh chỉnh bằng 20% bus lưới mới so với học từ đầu trên lưới đó.",
                 "<b>FPR</b> (hàng lưới chủ động) là tỉ lệ báo nhầm trên sự kiện không sự cố (đóng tụ, mây che, nhảy tải) — <i>càng thấp càng tốt</i>. Dòng phụ ở cột 37-bus tách riêng sự cố pha (<code>3PH/LL/LLG</code>) với chạm đất <code>SLG</code>.",
             ],
         )
@@ -1920,7 +1926,7 @@ def transfer_block(d: dict, v: dict) -> str:
             "Nguồn: results/feeders/feeder_maps.json (scripts/export_feeder_maps.py).") + '</figcaption>'
         + '</figure><script src="study/feeders.js?v=20261127e" defer></script>'
         + _feeder_oneline_links()
-        + f'<h4>{T("Stage 2: from predicted zone down to individual bus", "Stage 2: từ zone dự đoán xuống tới từng bus")}</h4>'
+        + f'<h4>{T("Stage 2: from predicted zone down to individual bus", "Stage 2: từ vùng dự đoán xuống tới từng bus")}</h4>'
         + xbox("table-bus-stage", t_bus)
         + (xbox("chart-bus-stage", f'<div class="chart">{bus_chart}</div>') if bus_chart else "")
         + TB(f'<ul class="kt">'
@@ -1948,7 +1954,7 @@ def transfer_block(d: dict, v: dict) -> str:
                 "<b>Pre-registered APS</b> (deterministic) is reported alongside post-hoc <b>randomized APS</b> (Romano et al. 2020) on the exact same probabilities and splits.",
             ],
             [
-                "Tập conformal liệt kê mọi zone (hoặc <code>NO_FAULT</code>) mà model chưa loại được ở mục tiêu 95%. <b>Độ phủ</b> là tỉ lệ sự kiện có đáp án đúng nằm trong tập (mục tiêu ≈ 95%).",
+                "Tập conformal liệt kê mọi vùng (hoặc <code>NO_FAULT</code>) mà mô hình chưa loại được ở mục tiêu 95%. <b>Độ phủ</b> là tỉ lệ sự kiện có đáp án đúng nằm trong tập (mục tiêu ≈ 95%).",
                 "<b>Số nhãn mỗi tập</b> đo độ mờ (càng nhỏ càng sắc nét). Chỉ <b>Tập 1 nhãn</b> mới cho phép tự đóng cắt; tập từ 2 nhãn trở lên chuyển cho điều độ viên. <b>Ca không sự cố bị cắt</b> càng gần 0% càng tốt.",
                 "<b>APS đăng ký trước</b> (xác định) được đặt cạnh <b>APS ngẫu nhiên</b> kiểm tra sau (Romano et al. 2020) trên cùng xác suất và cùng cách chia.",
             ],
@@ -1993,7 +1999,7 @@ def _multi_feeder_block(mfb: dict | None) -> str:
     mfb_head = [
         T("Feeder (OpenDSS official)", "Lưới phân phối (OpenDSS gốc)"),
         T("kV / Hz", "kV / Hz"),
-        T("Zones", "Số zone"),
+        T("Zones", "Số vùng"),
         T("Events", "Sự cố"),
         T("FPI", "FPI"),
         T("Zero-shot GBDT", "GBDT 0-shot"),
@@ -2053,7 +2059,7 @@ def _multi_feeder_block(mfb: dict | None) -> str:
     return (
         f'<h4>{T("Multi-feeder zero-shot evidence table (15 official IEEE & EPRI OpenDSS feeders, Kaggle 3-VM run)", "Bảng bằng chứng chuyển giao đa lưới (15 lưới chuẩn IEEE & EPRI OpenDSS, chạy 3 phiên Kaggle)")}</h4>'
         + read_guide("table-mfb") + t_mfb
-        + TB(emph(f'<b>Broader generalization proof (simulation only):</b> Using the exact frozen IEEE 123-bus models '
+        + TB(emph(f'<b>Broader generalization proof (OpenDSS test feeders):</b> Using the exact frozen IEEE 123-bus models '
                   f'(zero retraining) across <b>{n_unseen} unseen OpenDSS feeders</b> spanning 0.416–34.5 kV, 50 Hz & 60 Hz, '
                   f'and up to 6,058 buses / 18 zones, <b>{n_pass} of {n_unseen} unseen feeders pass zero-shot</b> — '
                   f'including 93.3% (GBDT) / 91.3% (GNN) on the 50 Hz European LV cable feeder (vs 60.3% FPI), '
@@ -2062,13 +2068,13 @@ def _multi_feeder_block(mfb: dict | None) -> str:
                   f'per-node GBDT whenever one sensor is offline (e.g., 94.3% vs 90.5% on 18-zone EPRI Ckt7). The only '
                   f'transfer breakdown is ungrounded 3-wire delta IEEE 37-bus SLG, while heavily meshed IEEE 342-Node '
                   f'(71 cycles) and non-converged IEEE 9500-Node are recorded as out-of-scope.'),
-             emph(f'<b>Bằng chứng tổng quát hóa đa lưới (thuần mô phỏng OpenDSS):</b> Dùng đúng cặp mô hình IEEE 123-bus '
+             emph(f'<b>Bằng chứng tổng quát hóa đa lưới (mô phỏng OpenDSS):</b> Dùng đúng cặp mô hình IEEE 123-bus '
                   f'đóng băng (không huấn luyện lại) chạy song song trên 3 máy ảo Kaggle qua <b>{n_unseen} lưới chưa từng thấy</b> '
-                  f'(0.416–34.5 kV, cả 50 Hz & 60 Hz, tới 6,058 bus / 18 zone), <b>{n_pass} trên {n_unseen} lưới đạt chuẩn zero-shot</b> — '
+                  f'(0.416–34.5 kV, cả 50 Hz & 60 Hz, tới 6,058 bus / 18 vùng), <b>{n_pass} trên {n_unseen} lưới đạt chuẩn zero-shot</b> — '
                   f'gồm 93.3% (GBDT) / 91.3% (GNN) trên lưới cáp hạ áp châu Âu 50 Hz (so với 60.3% FPI), '
                   f'99.8% / 99.0% trên lưới khổng lồ IEEE 8500-Node (so với 44.1% FPI), và 98.0%–99.7% trên cả 6 lưới thực tế '
-                  f'của EPRI (Ckt5, Ckt7, Ckt24, J1, K1, M1). Trên cả 6 lưới EPRI lớn, GNN cây zone đều vượt GBDT khi mất 1 cảm biến '
-                  f'(ví dụ 94.3% so với 90.5% trên EPRI Ckt7 18 zone). Điểm gãy duy nhất là sự cố chạm đất SLG trên lưới 3 dây delta '
+                  f'của EPRI (Ckt5, Ckt7, Ckt24, J1, K1, M1). Trên cả 6 lưới EPRI lớn, GNN cây vùng đều vượt GBDT khi mất 1 cảm biến '
+                  f'(ví dụ 94.3% so với 90.5% trên EPRI Ckt7 18 vùng). Điểm gãy duy nhất là sự cố chạm đất SLG trên lưới 3 dây delta '
                   f'không nối đất IEEE 37-bus; còn mạng mạch lưới IEEE 342-Node (71 vòng kín) và IEEE 9500-Node không hội tụ cơ sở '
                   f'được ghi nhận trung thực là ngoài phạm vi.'), "p", "note")
     )
@@ -2208,10 +2214,10 @@ def hif_fusion_block(d: dict, v: dict) -> str:
             '<div class="hif-banner">'
             + TB(f'<b>Results loaded from <code>results/hif_fusion/</code>{quick_en}.</b> '
                  f'Frozen Tier-1 model: <code>{src_s}</code> ({n_params} params, {n_bytes} B int8, threshold {thr_s}). '
-                 f'Simulation only — pre-committed H1–H4 verdicts from <code>research/hif-fusion/PLAN.md</code>:',
+                 f'OpenDSS &amp; Emanuel arc simulation — pre-committed H1–H4 verdicts from <code>research/hif-fusion/PLAN.md</code>:',
                  f'<b>Đã nạp kết quả từ <code>results/hif_fusion/</code>{quick_vi}.</b> '
                  f'Mô hình Tầng 1 đóng băng: <code>{src_s}</code> ({n_params} tham số, {n_bytes} B int8, ngưỡng {thr_s}). '
-                 f'Hoàn toàn là mô phỏng — kết quả đánh giá tiêu chí H1–H4 đã khóa trước trong <code>research/hif-fusion/PLAN.md</code>:',
+                 f'Mô phỏng OpenDSS &amp; hồ quang Emanuel — kết quả đánh giá tiêu chí H1–H4 đã khóa trước trong <code>research/hif-fusion/PLAN.md</code>:',
                  "div")
             + chip_row + "</div>"
         )
@@ -2437,7 +2443,7 @@ def hif_fusion_block(d: dict, v: dict) -> str:
         + xbox("table-hif-disturbances", t_dist)
         + _hif_real_block(d, v)
         + TB(f'<p class="kt-h"><b>Simulation and hardware limits</b></p><ul class="kt">'
-             f'<li><b>Simulation only on both tiers:</b> the 5 Emanuel two-diode arc surfaces, 7 background disturbances, '
+             f'<li><b>Simulated waveforms on both tiers:</b> the 5 Emanuel two-diode arc surfaces, 7 background disturbances, '
              f'and the harmonic split laid over OpenDSS phasors are simulated — not utility field oscillograms and not EMTP '
              f'electromagnetic transients (no traveling waves, CT saturation, or ESP32 ADC nonlinearity).</li>'
              f'<li><b>Hardware requirement:</b> real deployment requires edge IEDs / ESP32-S3-class sensors sampling residual '
@@ -2446,7 +2452,7 @@ def hif_fusion_block(d: dict, v: dict) -> str:
              f'<li><b>Real-arc domain gap:</b> real vegetation/soil arcs are steadier and less asymmetric than synthetic '
              f'Emanuel arcs, so simulated 200–400 Ω gains are an upper bound until validated on real utility recordings.</li></ul>',
              f'<p class="kt-h"><b>Lưu ý trung thực về mô phỏng &amp; phần cứng</b></p><ul class="kt">'
-             f'<li><b>Thuần mô phỏng ở cả hai tầng:</b> 5 bề mặt hồ quang Emanuel, 7 nhiễu nền và chồng chất sóng hài bán tĩnh '
+             f'<li><b>Mô phỏng ở cả hai tầng:</b> 5 bề mặt hồ quang Emanuel, 7 nhiễu nền và chồng chất sóng hài bán tĩnh '
              f'trên OpenDSS đều là mô phỏng — không phải dao động ký thực địa và không phải EMTP quá độ điện từ (chưa có sóng '
              f'lan truyền, bão hòa lõi CT hay phi tuyến ADC ESP32).</li>'
              f'<li><b>Yêu cầu phần cứng:</b> triển khai thật cần IED hoặc nút cảm biến cỡ ESP32-S3 lấy mẫu dòng dư ở '
@@ -2952,8 +2958,8 @@ def _hif_real_block(d: dict, v: dict) -> str:
         '<div class="hif-honest">'
         + TB(
             '<p class="kt-h"><b>Simulation note (Branch 10 realistic HIF-Fusion)</b></p><ul class="kt">'
-            '<li><b>100% simulation waveforms &amp; noise:</b> Emanuel two-diode arcs (5 contact surfaces, intermittent '
-            '<code>arc_duty</code>), background loads, zone load drift, and CT/PT errors remain <b>100% simulation</b> — not utility '
+            '<li><b>Simulated waveforms &amp; noise:</b> Emanuel two-diode arcs (5 contact surfaces, intermittent '
+            '<code>arc_duty</code>), background loads, zone load drift, and CT/PT errors are <b>simulated</b> — not utility '
             'field oscillograms and not EMTP transients.</li>'
             '<li><b>Verbatim R1–R4 verdicts:</b> every number and status above is read directly from '
             '<code>results/hif_fusion_realistic/*.json</code>, including any <code>PARTIAL</code> / <code>FAIL</code> / '
@@ -2963,8 +2969,8 @@ def _hif_real_block(d: dict, v: dict) -> str:
             'from <b>94.7%</b> (simulated Emanuel) to <b>56.0%</b> zero-shot (0.0% background FA) — simulated recovery '
             'is an upper bound; field proof is still missing.</li>' + veh_en + '</ul>',
             '<p class="kt-h"><b>Ghi chú trung thực (HIF-Fusion thực tế Nhánh 10)</b></p><ul class="kt">'
-            '<li><b>Mô phỏng 100% dạng sóng &amp; nhiễu:</b> hồ quang hai diode Emanuel (5 bề mặt, chu kỳ dẫn chập chờn '
-            '<code>arc_duty</code>), tải nền, trôi tải theo zone và sai số CT/PT đều là <b>mô phỏng 100%</b> — không phải dao động '
+            '<li><b>Dạng sóng &amp; nhiễu mô phỏng:</b> hồ quang hai diode Emanuel (5 bề mặt, chu kỳ dẫn chập chờn '
+            '<code>arc_duty</code>), tải nền, trôi tải theo vùng và sai số CT/PT đều được <b>mô phỏng</b> — không phải dao động '
             'ký thực địa và không phải quá độ EMTP.</li>'
             '<li><b>Kết luận R1–R4 nguyên vẹn:</b> mọi con số và trạng thái phía trên đọc trực tiếp từ '
             '<code>results/hif_fusion_realistic/*.json</code>, kể cả nhánh <code>PARTIAL</code> / <code>FAIL</code> / '
@@ -3180,7 +3186,7 @@ def comtrade_block(d: dict, v: dict) -> str:
         + f'<span>{T("Parses ASCII or BINARY (1999/2013), applies a·x + b and primary/secondary CT/PT ratios, and maps Va/Vb/Vc, Ia/Ib/Ic, In at 50 or 60 Hz.", "Đọc ASCII hoặc BINARY (1999/2013), áp hệ số a·x + b cùng tỉ số CT/PT sơ/thứ cấp, tự ghép kênh Va/Vb/Vc, Ia/Ib/Ic, In ở cả 50 Hz và 60 Hz.")}</span></li>'
         + f'<li><b>{T("Extract pre- and post-fault phasors (1-cycle DFT)", "Tính phasor trước và sau sự cố (DFT 1 chu kỳ)")}</b>'
         + f'<span>{T("Finds fault onset (trigger timestamp or waveform jump), runs a 1-cycle DFT before and after the fault, and computes RMS currents, voltages, zero/negative-sequence currents and pre→post deltas.", "Xác định mốc sự cố (theo trigger hoặc bước nhảy sóng), chạy DFT 1 chu kỳ trước và sau sự cố để lấy dòng/áp hiệu dụng, dòng thứ tự không/nghịch và độ thay đổi trước→sau.")}</span></li>'
-        + f'<li><b>{T("Pack into the exact model feature schema", "Đổi sang đúng khuôn đặc trưng của model")}</b>'
+        + f'<li><b>{T("Pack into the exact model feature schema", "Đổi sang đúng khuôn đặc trưng của mô hình")}</b>'
         + f'<span>{T("Outputs the exact columns used by Tier-2 GBDT (15/device, NaN if a switch is missing), Cross-Feeder Transfer (21/node), Active-Grid (26/node), plus the 16-feature Tier-1 HIF bridge when duration ≥ 8 cycles.", "Xuất đúng các cột của Tier-2 GBDT (15 đặc trưng/thiết bị, tự điền NaN nếu thiếu dao), Transfer (21/nút), Active-Grid (26/nút), và cầu nối 16 đặc trưng Tầng 1 HIF khi đủ ≥ 8 chu kỳ.")}</span></li>'
         + '</ol>'
     )
@@ -3221,7 +3227,7 @@ def comtrade_block(d: dict, v: dict) -> str:
     honest = (
         '<div class="hif-honest">'
         + TB(
-            f'<b>Scope (public samples &amp; simulation only):</b> Verified on <b>{cnt["public_samples"]}</b> '
+            f'<b>Scope (public samples &amp; simulated round-trips):</b> Verified on <b>{cnt["public_samples"]}</b> '
             f'public open-source COMTRADE files from external grids and <b>{sim_n}</b> simulated round-trip records '
             f'(OpenDSS, LTspice, synthetic HIF) — <b>{cnt["total_passed"]}/{cnt["total_verified"]} passed</b>. No '
             f'utility field fault dataset has been evaluated yet. A single relay file populates only '
@@ -3238,8 +3244,8 @@ def comtrade_block(d: dict, v: dict) -> str:
             f'<b>{cnt["total_passed"]}/{cnt["total_verified"]}</b>. Chưa đánh giá trên dữ liệu sự cố thật của điện '
             f'lực. Một thiết bị đơn lẻ chỉ điền '
             f'<b>{demo["single_device_finite_tier2"]}/{demo["all_10_devices_finite_tier2"]}</b> đặc trưng Tier-2; '
-            f'muốn định vị zone đáng tin cần bản ghi đồng bộ từ nhiều dao trên cùng tuyến (đủ 10 thiết bị khôi phục '
-            f'đúng zone <b>{esc(demo["all_10_devices_tier2_pred"])}</b> với độ tự tin '
+            f'muốn định vị vùng đáng tin cần bản ghi đồng bộ từ nhiều dao trên cùng tuyến (đủ 10 thiết bị khôi phục '
+            f'đúng vùng <b>{esc(demo["all_10_devices_tier2_pred"])}</b> với độ tự tin '
             f'<b>{pct(demo["all_10_devices_tier2_conf"])}</b> trong ca OpenDSS). Khi xin được file '
             f'<code>.cfg</code>/<code>.dat</code> thật, chỉ cần thả trực tiếp vào lệnh '
             f'<code>scripts/comtrade_ingest.py</code>. '
@@ -3276,14 +3282,14 @@ def checks(d: dict) -> list[str]:
         status("good" if rs["all_final_states_within_limits"] else "critical",
                ("Every restored feeder stays within limits", "Mọi phương án khôi phục đều trong giới hạn"),
                ("0.95–1.05 pu at every energized node and no line above its emergency rating, for all 10 fault zones",
-                "0.95–1.05 pu ở mọi nút có điện và không đường dây nào vượt định mức khẩn cấp, cho cả 10 zone sự cố")),
+                "0.95–1.05 pu ở mọi nút có điện và không đường dây nào vượt định mức khẩn cấp, cho cả 10 vùng sự cố")),
         status("good" if rs["all_radial"] else "critical",
                ("Every switching plan keeps the feeder radial", "Mọi phương án đóng cắt đều giữ lưới hình tia"),
                ("no loops after the ties close", "không tạo vòng kín sau khi đóng tie")),
         status("good" if full > fpi else "critical",
                ("ML beats the conventional method", "ML tốt hơn phương pháp truyền thống"),
                (f"{pct(full)} vs {pct(fpi)} of faults placed in the right zone",
-                f"{pct(full)} so với {pct(fpi)} số sự cố được xác định đúng zone")),
+                f"{pct(full)} so với {pct(fpi)} số sự cố được xác định đúng vùng")),
     ]
     r400 = fl["ml_full"]["slg_by_resistance"]["400.0"]
     s2l = d.get("s2l")
@@ -3409,7 +3415,7 @@ def _prov_scope(prod: str, d: dict) -> str:
     p3_37, p2b_37 = d.get("p3_37"), d.get("p2b_37")
     if prod == "run":
         return T(f'{num(m["dataset"]["rows"])} faults · {m["base_case"]["zones"]} zones',
-                 f'{num(m["dataset"]["rows"])} sự cố · {m["base_case"]["zones"]} zone')
+                 f'{num(m["dataset"]["rows"])} sự cố · {m["base_case"]["zones"]} vùng')
     if prod == "error_analysis" and ea:
         return T(f'{num(ea["faults"])} faults · {num(ea["ml_errors"])} errors',
                  f'{num(ea["faults"])} sự cố · {num(ea["ml_errors"])} lỗi')
@@ -3643,7 +3649,7 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
                    f'10/10 plans within {v["vmin"]}–{v["vmax"]} pu & radial; {v["kw_back"]}/{v["kw_dark"]} kW restored '
                    f'(−{v["kwmin"]}% kW·min under assumed switching times).'),
               emph(f'ML đạt {v["acc"]} so với FPI {v["acc_fpi"]} trên {v["faults"]} sự cố (CV 5 phần tách bus; '
-                   f'hồ quang chập chờn SLG ≥ 100 Ω, tải biến động theo zone + trôi tải, lệch CT/PT + sàn 0.5 A); '
+                   f'hồ quang chập chờn SLG ≥ 100 Ω, tải biến động theo vùng + trôi tải, lệch CT/PT + sàn 0.5 A); '
                    f'10/10 phương án trong {v["vmin"]}–{v["vmax"]} pu & hình tia; cấp lại {v["kw_back"]}/{v["kw_dark"]} kW '
                    f'(−{v["kwmin"]}% kW·phút theo thời gian đóng cắt giả định).')),
             T(emph(f'{v.get("slg_hi", "–")}/{v.get("errors", "–")} errors ({v.get("slg_hi_share", "–")}) are SLG ≥ 200 Ω '
@@ -3660,7 +3666,7 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
                    f'(0.416–34.5 kV, 50/60 Hz, up to 6,058 buses / 18 zones): 50 Hz EU-LV 93.3%/91.3%, IEEE 8500-Node '
                    f'99.8%/99.0%, and all 6 EPRI feeders 98.0%–99.7%.'),
               emph(f'Mô hình IEEE 123-bus đóng băng đạt chuẩn trên <b>{n_pass_mfb}/{n_unseen_mfb}</b> lưới OpenDSS chưa thấy '
-                   f'(0.416–34.5 kV, 50/60 Hz, tới 6,058 bus / 18 zone): lưới hạ áp châu Âu 50 Hz 93.3%/91.3%, '
+                   f'(0.416–34.5 kV, 50/60 Hz, tới 6,058 bus / 18 vùng): lưới hạ áp châu Âu 50 Hz 93.3%/91.3%, '
                    f'IEEE 8500-Node 99.8%/99.0% và cả 6 lưới EPRI 98.0%–99.7%.')),
             T("3 circuits logged as out-of-scope: heavily meshed IEEE 342-Node (71 cycles), non-converged IEEE 9500-Node, and absent CIGRE MV.",
               "3 lưới ghi nhận trung thực là ngoài phạm vi: mạng mạch lưới IEEE 342-Node (71 vòng kín), IEEE 9500-Node không hội tụ OpenDSS và CIGRE MV không có trong kho chuẩn."),
@@ -3669,8 +3675,8 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
             f'<span class="chip good">✓ {T("PASS (H1–H4)", "ĐẠT (H1–H4)")}</span>',
             f'<b>{T("Two-Tier Edge HIF-Sensor → Graph FLISR", "Kiến trúc 2 tầng Edge HIF-Sensor → Graph FLISR")}</b>',
             T(hif_ev_en, hif_ev_vi),
-            T("Simulation only (Emanuel arcs, no EMTP/CT saturation); field deployment requires ≥ 15.36 kHz edge sensing + ~2 kHz anti-alias filter per switch (not legacy 60 Hz SCADA).",
-              "Thuần mô phỏng (hồ quang Emanuel, chưa có EMTP/bão hòa CT); triển khai thật cần cảm biến biên ≥ 15.36 kHz + lọc chống răng cưa ~2 kHz tại từng dao (SCADA 60 Hz cũ không cung cấp được)."),
+            T("OpenDSS & Emanuel arc simulation (no EMTP/CT saturation); field deployment requires ≥ 15.36 kHz edge sensing + ~2 kHz anti-alias filter per switch (not legacy 60 Hz SCADA).",
+              "Mô phỏng OpenDSS & hồ quang Emanuel (chưa có EMTP/bão hòa CT); triển khai thật cần cảm biến biên ≥ 15.36 kHz + lọc chống răng cưa ~2 kHz tại từng dao (SCADA 60 Hz cũ không cung cấp được)."),
         ],
     ]
     hr_ev = d.get("hif_real") or {}
@@ -3693,9 +3699,9 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
             f'<span class="chip {chip_cls}">{esc(chip_lbl)}</span>',
             f'<b>{T("Branch-10 Realistic HIF-Fusion (R1–R4)", "HIF-Fusion thực tế Nhánh 10 (R1–R4)")}</b>',
             T(emph(f'On Branch-10 intermittent arcing + zone load drift + CT/PT noise (IEEE 123-bus), SLG 400 Ω recovers: {r_sum_s}.'),
-              emph(f'Trên hồ quang chập chờn + trôi tải zone + nhiễu CT/PT Nhánh 10 (IEEE 123-bus), SLG 400 Ω hồi phục: {r_sum_s}.')),
-            T("Simulation only (Emanuel 2-diode arcs + simulated background loads); reported verbatim including any PARTIAL / FAIL / NOT_RUN_YET criteria.",
-              "Thuần mô phỏng (hồ quang Emanuel 2 diode + tải nền mô phỏng); báo cáo nguyên vẹn kể cả các tiêu chí PARTIAL / FAIL / NOT_RUN_YET."),
+              emph(f'Trên hồ quang chập chờn + trôi tải vùng + nhiễu CT/PT Nhánh 10 (IEEE 123-bus), SLG 400 Ω hồi phục: {r_sum_s}.')),
+            T("OpenDSS & Emanuel 2-diode arc simulation (+ simulated background loads); reported verbatim including any PARTIAL / FAIL / NOT_RUN_YET criteria.",
+              "Mô phỏng OpenDSS & hồ quang Emanuel 2 diode (+ tải nền mô phỏng); báo cáo nguyên vẹn kể cả các tiêu chí PARTIAL / FAIL / NOT_RUN_YET."),
         ])
     honesty_rows += [
         [
@@ -3736,13 +3742,13 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
                    f'({v.get("ag_pd_size", "–")} labels/set); frozen 123-bus <code>q̂</code> misses 95% on unseen 34-bus '
                    f'({v.get("ag_pr_zs34", "–")}) & 37-bus ({v.get("ag_pr_zs37", "–")}) without local calibration.'),
               emph(f'<code>BusGraphGNN</code> thua phương pháp vật lý trên 123-bus ({v.get("tr_b123_gnn3", "–")} so với {v.get("tr_b123_top3", "–")}); '
-                   f'hai nhánh song song có ΔX₁ = 0.000 Ω không thể tách bằng cảm biến đầu zone. <code>aps_det</code> đăng ký trước bị bão hòa '
+                   f'hai nhánh song song có ΔX₁ = 0.000 Ω không thể tách bằng cảm biến đầu vùng. <code>aps_det</code> đăng ký trước bị bão hòa '
                    f'({v.get("ag_pd_size", "–")} nhãn/tập); ngưỡng <code>q̂</code> từ 123-bus không giữ được 95% trên 34-bus '
                    f'({v.get("ag_pr_zs34", "–")}) và 37-bus ({v.get("ag_pr_zs37", "–")}) nếu không hiệu chỉnh tại lưới đích.')),
         ],
         [
             f'<span class="chip warning">! {T("SCOPE LIMIT", "GIỚI HẠN PHẠM VI")}</span>',
-            f'<b>{T("Simulation Only · No Live Utility SCADA", "Thuần mô phỏng · Không nối SCADA thật")}</b>',
+            f'<b>{T("Simulation Scope · No Live Utility SCADA", "Phạm vi mô phỏng · Không nối SCADA thật")}</b>',
             T("Every feeder, fault, LTspice waveform, and Wokwi ESP32 panel replay is reproducible from open-source code and published JSON/CSV outputs.",
               "Mọi lưới điện, sự cố, dạng sóng LTspice và bảng điều khiển ESP32 Wokwi đều tái tạo được từ mã nguồn mở và file JSON/CSV công khai."),
             T("Zero field utility event recordings; MQTT ran end-to-end only with the simulated Wokwi panel (TimescaleDB ingestion path not run end-to-end); hourly restoration uses regional PJM AEP load shape (no single-feeder measurements).",
@@ -3796,10 +3802,10 @@ def evidence_block(d: dict, v: dict, pub_files: list) -> str:
         f'<a class="anchor" href="#evidence" aria-label="Link to this section">#</a></h2>'
         + TB(emph(f'Built directly from all <b>{n_man}</b> {term("provenance", "SHA-256 provenance")} manifests in '
                   f'<code>results/provenance/*.json</code> ({n_files} result files) — zero hand-typed numbers. '
-                  f'Every experiment is <b>simulation only</b>; failures and domain gaps are reported right beside passing criteria.'),
+                  f'Feeder experiments run in <b>OpenDSS / LTspice simulation</b> (paired with offline public-dataset checks); failures and domain gaps are reported right beside passing criteria.'),
              emph(f'Dựng trực tiếp từ toàn bộ <b>{n_man}</b> manifest {term("provenance", "chứng thực SHA-256", "chứng thực SHA-256")} '
                   f'trong <code>results/provenance/*.json</code> ({n_files} file kết quả) — không gõ tay số liệu. '
-                  f'Mọi thí nghiệm đều là <b>mô phỏng</b>; các ca thất bại và khoảng cách miền được báo cáo trung thực ngay cạnh tiêu chí đạt.'),
+                  f'Các thí nghiệm lưới chạy bằng <b>mô phỏng OpenDSS / LTspice</b> (kèm kiểm chứng ngoại tuyến trên dữ liệu công khai); các ca thất bại và khoảng cách miền được báo cáo trung thực ngay cạnh tiêu chí đạt.'),
              "p", "how")
         + strip
         + deep_box(
@@ -3870,7 +3876,8 @@ def numbers(d: dict) -> dict:
             "h_mult_min": f'{yr["mult_min"]:.2f}', "h_mult_mean": f'{yr["mult_mean"]:.2f}',
             "h_flag": num(lim["hours"]), "h_flag_v": f'{lim["max_vmax_pu"]:.4f}' if lim["max_vmax_pu"] else "–",
             "h_flips_en": both(flips, "and") if flips else "no zone",
-            "h_flips_vi": both(flips, "và") if flips else "không zone nào",
+            "h_flips_vi": both(flips, "và") if flips else "không vùng nào",
+            "h_flips_any": bool(flips),
         })
     sp = d["sp"]
     if sp:
@@ -4314,7 +4321,7 @@ def about_block(d: dict) -> str:
     The only number is read from results/transfer/multi_feeder_benchmark.json (counts)."""
     n_unseen = ((d.get("mf") or {}).get("counts") or {}).get("total_unseen_evaluated")
     other_en = (f" and on {n_unseen} other test feeders it never trained on" if n_unseen else "")
-    other_vi = (f" và trên {n_unseen} lưới thử nghiệm khác mà model chưa từng học" if n_unseen else "")
+    other_vi = (f" và trên {n_unseen} lưới thử nghiệm khác mà mô hình chưa từng học" if n_unseen else "")
     paths = [
         ("#health", ("This report", "Báo cáo này"),
          ("Every number of the latest run: headline values, checks, charts, the 3D feeder and a Q&amp;A. "
@@ -4346,11 +4353,11 @@ def about_block(d: dict) -> str:
              f'distribution feeder: when a fault happens, <b>which switching zone holds it</b>, and <b>how much healthy '
              f'load can be switched back on</b> without breaking voltage and current limits?',
              f'Một nghiên cứu mô phỏng của sinh viên Chau Nguyen (ngành kỹ thuật điện). Dự án trả lời hai câu hỏi về '
-             f'một tuyến phân phối: khi có sự cố, <b>sự cố nằm ở zone đóng cắt nào</b>, và <b>có thể cấp điện lại cho '
+             f'một tuyến phân phối: khi có sự cố, <b>sự cố nằm ở vùng đóng cắt nào</b>, và <b>có thể cấp điện lại cho '
              f'bao nhiêu phụ tải còn lành</b> mà không vượt giới hạn điện áp và dòng điện?', "p")
         + TB(f'The models are tested on buses they never saw in training{other_en}. Every result comes from '
              f'{term("opendss")} simulation of IEEE and EPRI test feeders.',
-             f'Model được kiểm tra trên các nút chưa từng thấy khi huấn luyện{other_vi}. Mọi kết quả đến từ mô phỏng '
+             f'Mô hình được kiểm tra trên các nút chưa từng thấy khi huấn luyện{other_vi}. Mọi kết quả đến từ mô phỏng '
              f'{term("opendss")} trên các lưới thử nghiệm IEEE và EPRI.', "p")
         + '</div><div class="about-read">'
         + f'<h3>{T("Where to start", "Nên đọc gì trước")}</h3><ol class="about-paths">{items}</ol>'
@@ -4367,7 +4374,7 @@ def monitor_card() -> str:
           "Điều độ, đội sửa chữa, kỹ sư hoặc quản lý. Mỗi vai có màn hình riêng.")),
         (("Open a fault", "Mở một sự cố"),
          ("The map rings the zone the ML model points to, with its confidence.",
-          "Bản đồ khoanh zone mà mô hình ML chỉ ra, kèm độ tin cậy.")),
+          "Bản đồ khoanh vùng mà mô hình ML chỉ ra, kèm độ tin cậy.")),
         (("Follow “How to handle”", "Làm theo “How to handle”"),
          ("The highlighted box lists your steps. The map shows switches opening and load coming back.",
           "Ô được tô nổi liệt kê từng bước. Bản đồ cho thấy dao mở ra và tải được cấp điện lại.")),
@@ -4386,7 +4393,7 @@ def monitor_card() -> str:
         + TB("A practice control-room screen built from this study. It shows what each person in an outage does "
              "with the model's answer: who confirms the zone, who opens which switch, who patrols the line.",
              "Một màn hình phòng điều khiển để luyện tập, dựng từ kết quả của nghiên cứu này. Nó cho thấy mỗi người "
-             "trong một vụ mất điện làm gì với câu trả lời của mô hình: ai xác nhận zone, ai mở dao nào, ai đi dò "
+             "trong một vụ mất điện làm gì với câu trả lời của mô hình: ai xác nhận vùng, ai mở dao nào, ai đi dò "
              "đường dây.", "p", "mc-p")
         + f'<ol class="mc-steps">{lis}</ol>'
         + TB(f"<b>Note:</b> {src_en}. Demo only: sign-in has no password and nothing here is connected to real "
@@ -4400,7 +4407,7 @@ def story_section(v: dict) -> str:
     bands, zones, patrols = [], [], []
     for z, a, b, lat, stub in SK_ZONES:
         bands.append(f'<g class="sk-band" data-z="{z}"><rect x="{a - 7}" y="26" width="{b - a + 14}" height="174" rx="10"/>'
-                     + svg_text((a + b) / 2, 193, f"Zone {z}", f"Zone {z}", "sk-zl", "middle") + "</g>")
+                     + svg_text((a + b) / 2, 193, f"Zone {z}", f"Vùng {z}", "sk-zl", "middle") + "</g>")
         g, p = _sk_zone(z, a, b, lat, stub)
         zones.append(g)
         patrols.append(p)
@@ -4425,11 +4432,11 @@ def story_section(v: dict) -> str:
           '<path class="sk-bolt" d="M398 61L387 80H395L390 96L405 74H397L402 61Z"/></g>'
         + f'<g class="sk-ml">{data}<rect class="sk-chip" x="240" y="2" width="180" height="24" rx="12"/>'
         + svg_text(254, 19, "ML model", "Mô hình ML", "sk-chipt")
-        + svg_text(408, 19, "→ zone C", "→ zone C", "sk-chipt sk-res", "end") + "</g>"
+        + svg_text(408, 19, "→ zone C", "→ vùng C", "sk-chipt sk-res", "end") + "</g>"
         + '<g class="sk-truck"><rect x="0" y="203" width="22" height="13" rx="2"/><rect x="22" y="207" width="9" height="9" rx="2"/>'
           '<circle cx="6" cy="218" r="3.2"/><circle cx="25" cy="218" r="3.2"/>'
         + svg_text(38, 215, f"Patrol all {v['patrol_none']} kft", f"Dò hết {v['patrol_none']} kft", "sk-tl tl-all")
-        + svg_text(38, 215, f"Patrol only zone C: {v['patrol_ml']} kft", f"Chỉ dò zone C: {v['patrol_ml']} kft",
+        + svg_text(38, 215, f"Patrol only zone C: {v['patrol_ml']} kft", f"Chỉ dò vùng C: {v['patrol_ml']} kft",
                    "sk-tl tl-one") + "</g>"
         + "</svg>")
 
@@ -4437,32 +4444,32 @@ def story_section(v: dict) -> str:
         (("Fault", "Sự cố"), ("A fault hits one line", "Sự cố xảy ra trên một nhánh"),
          ("A tree branch touches a line in one zone of the feeder. The study uses the IEEE 123-bus feeder, "
           "split into 10 zones by its switches; this sketch shows 4.",
-          "Một cành cây chạm vào dây ở một zone của tuyến. Nghiên cứu dùng tuyến IEEE 123-bus, chia thành 10 zone "
+          "Một cành cây chạm vào dây ở một vùng của tuyến. Nghiên cứu dùng tuyến IEEE 123-bus, chia thành 10 vùng "
           "theo các dao cắt; hình này vẽ gọn còn 4.")),
         (("Blackout", "Mất điện"), ("The whole feeder goes dark", "Cả tuyến mất điện"),
          (f"Recloser Sw1 at the substation trips and locks out. Nobody knows where the fault is, so a crew would "
           f"have to patrol all {v['patrol_none']} kft of line.",
           f"Recloser Sw1 ở đầu tuyến cắt và khóa lại. Không ai biết sự cố nằm ở đâu, nên đội sửa chữa phải dò hết "
           f"{v['patrol_none']} kft đường dây.")),
-        (("Find the zone", "Tìm zone lỗi"), ("The model names the faulted zone", "Mô hình chỉ ra zone bị sự cố"),
+        (("Find the zone", "Tìm vùng lỗi"), ("The model names the faulted zone", "Mô hình chỉ ra vùng bị sự cố"),
          (f"Machine learning reads the currents and voltages the switches recorded and names the zone. On "
           f"{v['faults']} simulated faults it was right {v['acc']} of the time, tested on buses it never trained on. "
           f"Conventional fault indicators: {v['acc_fpi']}.",
-          f"Mô hình machine learning đọc dòng điện và điện áp mà các dao đã ghi lại rồi chỉ ra zone. Trên "
+          f"Mô hình machine learning đọc dòng điện và điện áp mà các dao đã ghi lại rồi chỉ ra vùng. Trên "
           f"{v['faults']} sự cố mô phỏng, mô hình đúng {v['acc']}, kiểm tra trên những nút chưa từng thấy khi học. "
           f"Bộ chỉ báo sự cố truyền thống: {v['acc_fpi']}.")),
-        (("Isolate &amp; restore", "Cô lập &amp; cấp lại"), ("Cut it out, power the rest", "Cô lập zone lỗi, cấp điện phần còn lại"),
+        (("Isolate &amp; restore", "Cô lập &amp; cấp lại"), ("Cut it out, power the rest", "Cô lập vùng lỗi, cấp điện phần còn lại"),
          (f"The switches on both sides of the zone open. Sw1 closes again for the zones before it, and the tie "
           f"switch feeds the zones after it from the next feeder, but only if a power flow keeps every voltage within "
           f"{v['vmin']}–{v['vmax']} pu and no line overloads.",
-          f"Hai dao hai bên zone lỗi mở ra. Sw1 đóng lại cấp điện cho các zone phía trước; dao liên lạc (tie) lấy điện "
-          f"từ tuyến bên cạnh cho các zone phía sau, nhưng chỉ khi tính power flow cho thấy mọi điện áp vẫn trong "
+          f"Hai dao hai bên vùng lỗi mở ra. Sw1 đóng lại cấp điện cho các vùng phía trước; dao liên lạc (tie) lấy điện "
+          f"từ tuyến bên cạnh cho các vùng phía sau, nhưng chỉ khi tính power flow cho thấy mọi điện áp vẫn trong "
           f"{v['vmin']}–{v['vmax']} pu và không đường dây nào quá tải.")),
         (("Fix it fast", "Sửa nhanh"), ("The crew goes straight there", "Đội sửa chữa đi thẳng tới chỗ lỗi"),
          (f"The crew patrols only the named zone: {v['patrol_ml']} kft on average, down from {v['patrol_none']} kft. "
           f"Customer outage, counted in interrupted kW-minutes, falls {v['kwmin']}% (simulated, with assumed "
           f"switching times).",
-          f"Đội chỉ cần dò zone được chỉ ra: trung bình {v['patrol_ml']} kft thay vì {v['patrol_none']} kft. Mức mất "
+          f"Đội chỉ cần dò vùng được chỉ ra: trung bình {v['patrol_ml']} kft thay vì {v['patrol_none']} kft. Mức mất "
           f"điện của khách hàng, tính bằng kW-phút bị gián đoạn, giảm {v['kwmin']}% (mô phỏng, với thời gian thao tác "
           f"giả định).")),
     ]
@@ -4473,9 +4480,9 @@ def story_section(v: dict) -> str:
                    for i, (_, title, text) in enumerate(steps))
     nxt = [
         ("#model", "", ("3D model", "Mô hình 3D"),
-         ("The real 123-bus feeder: click a zone, replay any fault", "Tuyến 123-bus thật: nhấp vào zone, xem lại bất kỳ sự cố nào")),
+         ("The real 123-bus feeder: click a zone, replay any fault", "Tuyến 123-bus thật: nhấp vào vùng, xem lại bất kỳ sự cố nào")),
         ("#location", "", ("Fault location", "Định vị sự cố"),
-         ("How often each method names the right zone, and where it misses", "Mỗi cách tìm đúng zone bao nhiêu lần, sai ở đâu")),
+         ("How often each method names the right zone, and where it misses", "Mỗi cách tìm đúng vùng bao nhiêu lần, sai ở đâu")),
         ("#restoration", "", ("Restoration", "Khôi phục"),
          ("Which ties close and how much load comes back", "Dao liên lạc nào đóng và cấp lại được bao nhiêu tải")),
         ("monitor/", "mon", ("Monitor", "Giám sát"),
@@ -4492,7 +4499,7 @@ def story_section(v: dict) -> str:
               f'<span><i class="lg-dead"></i>{T("no power", "mất điện")}</span>'
               f'<span><i class="lg-sw"></i>{T("switch closed", "dao đóng")}</span>'
               f'<span><i class="lg-sw open"></i>{T("switch open", "dao mở")}</span>'
-              f'<span class="lg-note">{T("Sketch: 4 of the 10 zones", "Hình minh họa: 4 trong 10 zone")}</span>')
+              f'<span class="lg-note">{T("Sketch: 4 of the 10 zones", "Hình minh họa: 4 trong 10 vùng")}</span>')
     return (
         '<div class="story paused" id="story" data-step="1" role="region" aria-labelledby="story-h">'
         + '<div class="story-head"><div>'
@@ -4523,7 +4530,7 @@ def build() -> None:
     mins = f'{t["automated"]} / {t["manual"]} / {t["repair"]}'
 
     tiles = "".join([
-        tile(T("Fault zone found", "Tìm đúng zone sự cố"), v["acc"],
+        tile(T("Fault zone found", "Tìm đúng vùng sự cố"), v["acc"],
              T(f'vs {v["acc_fpi"]} with conventional fault indicators',
                f'so với {v["acc_fpi"]} của bộ chỉ báo sự cố truyền thống'), "tile-acc"),
         tile(T("Average crew patrol", "Quãng đường tuần tra trung bình"), f'{v["patrol_ml"]} {term("kft")}',
@@ -4555,14 +4562,27 @@ def build() -> None:
                             ref=(fl["ml_full"]["accuracy"], f'all online {v["acc"]}', f'đủ cảm biến {v["acc"]}'))
     legend = "".join(f'<span><i style="background:var(--s{s})"></i>{T(en, vi)}</span>' for _, en, vi, s in METHODS)
     hif_r_sub_en, hif_r_sub_vi, hif_r_badge = "", "", ""
+    # 2d headline, read from the clean two-tier run (results/hif_fusion/), never typed in
+    hf = d.get("hif") or {}
+
+    def _hf(blk, mode, model, key="slg"):
+        x = (((blk or {}).get("ablations") or {}).get(mode) or {}).get(model) or {}
+        return (x.get("slg_by_resistance") or {}).get("400.0") if key == "slg" else x.get(key)
+
+    def _arrow(model, blk, key="slg"):
+        a, b = _hf(blk, "60Hz_only", model, key), _hf(blk, "60Hz_plus_edge", model, key)
+        return f"{pct(a)} → {pct(b)}" if a is not None and b is not None else "–"
+    hf_g = _arrow("per_node_gbdt", hf.get("p123"))
+    hf_a = _arrow("active_grid_gatv2", hf.get("a123"))
+    hf_f = _arrow("active_grid_gatv2", hf.get("a123"), "nofault_fpr")
     hr_b = d.get("hif_real") or {}
     if _branch_ready(hr_b.get("p123"), "ablations"):
         ab_b = hr_b["p123"]["ablations"]
         ml_b4 = ((ab_b["60Hz_only"].get("ml_full") or {}).get("slg_by_resistance") or {}).get("400.0")
         ml_f4 = ((ab_b["60Hz_plus_edge"].get("ml_full") or {}).get("slg_by_resistance") or {}).get("400.0")
         if ml_b4 is not None and ml_f4 is not None:
-            hif_r_sub_en = f" · Branch 10 realistic 400 Ω ml_full {pct(ml_b4)} → {pct(ml_f4)}"
-            hif_r_sub_vi = f" · Nhánh 10 thực tế 400 Ω ml_full {pct(ml_b4)} → {pct(ml_f4)}"
+            hif_r_sub_en = f" · realistic v2, 400 Ω zone classifier {pct(ml_b4)} → {pct(ml_f4)}"
+            hif_r_sub_vi = f" · thực tế v2, 400 Ω bộ phân loại vùng {pct(ml_b4)} → {pct(ml_f4)}"
         cr_b = [vd for cid, vd in _extract_r_criteria(hr_b) if cid in ("R1", "R2", "R3", "R4")]
         if cr_b:
             np_r = sum(vd == "PASS" for vd in cr_b)
@@ -4575,10 +4595,10 @@ def build() -> None:
          f"{term('arcing', 'intermittent arcing HIFs')} (SLG ≥ 100 Ω), {term('loaddrift', 'independent per-zone loading & pre/post drift')}, "
          f"and {term('ctbias', 'CT/PT bias + noise floor')}. The chart shows where each method breaks down as weak "
          "ground-fault currents sink into load drift and noise.",
-         "Sau khi recloser đầu tuyến cắt hẳn, <b>sự cố nằm ở zone nào trong 10 zone?</b> Độ chính xác được đo trên "
-         "<b>các bus mà model chưa từng thấy khi huấn luyện</b>, dưới mô phỏng OpenDSS 60 Hz sát thực tế gồm "
+         "Sau khi recloser đầu tuyến cắt hẳn, <b>sự cố nằm ở vùng nào trong 10 vùng?</b> Độ chính xác được đo trên "
+         "<b>các bus mà mô hình chưa từng thấy khi huấn luyện</b>, dưới mô phỏng OpenDSS 60 Hz sát thực tế gồm "
          f"{term('arcing', 'hồ quang HIF chập chờn', 'hồ quang HIF chập chờn')} (SLG ≥ 100 Ω), "
-         f"{term('loaddrift', 'tải biến động theo zone & trôi tải pre/post', 'tải biến động theo zone & trôi tải pre/post')} và "
+         f"{term('loaddrift', 'tải biến động theo vùng & trôi tải pre/post', 'tải biến động theo vùng & trôi tải pre/post')} và "
          f"{term('ctbias', 'sai số CT/PT + sàn nhiễu', 'sai số CT/PT + sàn nhiễu')}. Biểu đồ cho thấy mỗi phương pháp bắt đầu "
          "suy giảm ở đâu khi dòng chạm đất yếu chìm vào trôi tải và nhiễu."),
         xbox("chart-res", f'<div class="legend">{legend}</div>'
@@ -4609,8 +4629,8 @@ def build() -> None:
         + deep_box(
             "2d · Tier 1 + Tier 2 HIF-Fusion (Edge ESP32 Sensor + Feeder GNN/GBDT)",
             "2d · Hợp nhất Tầng 1 + Tầng 2 HIF-Fusion (Cảm biến biên ESP32 + GNN/GBDT)",
-            f"400 Ω passive SLG 78.1% → 97.7% (GBDT) · Active 400 Ω GATv2 73.5% → 87.5% · NO_FAULT FPR 6.5% → 1.2%{hif_r_sub_en} · See full Hardware/VeHIF tab.",
-            f"SLG 400 Ω thụ động 78.1% → 97.7% (GBDT) · Lưới chủ động 400 Ω GATv2 73.5% → 87.5% · NO_FAULT FPR 6.5% → 1.2%{hif_r_sub_vi} · Xem thêm tab Cảm biến HIF.",
+            f"Clean version: 400 Ω passive SLG {hf_g} (GBDT) · active 400 Ω GATv2 {hf_a} · NO_FAULT false alarms {hf_f}{hif_r_sub_en} · See the HIF sensor tab.",
+            f"Bản sạch: SLG 400 Ω thụ động {hf_g} (GBDT) · lưới chủ động 400 Ω GATv2 {hf_a} · báo nhầm NO_FAULT {hf_f}{hif_r_sub_vi} · Xem thêm tab Cảm biến HIF.",
             hif_fusion_block(d, v),
             badge=f'<span class="chip good">4/4 H1–H4 PASS</span>{hif_r_badge}',
             id_="deep-hif",
@@ -4620,8 +4640,8 @@ def build() -> None:
             "2e · Đọc file COMTRADE của rơ-le / recloser (IEEE C37.111)",
             (f".cfg/.dat → pre/post 1-cycle DFT phasors → exact model features · {v['ct_passed']}/{v['ct_total']} verified ({v['ct_pub']} public + {v['ct_sim']} sim); ready for real utility files."
              if d.get("comtrade") else ".cfg/.dat → pre/post phasors → model features (not verified yet)."),
-            (f".cfg/.dat → phasor trước/sau (DFT 1 chu kỳ) → đúng đặc trưng model · đạt {v['ct_passed']}/{v['ct_total']} ({v['ct_pub']} mẫu công khai + {v['ct_sim']} mô phỏng); sẵn sàng thả file thật vào."
-             if d.get("comtrade") else ".cfg/.dat → phasor trước/sau → đặc trưng model (chưa chạy kiểm thử)."),
+            (f".cfg/.dat → phasor trước/sau (DFT 1 chu kỳ) → đúng đặc trưng mô hình · đạt {v['ct_passed']}/{v['ct_total']} ({v['ct_pub']} mẫu công khai + {v['ct_sim']} mô phỏng); sẵn sàng thả file thật vào."
+             if d.get("comtrade") else ".cfg/.dat → phasor trước/sau → đặc trưng mô hình (chưa chạy kiểm thử)."),
             comtrade_block(d, v),
             badge=(f'<span class="chip good">✓ {v["ct_passed"]}/{v["ct_total"]} PASS</span>'
                    if d.get("comtrade") and d["comtrade"]["counts"]["total_passed"] == d["comtrade"]["counts"]["total_verified"]
@@ -4631,14 +4651,14 @@ def build() -> None:
         (f'ML puts {v["acc"]} of simulated faults in the right zone, against {v["acc_fpi"]} for fault indicators '
          f'({v["r100"]} vs {v["r100_fpi"]} at 100 Ω), while intermittent arcing + load drift pulls 400 Ω down to '
          f'{v["r400"]} — exposing the 60 Hz limit addressed in §2d.',
-         f'ML xác định đúng zone cho {v["acc"]} số sự cố mô phỏng, so với {v["acc_fpi"]} của bộ chỉ báo sự cố '
+         f'ML xác định đúng vùng cho {v["acc"]} số sự cố mô phỏng, so với {v["acc_fpi"]} của bộ chỉ báo sự cố '
          f'({v["r100"]} so với {v["r100_fpi"]} ở 100 Ω), còn hồ quang chập chờn + trôi tải kéo 400 Ω xuống '
          f'{v["r400"]} — phơi bày giới hạn 60 Hz được xử lý ở mục 2d.'))
 
     # 2 error analysis
     ea = d["ea"]
     if ea:
-        pz = table([T("Zone"), T("Faults", "Số sự cố"), T("Missed", "Bỏ sót") + f' ({term("fnr")})',
+        pz = table([T("Zone", "Vùng"), T("Faults", "Số sự cố"), T("Missed", "Bỏ sót") + f' ({term("fnr")})',
                     T("Wrongly blamed", "Báo nhầm") + f' ({term("fpr")})', term("precision")],
                    [[r["zone"], num(int(r["n"])), pct(float(r["FNR"])), pct(float(r["FPR"]), 2), pct(float(r["precision"]))]
                     for r in d["per_zone"]], {1, 2, 3, 4})
@@ -4660,26 +4680,26 @@ def build() -> None:
              f"reduced 60 Hz arc current competes with pre/post load drift and CT/PT noise; <b>errors rise with load</b> "
              f"({lo_l} in the lightest third of scenarios, {hi_l} in the heaviest). Because the model always names a "
              "zone, misses and false blames are <b>counted per zone</b> (one zone vs the rest).",
-             f"<b>{tot} trên {n_all} sự cố mô phỏng ({sh}) bị đoán sai zone.</b> {v['slg_hi']} trong số đó "
+             f"<b>{tot} trên {n_all} sự cố mô phỏng ({sh}) bị đoán sai vùng.</b> {v['slg_hi']} trong số đó "
              f"({v['slg_hi_share']}) là <b>sự cố chạm đất hồ quang chập chờn từ 200 Ω danh định trở lên</b>, nơi dòng "
              f"60 Hz suy giảm cạnh tranh trực tiếp với trôi tải pre/post và nhiễu CT/PT; <b>lỗi tăng theo mức tải</b> "
-             f"({lo_l} ở 1/3 kịch bản nhẹ nhất, {hi_l} ở 1/3 nặng nhất). Vì model luôn chọn một zone, bỏ sót và báo "
-             "nhầm được <b>tính theo từng zone</b> (một zone so với phần còn lại)."),
+             f"({lo_l} ở 1/3 kịch bản nhẹ nhất, {hi_l} ở 1/3 nặng nhất). Vì mô hình luôn chọn một vùng, bỏ sót và báo "
+             "nhầm được <b>tính theo từng vùng</b> (một vùng so với phần còn lại)."),
             f'<h3>{term("confusion")}</h3>'
             + TB("Rows are the true zone, columns the predicted zone, in feeder order from the substation. Gray "
                  "diagonal = correct. Blue cells are errors; darker means more.",
-                 "Hàng là zone thật, cột là zone dự đoán, xếp theo thứ tự từ trạm ra. Đường chéo màu xám = đoán đúng. "
+                 "Hàng là vùng thật, cột là vùng dự đoán, xếp theo thứ tự từ trạm ra. Đường chéo màu xám = đoán đúng. "
                  "Ô xanh là lỗi; càng đậm càng nhiều.", "p", "note")
             + xbox("heat", f'<div class="chart heatwrap">{confusion_heatmap(d["confusion"], order)}</div>', "heatbox")
             + deep_box(
                 "Per-zone error table, error directions & low-confidence deferral",
-                "Bảng lỗi từng zone, hướng lệch & ngưỡng chuyển sang tuần tra thủ công",
+                "Bảng lỗi từng vùng, hướng lệch & ngưỡng chuyển sang tuần tra thủ công",
                 f"Detailed FNR/FPR across all 10 zones, where wrong answers land, and confidence cutoff trade-offs (median {v['conf_right']} right vs {v['conf_wrong']} wrong).",
-                f"Chi tiết bỏ sót/báo nhầm trên 10 zone, hướng lệch dự đoán và bảng chọn ngưỡng độ tự tin (trung vị {v['conf_right']} khi đúng vs {v['conf_wrong']} khi sai).",
-                f"<h3>{T('Per zone', 'Theo từng zone')}</h3>" + xbox("table-zone", pz)
+                f"Chi tiết bỏ sót/báo nhầm trên 10 vùng, hướng lệch dự đoán và bảng chọn ngưỡng độ tự tin (trung vị {v['conf_right']} khi đúng vs {v['conf_wrong']} khi sai).",
+                f"<h3>{T('Per zone', 'Theo từng vùng')}</h3>" + xbox("table-zone", pz)
                 + f'<h3>{T("Where the wrong answers point", "Câu trả lời sai rơi vào đâu")}</h3>'
                 + xbox("chart-dir", f'<div class="chart">{dir_chart}</div>')
-                + f'<h3>{T("Let the model say “not sure”", "Cho model nói “không chắc”")}</h3>'
+                + f'<h3>{T("Let the model say “not sure”", "Cho mô hình nói “không chắc”")}</h3>'
                 + TB(f'Predictions below the {term("confidence", "confidence")} cutoff go to a manual patrol instead. '
                      f'Median confidence: {v["conf_right"]} when right, {v["conf_wrong"]} when wrong.',
                      f'Các dự đoán có {term("confidence", "độ tự tin", "độ tự tin")} dưới ngưỡng được chuyển sang tuần tra '
@@ -4692,12 +4712,12 @@ def build() -> None:
              f'zone away).',
              f'Phần lớn lỗi ({v["slg_hi_share"]}) là <b>sự cố chạm đất hồ quang chập chờn yếu</b> trên <b>trục chính '
              f'đông tải gần trạm</b>, trong đó {v["same_path"]} vẫn nằm trên cùng đường từ trạm ({v["off1"]} lệch '
-             f'đúng 1 zone).'))
+             f'đúng 1 vùng).'))
     else:
         s_err = section("errors", ("3 · Error analysis", "3 · Phân tích lỗi"), ("Not built yet.", "Chưa được tạo."),
                         TB("Run <code>python scripts/error_analysis.py</code> to add per-zone misses, the confusion "
                            "matrix and the confidence trade-off.",
-                           "Chạy <code>python scripts/error_analysis.py</code> để thêm bỏ sót theo zone, ma trận nhầm "
+                           "Chạy <code>python scripts/error_analysis.py</code> để thêm bỏ sót theo vùng, ma trận nhầm "
                            "lẫn và đánh đổi theo độ tự tin.", "p"))
 
     # 3 restoration
@@ -4718,10 +4738,10 @@ def build() -> None:
         "restoration", ("4 · Isolation and restoration", "4 · Cô lập và khôi phục"),
         ("<b>Each zone is faulted in turn.</b> The fault is isolated, the upstream part re-closed, and <b>a tie switch "
          "is closed only if a power flow shows every voltage, current and the radial layout stay within limits</b>.",
-         "<b>Lần lượt cho sự cố ở từng zone.</b> Zone sự cố được cô lập, phần phía trên được đóng điện lại, và <b>dao "
+         "<b>Lần lượt cho sự cố ở từng vùng.</b> Vùng sự cố được cô lập, phần phía trên được đóng điện lại, và <b>dao "
          "liên lạc chỉ được đóng khi tính trào lưu công suất cho thấy mọi điện áp, dòng điện và cấu trúc hình tia đều "
          "nằm trong giới hạn</b>."),
-        xbox("table-rest", table([T("Fault zone", "Zone sự cố"), T("Status", "Trạng thái"), T("Ties closed", "Tie đã đóng"),
+        xbox("table-rest", table([T("Fault zone", "Vùng sự cố"), T("Status", "Trạng thái"), T("Ties closed", "Tie đã đóng"),
                                   T("kW back / dark", "kW cấp lại / mất"), T("Still dark", "Vẫn mất điện"),
                                   T("Voltage", "Điện áp") + f' ({term("pu", "pu")})', T("kW·min saved", "kW·phút giảm được"),
                                   T("Power flows checked", "Số lần tính trào lưu")], rows, {3, 5, 6, 7}))
@@ -4742,18 +4762,18 @@ def build() -> None:
          f'thêm phụ tải</b>.'))
 
     # 4 zones
-    zt = table([T("Zone"), T("Fed by", "Thiết bị cấp"), T("Upstream zone", "Zone phía trên"), T("Load kW", "Tải kW"),
+    zt = table([T("Zone", "Vùng"), T("Fed by", "Thiết bị cấp"), T("Upstream zone", "Vùng phía trên"), T("Load kW", "Tải kW"),
                 T("Load points", "Điểm tải"), T("Line kft", "Đường dây kft")],
                [[z["zone"], esc(z["fed_by"]), z["parent_zone"] or T("substation", "trạm"), num(float(z["kW"])),
                  z["load_points"], f'{float(z["line_kft"]):.2f}'] for z in d["zones"]], {3, 4, 5})
-    s_zones = section("zones", ("5 · Feeder zones", "5 · Các zone của tuyến"),
+    s_zones = section("zones", ("5 · Feeder zones", "5 · Các vùng của tuyến"),
                       ("The 10 switching zones of the IEEE 123-bus feeder used throughout this report.",
-                       "10 zone đóng cắt của tuyến IEEE 123-bus dùng trong toàn bộ báo cáo."),
+                       "10 vùng đóng cắt của tuyến IEEE 123-bus dùng trong toàn bộ báo cáo."),
                       oneline_figure() + deep_box(
                           "10-zone specification table (upstream device, load kW, line length)",
-                          "Bảng thông số 10 zone (thiết bị cấp, tải kW, chiều dài đường dây)",
+                          "Bảng thông số 10 vùng (thiết bị cấp, tải kW, chiều dài đường dây)",
                           "Exact load points and line lengths for every switching zone.",
-                          "Số điểm tải và chiều dài đường dây của từng zone đóng cắt.",
+                          "Số điểm tải và chiều dài đường dây của từng vùng đóng cắt.",
                           xbox("table-zones", zt),
                           id_="deep-zones",
                       ))
@@ -4762,7 +4782,8 @@ def build() -> None:
     d["drawings"] = publish_drawings()
     pub_files = publish_data()
     body = (model_section(d) + s_loc + s_err + s_rest + s_zones + faq_section(d, v) + glossary_section()
-            + data_section(v, pub_files))
+            + data_section(v, pub_files)
+            + evidence_block(d, v, pub_files))   # the SHA-256 ledger is for reviewers, so it closes the page
     runtime = f'{m["runtime_s"]:.0f}'
     repo_link = f'<a href="{REPO}">{T("source on GitHub", "mã nguồn trên GitHub")}</a>'
     # the project bar at the top of the page (.sitebar) links every page, so no second row of tier tabs
@@ -4775,8 +4796,8 @@ def build() -> None:
              f'IEEE 123-bus, mô phỏng bằng {term("opendss")}. Mọi con số trên trang được đọc từ lần chạy '
              f'<code>python run.py</code> gần nhất.', "p")
         + '<div class="meta">'
-        + T(f"{v['faults']} simulated faults · run time {runtime} s · simulation only, no field data",
-            f"{v['faults']} sự cố mô phỏng · thời gian chạy {runtime} giây · chỉ là mô phỏng, không phải dữ liệu thực địa")
+        + T(f"{v['faults']} simulated faults · run time {runtime} s · OpenDSS IEEE 123-bus simulation",
+            f"{v['faults']} sự cố mô phỏng · thời gian chạy {runtime} giây · mô phỏng OpenDSS lưới IEEE 123 nút")
         + f" · {repo_link}</div>"
         + about_block(d) + story_section(v) + monitor_card())
     guide = TB('<b>New here?</b> Click any card, chart or table (or its <b>?</b> button): the guide flies there, circles it and explains it. Words with a '
@@ -4789,7 +4810,7 @@ def build() -> None:
         ("health", "Checks", "Kiểm tra"), ("evidence", "Verification", "Chứng thực"),
         ("model", "3D model", "Mô hình 3D"), ("location", "Location", "Định vị"),
         ("errors", "Errors", "Lỗi"),
-        ("restoration", "Restoration", "Khôi phục"), ("zones", "Zones", "Zone"), ("faq", "Q&amp;A", "Hỏi đáp"),
+        ("restoration", "Restoration", "Khôi phục"), ("zones", "Zones", "Vùng"), ("faq", "Q&amp;A", "Hỏi đáp"),
         ("glossary", "Glossary", "Thuật ngữ"), ("data", "Data", "Dữ liệu")])
     health = (f'<div class="panel" id="health" data-x="health"><h2>{T("Run checks", "Kiểm tra lần chạy")}<a class="anchor" href="#health" '
               f'aria-label="Link to this section">#</a></h2>'
@@ -4797,8 +4818,7 @@ def build() -> None:
                    "<b>Fail</b> = something to fix before trusting the numbers.",
                    "<b>Đạt</b> = kết quả nằm trong giới hạn. <b>Lưu ý</b> = điểm yếu đã biết, cần theo dõi. <b>Lỗi</b> "
                    "= phải sửa trước khi tin vào số liệu.", "p", "how")
-              + f'<ul class="checks">{"".join(checks(d))}</ul></div>'
-              + evidence_block(d, v, pub_files))
+              + f'<ul class="checks">{"".join(checks(d))}</ul></div>')
     footer = TB(f"Assumptions behind the outage numbers: automated switching {t['automated']} min, manual switching "
                 f"{t['manual']} min, repair {t['repair']} min. Every device and realistic-fault parameter (intermittent "
                 "arcing HIF, per-zone load drift, CT/PT bias & noise floor) beyond the IEEE test case is marked "
@@ -4806,7 +4826,7 @@ def build() -> None:
                 "<code>python -m shf.dashboard</code>.",
                 f"Giả định đằng sau các con số mất điện: đóng cắt tự động {t['automated']} phút, đóng cắt thủ công "
                 f"{t['manual']} phút, sửa chữa {t['repair']} phút. Mọi thiết bị và tham số mô phỏng thực tế (hồ quang "
-                "HIF chập chờn, trôi tải theo zone, sai số CT/PT & sàn nhiễu) ngoài lưới thử nghiệm IEEE đều được "
+                "HIF chập chờn, trôi tải theo vùng, sai số CT/PT & sàn nhiễu) ngoài lưới thử nghiệm IEEE đều được "
                 "đánh dấu <code>ASSUMPTION</code> trong <code>shf/config.py</code>. Dựng lại trang bằng "
                 "<code>python -m shf.dashboard</code>.", "p")
 
@@ -6365,27 +6385,27 @@ header h1 { font-size: clamp(28px, 4vw, 42px); }
     const errBusItem = b => ({ el: mbox, noScroll: true, text: () => {
       const [n, wrong, fpiWrong, weak, top, topN] = MD.err[b], z = G.bus_zone[b];
       return {
-        title: tr("Bus " + b + " · where the model slips", "Bus " + b + " · chỗ model hay sai"),
+        title: tr("Bus " + b + " · where the model slips", "Bus " + b + " · chỗ mô hình hay sai"),
         what: tr(`<b>${wrong}</b> of the <b>${n}</b> faults simulated at bus ${b} (zone ${z}) were placed in the wrong zone: <b>${pctS(wrong / n)}</b>.`,
-                 `<b>${wrong}</b> trong <b>${n}</b> sự cố mô phỏng ở bus ${b} (zone ${z}) bị đoán sai zone: <b>${pctS(wrong / n)}</b>.`),
+                 `<b>${wrong}</b> trong <b>${n}</b> sự cố mô phỏng ở bus ${b} (vùng ${z}) bị đoán sai vùng: <b>${pctS(wrong / n)}</b>.`),
         read: tr(`${weak} of them are weak ground faults (200 Ω or more). The wrong guess was most often zone <b>${top}</b> (${topN} times).`,
-                 `${weak} trong số đó là sự cố chạm đất yếu (từ 200 Ω trở lên). Model đoán nhầm sang zone <b>${top}</b> nhiều nhất (${topN} lần).`),
+                 `${weak} trong số đó là sự cố chạm đất yếu (từ 200 Ω trở lên). Mô hình đoán nhầm sang vùng <b>${top}</b> nhiều nhất (${topN} lần).`),
         why: tr(`For comparison, conventional fault indicators misplace <b>${fpiWrong}</b> of the same ${n} faults (${pctS(fpiWrong / n)}).`,
                 `Để so sánh, bộ chỉ báo sự cố truyền thống đoán sai <b>${fpiWrong}</b> trong cùng ${n} sự cố đó (${pctS(fpiWrong / n)}).`) };
     } });
-    const relText = (t, p) => MD.tree[t] === p ? tr("the zone just upstream of it, one step closer to the substation", "zone ngay phía trên nó, gần trạm hơn một bước")
-      : MD.tree[p] === t ? tr("the zone just downstream of it", "zone ngay phía dưới nó")
-      : below(p).includes(t) ? tr("a zone further toward the substation", "một zone xa hơn về phía trạm")
-      : below(t).includes(p) ? tr("a zone further from the substation", "một zone xa trạm hơn")
-      : tr("a zone on another branch", "một zone ở nhánh khác");
+    const relText = (t, p) => MD.tree[t] === p ? tr("the zone just upstream of it, one step closer to the substation", "vùng ngay phía trên nó, gần trạm hơn một bước")
+      : MD.tree[p] === t ? tr("the zone just downstream of it", "vùng ngay phía dưới nó")
+      : below(p).includes(t) ? tr("a zone further toward the substation", "một vùng xa hơn về phía trạm")
+      : below(t).includes(p) ? tr("a zone further from the substation", "một vùng xa trạm hơn")
+      : tr("a zone on another branch", "một vùng ở nhánh khác");
     const pairItem = (t, p, n) => ({ el: mbox, noScroll: true, enter: () => focus(t), leave: () => focus(null), text: () => ({
-      title: tr(`Zone ${t} → guessed ${p}`, `Zone ${t} → bị đoán là ${p}`),
+      title: tr(`Zone ${t} → guessed ${p}`, `Vùng ${t} → bị đoán là ${p}`),
       what: tr(`<b>${n}</b> faults that were really in zone ${t} were placed in zone ${p}, ${relText(t, p)}.`,
-               `<b>${n}</b> sự cố thật ra nằm ở zone ${t} đã bị đoán là zone ${p}, ${relText(t, p)}.`),
+               `<b>${n}</b> sự cố thật ra nằm ở vùng ${t} đã bị đoán là vùng ${p}, ${relText(t, p)}.`),
       read: tr("The arrow runs from the true zone to the wrong guess; thicker means more faults.",
-               "Mũi tên đi từ zone thật tới zone bị đoán nhầm; càng dày là càng nhiều sự cố."),
+               "Mũi tên đi từ vùng thật tới vùng bị đoán nhầm; càng dày là càng nhiều sự cố."),
       why: tr("Neighbouring zones on the busy trunk see almost the same currents when a fault is weak, so they get confused.",
-              "Khi sự cố yếu, các zone kề nhau trên trục chính đông tải thấy dòng điện gần như giống nhau, nên dễ bị nhầm.") }) });
+              "Khi sự cố yếu, các vùng kề nhau trên trục chính đông tải thấy dòng điện gần như giống nhau, nên dễ bị nhầm.") }) });
 
     const errColor = rate => new T3.Color(0xf2a33a).lerp(new T3.Color(0xc62828), Math.min(1, rate / .08));
     const clean = [];
@@ -6615,9 +6635,9 @@ header h1 { font-size: clamp(28px, 4vw, 42px); }
          () => ({ title: hif ? tr("1 · Tier-1 HIF Arc → Fault", "1 · Hồ quang HIF Tầng 1 → Sự cố") : tr("1 · The fault", "1 · Sự cố"),
            what: hif
              ? tr(`A ${typ} arcing HIF through <b>${rOhm} Ω</b> at bus <b>${sc.bus}</b> (zone <b>${Z}</b>). Tier-1 C99 504 B int8 MLP raises HIF ALARM (p_hif = <b>${hif.p_hif.toFixed(4)}</b>, PERSIST = <b>${hif.persist}/3</b>).`,
-                  `Sự cố hồ quang HIF ${typ} qua <b>${rOhm} Ω</b> tại bus <b>${sc.bus}</b> (zone <b>${Z}</b>). Tiny MLP C99 504 B int8 Tầng 1 báo HIF ALARM (p_hif = <b>${hif.p_hif.toFixed(4)}</b>, PERSIST = <b>${hif.persist}/3</b>).`)
+                  `Sự cố hồ quang HIF ${typ} qua <b>${rOhm} Ω</b> tại bus <b>${sc.bus}</b> (vùng <b>${Z}</b>). Tiny MLP C99 504 B int8 Tầng 1 báo HIF ALARM (p_hif = <b>${hif.p_hif.toFixed(4)}</b>, PERSIST = <b>${hif.persist}/3</b>).`)
              : tr(`A ${typ} fault through <b>${rOhm} Ω</b> at bus <b>${sc.bus}</b>, inside zone <b>${Z}</b>.`,
-                  `Sự cố ${typ} qua điện trở <b>${rOhm} Ω</b> tại bus <b>${sc.bus}</b>, nằm trong zone <b>${Z}</b>.`),
+                  `Sự cố ${typ} qua điện trở <b>${rOhm} Ω</b> tại bus <b>${sc.bus}</b>, nằm trong vùng <b>${Z}</b>.`),
            read: tr("Cyan pulses show forward supply from the substation. The red flash marks the fault; lamps above switches show green = closed, red = open.",
                     "Xung xanh dương là dòng cấp xuôi từ trạm nguồn. Chớp đỏ đánh dấu sự cố; đèn trên mỗi dao: xanh = đóng, đỏ = mở."),
            why: sc.ftype === "SLG" && sc.r >= 100
@@ -6638,27 +6658,27 @@ header h1 { font-size: clamp(28px, 4vw, 42px); }
          },
          () => ({ title: tr("3 · Where is it?", "3 · Sự cố ở đâu?"),
            what: tr(`The model reads the event records of the 10 devices and names zone <b>${sc.P}</b>${sc.conf ? ` (confidence ${sc.conf.toFixed(2)})` : ""}.`,
-                    `Model đọc bản ghi sự kiện của 10 thiết bị và chọn zone <b>${sc.P}</b>${sc.conf ? ` (độ tự tin ${sc.conf.toFixed(2)})` : ""}.`),
+                    `Mô hình đọc bản ghi sự kiện của 10 thiết bị và chọn vùng <b>${sc.P}</b>${sc.conf ? ` (độ tự tin ${sc.conf.toFixed(2)})` : ""}.`),
            read: sc.wrong
              ? tr(`Wrong: the fault is really in zone <b>${Z}</b> (red); the orange arrow runs to the guess, ${relText(Z, sc.P)}. The crew finds nothing in ${sc.P} and ends up patrolling the whole feeder.`,
-                  `Sai: sự cố thật ra nằm ở zone <b>${Z}</b> (màu đỏ); mũi tên cam chỉ tới zone bị đoán, ${relText(Z, sc.P)}. Đội sửa chữa không thấy gì ở ${sc.P} và phải đi cả tuyến.`)
+                  `Sai: sự cố thật ra nằm ở vùng <b>${Z}</b> (màu đỏ); mũi tên cam chỉ tới vùng bị đoán, ${relText(Z, sc.P)}. Đội sửa chữa không thấy gì ở ${sc.P} và phải đi cả tuyến.`)
              : tr(`Correct. The crew patrols only zone ${Z}: <b>${MD.kft[Z].toFixed(1)} kft</b> instead of <b>${MD.patrol_none} kft</b>.`,
-                  `Đúng. Đội sửa chữa chỉ cần đi zone ${Z}: <b>${MD.kft[Z].toFixed(1)} kft</b> thay vì <b>${MD.patrol_none} kft</b>.`),
+                  `Đúng. Đội sửa chữa chỉ cần đi vùng ${Z}: <b>${MD.kft[Z].toFixed(1)} kft</b> thay vì <b>${MD.patrol_none} kft</b>.`),
            why: sc.wrong
              ? (sc.ftype === "SLG" && sc.r >= 100
                ? tr(`It is a weak ground fault (about <b>${amps} A</b>), hidden in the noise on the busy trunk. ${MD.missed.length} faults are missed like this.`,
                     `Đây là sự cố chạm đất yếu (khoảng <b>${amps} A</b>), bị lẫn trong nhiễu trên trục chính đông tải. Có ${MD.missed.length} sự cố bị đoán sai kiểu này.`)
-               : tr(`One of the ${MD.missed.length} faults the model misses.`, `Một trong ${MD.missed.length} sự cố model đoán sai.`))
+               : tr(`One of the ${MD.missed.length} faults the model misses.`, `Một trong ${MD.missed.length} sự cố mô hình đoán sai.`))
              : tr("Solid faults and high-confidence events are isolated automatically before patrol.", "Các sự cố rõ ràng hoặc độ tự tin cao được cô lập tự động trước khi tuần tra.") })],
         [() => { start(); paint({ ...all("off"), [Z]: "fault" }); setLamp("Sw1", false); isolate(); setFlowState([], [], []); },
          () => ({ title: tr("4 · Isolate", "4 · Cô lập"),
-           what: tr(`Open ${iso.join(", ")} so zone ${Z} is cut off on every side.`, `Mở ${iso.join(", ")} để tách zone ${Z} ra khỏi mọi phía.`),
+           what: tr(`Open ${iso.join(", ")} so zone ${Z} is cut off on every side.`, `Mở ${iso.join(", ")} để tách vùng ${Z} ra khỏi mọi phía.`),
            read: tr(`Red lamps are open switches. Zone ${Z} (red, ${fmt(MD.zkw[Z])} kW) waits for the repair.`,
-                    `Đèn đỏ là dao đang mở. Zone ${Z} (màu đỏ, ${fmt(MD.zkw[Z])} kW) chờ sửa chữa.`),
+                    `Đèn đỏ là dao đang mở. Vùng ${Z} (màu đỏ, ${fmt(MD.zkw[Z])} kW) chờ sửa chữa.`),
            why: sc.wrong
              ? tr(`A real scheme would first isolate the guessed zone ${sc.P}; re-closing would then hit the fault again. The study does not simulate that, so the replay goes on with the true zone.`,
-                  `Hệ thống thật sẽ cô lập zone bị đoán ${sc.P} trước; khi đóng lại sẽ đóng trúng sự cố. Nghiên cứu chưa mô phỏng việc đó, nên phần diễn lại tiếp tục với zone thật.`)
-             : tr("Only this zone has to wait for the crew; the rest can be brought back.", "Chỉ zone này phải chờ đội sửa chữa; phần còn lại có thể cấp điện lại.") })],
+                  `Hệ thống thật sẽ cô lập vùng bị đoán ${sc.P} trước; khi đóng lại sẽ đóng trúng sự cố. Nghiên cứu chưa mô phỏng việc đó, nên phần diễn lại tiếp tục với vùng thật.`)
+             : tr("Only this zone has to wait for the crew; the rest can be brought back.", "Chỉ vùng này phải chờ đội sửa chữa; phần còn lại có thể cấp điện lại.") })],
         [() => {
            start(); isolate(); setLamp("Sw1", Z !== "Sw1");
            paint(Object.fromEntries(zoneNames.map(q => [q, q === Z ? "fault" : up.includes(q) ? "on" : "off"])));
@@ -6668,7 +6688,7 @@ header h1 { font-size: clamp(28px, 4vw, 42px); }
            const upKw = up.reduce((s, q) => s + MD.zkw[q], 0);
            return Z === "Sw1"
              ? { title: tr("5 · Re-close", "5 · Đóng lại"),
-                 what: tr("The fault is in the first zone after the substation, so Sw1 must stay open.", "Sự cố nằm ở zone đầu tiên sau trạm, nên Sw1 phải giữ mở."),
+                 what: tr("The fault is in the first zone after the substation, so Sw1 must stay open.", "Sự cố nằm ở vùng đầu tiên sau trạm, nên Sw1 phải giữ mở."),
                  read: tr("Everything beyond it can only come back through a tie.", "Mọi phần phía sau chỉ có thể có điện lại qua dao liên lạc."), why: "" }
              : { title: tr("5 · Re-close", "5 · Đóng lại"),
                  what: tr(`Re-close Sw1. Everything between the substation and the fault gets power back: ${up.join(", ")}.`,
@@ -6689,12 +6709,12 @@ header h1 { font-size: clamp(28px, 4vw, 42px); }
                   `Đóng tie ${R.ties.join(" và ")} (đèn xanh): ${R.back.join(", ")} có điện lại nhờ dòng đổi hướng cấp ngược (xung cam).`)
              : R.dark.length ? tr(`No tie can take ${R.dark.join(", ")} within voltage and current limits.`,
                                   `Không tie nào nhận được ${R.dark.join(", ")} mà vẫn giữ giới hạn điện áp và dòng.`)
-                             : tr(`Nothing beyond zone ${Z} lost power.`, `Không có phần nào phía sau zone ${Z} bị mất điện.`),
+                             : tr(`Nothing beyond zone ${Z} lost power.`, `Không có phần nào phía sau vùng ${Z} bị mất điện.`),
            read: R.back.length
              ? tr(`<b>${R.kw_back} kW</b> of the ${R.kw_dark} kW beyond the fault is restored.${R.dark.length ? ` ${R.dark.join(", ")} ${R.dark.length === 1 ? "stays" : "stay"} dark: picking ${R.dark.length === 1 ? "it" : "them"} up would break a limit.` : ""}`,
                   `Cấp lại được <b>${R.kw_back} kW</b> trên ${R.kw_dark} kW phía sau chỗ sự cố.${R.dark.length ? ` ${R.dark.join(", ")} vẫn mất điện: nhận thêm sẽ vượt giới hạn.` : ""}`)
-             : R.dark.length ? tr(`They wait for the repair with zone ${Z}.`, `Các zone này chờ sửa xong cùng zone ${Z}.`)
-                             : tr(`Only zone ${Z} waits for the repair.`, `Chỉ zone ${Z} chờ sửa chữa.`),
+             : R.dark.length ? tr(`They wait for the repair with zone ${Z}.`, `Các vùng này chờ sửa xong cùng vùng ${Z}.`)
+                             : tr(`Only zone ${Z} waits for the repair.`, `Chỉ vùng ${Z} chờ sửa chữa.`),
            why: tr("Before any tie closes, a power flow checks voltage (0.95–1.05 pu), current and the radial layout.",
                    "Trước khi đóng bất kỳ tie nào, tính trào lưu kiểm tra điện áp (0.95–1.05 pu), dòng điện và cấu trúc hình tia.") })],
       ];
@@ -6718,8 +6738,8 @@ header h1 { font-size: clamp(28px, 4vw, 42px); }
       const stTxt = done ? tr("6/6 Restored (reversed tie back-feed active)", "6/6 Đã phục hồi (dòng đổi hướng qua dao liên lạc đang chạy)")
                          : tr(`Step ${stepIdx + 1}/6`, `Bước ${stepIdx + 1}/6`);
       hifHud.innerHTML = tr(
-        `<b>⚡ Tier-1 HIF ALARM → FLISR</b> · ${stTxt}<br>504 B int8 (${hd.params} params) · p_hif = <b>${hd.p_hif.toFixed(4)}</b> · PERSIST ${hd.persist}/3 · ${hd.host_us.toFixed(2)} µs host GCC · bus ${hd.bus} (${hd.r} Ω SLG, simulation only)`,
-        `<b>⚡ Cảnh báo HIF Tầng 1 → FLISR</b> · ${stTxt}<br>504 B int8 (${hd.params} tham số) · p_hif = <b>${hd.p_hif.toFixed(4)}</b> · PERSIST ${hd.persist}/3 · ${hd.host_us.toFixed(2)} µs GCC · bus ${hd.bus} (SLG ${hd.r} Ω, chỉ là mô phỏng)`
+        `<b>⚡ Tier-1 HIF ALARM → FLISR</b> · ${stTxt}<br>504 B int8 (${hd.params} params) · p_hif = <b>${hd.p_hif.toFixed(4)}</b> · PERSIST ${hd.persist}/3 · ${hd.host_us.toFixed(2)} µs host GCC · bus ${hd.bus} (${hd.r} Ω SLG, OpenDSS simulation)`,
+        `<b>⚡ Cảnh báo HIF Tầng 1 → FLISR</b> · ${stTxt}<br>504 B int8 (${hd.params} tham số) · p_hif = <b>${hd.p_hif.toFixed(4)}</b> · PERSIST ${hd.persist}/3 · ${hd.host_us.toFixed(2)} µs GCC · bus ${hd.bus} (SLG ${hd.r} Ω, mô phỏng OpenDSS)`
       );
     };
     const runHifDemo10s = () => {
@@ -6760,7 +6780,7 @@ header h1 { font-size: clamp(28px, 4vw, 42px); }
       mbox.querySelectorAll("[data-mlayer]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mlayer === name)));
       setSpin(false); lastKey = "";
       if (name !== "zones") toast(name === "errors"
-        ? tr("Red columns: buses where faults get misplaced. Arrows: true zone → wrong guess.", "Cột đỏ: bus hay bị đoán sai. Mũi tên: zone thật → zone bị đoán nhầm.")
+        ? tr("Red columns: buses where faults get misplaced. Arrows: true zone → wrong guess.", "Cột đỏ: bus hay bị đoán sai. Mũi tên: vùng thật → vùng bị đoán nhầm.")
         : tr("Click anywhere on the feeder to put a fault there, or press 10s HIF → FLISR.", "Nhấp vào bất kỳ đâu trên lưới để đặt sự cố, hoặc bấm 10s HIF → FLISR."));
     };
     mbox.querySelectorAll("[data-mlayer]").forEach(b => b.addEventListener("click", () => setLayer(b.dataset.mlayer)));

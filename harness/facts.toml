@@ -24,6 +24,12 @@
 #   hif_real_ds hif_real_p123 hif_real_p34 hif_real_a123 hif_real_a34 hif_real_conf hif_real_sum  results/hif_fusion_realistic/*.json (Branch-10 realistic HIF-Fusion; None until run)
 #   ct   results/comtrade/summary.json (scripts/comtrade_ingest.py --verify-samples; None until run)
 #   defer  e['defer_low_confidence'] keyed by threshold, e.g. defer[0.95]['coverage']
+#   s4f  results/slg400/feeders.json (zone power balance on the 11 other feeders)
+#   hff  results/hif_fusion_feeders/summary.json (edge HIF sensor on the 11 other feeders)
+#   hffs results/hif_fusion_feeders/stability.json (stability of that result over ten bus splits)
+#   rp   results/feeders/replay.json (fault replay on the 11 other test feeders); replay_cells(rp['feeders'][k])
+#        -> the two restoration cells of that feeder's row in research/multi-feeder-replay/PLAN.md
+#   `after = [...]`: every place one of these phrases is written must be followed by the fact's text
 #   pct(x, d=1)  0.977 -> "97.7%"      comma(n) -> "11,448"      f1(x) -> "39.0"
 #
 # An expression may return None when its result column only exists after the next
@@ -192,6 +198,27 @@ id = "hourly_year_mean"
 what = "Hourly study: share of healthy dark load restored, averaged over every hour (at the fault hour, held for the outage)"
 expr = "[pct(h['year']['pct_restored_mean']), pct(h['year']['pct_restored_held_mean'])]"
 in = ["README.md", "docs/vi/module-guide.md"]
+after = ["khôi phục theo giờ PJM AEP 2017 (**"]
+
+[[fact]]
+id = "restoration_headline"
+what = "Load restored through ties / healthy load left dark, as written in the headline tables"
+expr = "f\"{comma(m['restoration']['kW_restored_by_tie_total'])} / {comma(m['restoration']['kW_downstream_healthy_total'])} kW\""
+in = ["README.md", "docs/vi/study-guide.md", "docs/vi/module-guide.md"]
+after = ["; ties restore **", "tie cấp lại **", "tie khôi phục **"]
+
+[[fact]]
+id = "kwmin_headline"
+what = "Interrupted kW-minutes cut, line-length weighted, rounded, as written in the headline tables"
+expr = "f\"{round(m['restoration']['kWmin_reduction_pct_weighted_by_line_length'])}%\""
+in = ["README.md", "docs/vi/study-guide.md", "docs/vi/module-guide.md"]
+after = ["kW-min **−", "giảm kW·phút **"]
+
+[[fact]]
+id = "hourly_defense_vi"
+what = "Hourly study in the Vietnamese defence notes (decimal comma): at peak, year mean, held mean, typical summer day best, worst and its hour"
+expr = "[pct(m['restoration']['kW_restored_by_tie_total'] / m['restoration']['kW_downstream_healthy_total']).replace('.', ','), pct(h['year']['pct_restored_mean']).replace('.', ','), pct(h['year']['pct_restored_held_mean']).replace('.', ','), pct(max(h['typical_day']['summer']['pct_restored'])).replace('.', ','), pct(min(h['typical_day']['summer']['pct_restored'])).replace('.', ','), '%02d:00' % h['typical_day']['summer']['pct_restored'].index(min(h['typical_day']['summer']['pct_restored']))]"
+in = ["docs/vi/defense-qa.md"]
 
 [[fact]]
 id = "hourly_peak_compare"
@@ -550,3 +577,34 @@ why = "Not deployed at any utility."
 [[forbidden]]
 text = "real-time SCADA"
 why = "The MQTT/TimescaleDB path has not been run end to end."
+
+[[fact]]
+id = "replay_plan_table"
+what = "Replay on the 11 other feeders: normal state passes the restoration check, plans ending outside Range A (PLAN section 7 table)"
+expr = "[replay_cells(rp['feeders'][k]) for k in ('ieee34', 'ieee37', 'ieee13', 'eu_lv', 'ieee8500', 'epri_ckt5', 'epri_ckt7', 'epri_ckt24', 'epri_j1', 'epri_k1', 'epri_m1')]"
+in = ["research/multi-feeder-replay/PLAN.md"]
+after = ["| no (Vmin "]
+
+[[fact]]
+id = "replay_normal_outside"
+what = "Replay: how many of the 11 feeders fail the restoration check already in their normal state"
+expr = "f\"{sum(not f['base_case']['ok'] for f in rp['feeders'].values())} of the {len(rp['feeders'])} published models\""
+in = ["research/multi-feeder-replay/PLAN.md"]
+
+[[fact]]
+id = "hif_fusion_feeders_table"
+what = "Edge HIF sensor on the 11 other feeders: 400-ohm ground-fault accuracy M0 / E and the gain per feeder (PLAN section 7)"
+expr = "[f\"| {pct(f['M0_magnitudes']['slg_by_resistance']['400.0'])} | {pct(f['E_with_edge_sensor']['slg_by_resistance']['400.0'])} | {100 * (f['E_with_edge_sensor']['slg_by_resistance']['400.0'] - f['M0_magnitudes']['slg_by_resistance']['400.0']):+.1f} |\" for f in hff['feeders']]"
+in = ["research/hif-fusion-feeders/PLAN.md"]
+
+[[fact]]
+id = "hif_fusion_stability_table"
+what = "Stability check over ten bus splits: 400-ohm M0 mean (lowest to highest), E mean, gain in points, splits where E helps and S1 per feeder (PLAN section 9)"
+expr = "[f\"| {pct(f['m0_400']['mean'])} ({pct(f['m0_400']['min'])} to {pct(f['m0_400']['max'])}) | {pct(f['e_400']['mean'])} | {100 * f['gain_400']['mean']:+.1f} ({100 * f['gain_400']['min']:+.1f} to {100 * f['gain_400']['max']:+.1f}) | {f['helps_in_splits']} of {len(f['splits'])} | {f['S1']} |\" for f in hffs['feeders']]"
+in = ["research/hif-fusion-feeders/PLAN.md"]
+
+[[fact]]
+id = "slg400_feeders_table"
+what = "Zone power balance on the 11 other feeders: 400-ohm ground-fault accuracy M0 / M1 / M2 per feeder (PLAN section 8)"
+expr = "[f\"| {pct(f['M0_magnitudes']['slg_by_resistance']['400.0'])} | {pct(f['M1_with_power_balance']['slg_by_resistance']['400.0'])} | {pct(f['M2_rule_no_training']['slg_by_resistance']['400.0'])} |\" for f in s4f['feeders']]"
+in = ["research/slg400-power-balance/PLAN.md"]

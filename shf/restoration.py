@@ -112,19 +112,49 @@ def apply_states(zones: Zones, zf: str, energized_extra: set[str],
         feeder.close_device(t)
 
 
-def check_power_flow(zones: Zones, energized: set[str]) -> dict:
+def normal_start(level: float = 1.0) -> None:
+    """Put IEEE 123 back in its normal state before a fault zone's plan: recompile the circuit (regulator taps and
+    capacitor states back to where a fresh case starts), set the load level and the normal switch configuration, and
+    solve. Every fault then starts from the same state, as a real one does, instead of inheriting the taps left by
+    the zone computed before it (research/multi-feeder-replay/PLAN.md section 9)."""
+    feeder.load_feeder()
+    feeder.set_load_level(level)
+    feeder.set_normal_configuration()
+    feeder.solve(controls=True)
+
+
+def normal_state() -> dict:
+    """Node voltages (pu) and line currents (A) of the feeder as it normally runs: every device closed, no fault,
+    solved with controls on. The reference of the 'no worse than normal' rule (research/multi-feeder-replay/PLAN.md §8)."""
+    feeder.set_normal_configuration()
+    feeder.solve(controls=True)
+    return {"v": feeder.all_node_voltages_pu(), "i": {n: a for n, (a, _nm, _em) in feeder.line_loading().items()}}
+
+
+def check_power_flow(zones: Zones, energized: set[str], normal: dict | None = None) -> dict:
+    """Power flow of the current switch states. With `normal` None (the study's rule, IEEE 123): every energized node
+    within Range A and no line above its emergency rating. With a normal_state() snapshot (the 11 replay feeders):
+    no energized node outside max(Range A, its own normal value), no line above max(emergency, its normal current)."""
     ok_conv = feeder.solve(controls=True)
     buses = {b for z in energized for b in zones.members[z]}
     v = feeder.all_node_voltages_pu()
-    vals = [mag for node, mag in v.items() if node.split(".")[0] in buses]
+    nodes = {node: mag for node, mag in v.items() if node.split(".")[0] in buses}
+    vals = list(nodes.values())
     vmin, vmax = (min(vals), max(vals)) if vals else (1.0, 1.0)
     over = []
     for name, (amps, _norm, emerg) in feeder.line_loading().items():
-        if emerg > 0 and amps > emerg:
-            over.append((name, round(amps, 1), emerg))
-    ok = (ok_conv and vmin >= config.V_MIN_PU - config.V_TOL
-          and vmax <= config.V_MAX_PU + config.V_TOL and not over)
-    return {"ok": ok, "converged": ok_conv, "vmin": vmin, "vmax": vmax, "overloads": over}
+        limit = emerg if normal is None else max(emerg, normal["i"].get(name, 0.0))
+        if emerg > 0 and amps > limit:
+            over.append((name, round(amps, 1), round(limit, 1)))
+    if normal is None:
+        v_ok = vmin >= config.V_MIN_PU - config.V_TOL and vmax <= config.V_MAX_PU + config.V_TOL
+    else:
+        nv = normal["v"]
+        v_ok = all(min(config.V_MIN_PU, nv.get(n, config.V_MIN_PU)) - config.V_TOL <= mag
+                   <= max(config.V_MAX_PU, nv.get(n, config.V_MAX_PU)) + config.V_TOL for n, mag in nodes.items())
+    ok = ok_conv and v_ok and not over
+    return {"ok": ok, "converged": ok_conv, "vmin": vmin, "vmax": vmax, "overloads": over,
+            "rule": "range_a" if normal is None else "no_worse_than_normal"}
 
 
 REASONS = ("undervoltage", "overvoltage", "overload", "nonconverged")
@@ -145,7 +175,7 @@ def classify(res: dict) -> list[str]:
     return out
 
 
-def plan_restoration(zones: Zones, zf: str, stuck: str | None = None) -> Plan:
+def plan_restoration(zones: Zones, zf: str, stuck: str | None = None, normal: dict | None = None) -> Plan:
     """Isolation and restoration for a fault in zone Zf. `stuck` names a device on Zf's boundary
     that fails to open (failure injection); None is the normal case used by the study."""
     fault_zone = zf
@@ -184,7 +214,7 @@ def plan_restoration(zones: Zones, zf: str, stuck: str | None = None) -> Plan:
                 for subset in subsets:
                     trial = energized | subset
                     apply_states(zones, zf, trial - upstream, used_ties + [tie], area)
-                    res = check_power_flow(zones, trial)
+                    res = check_power_flow(zones, trial, normal)
                     res.update(tie=tie, zones=sorted(subset))
                     plan.checks.append(res)
                     if res["ok"]:
@@ -210,7 +240,7 @@ def plan_restoration(zones: Zones, zf: str, stuck: str | None = None) -> Plan:
         plan.steps.append("Still dark until repair: zones " + ", ".join(sorted(plan.unserved)) + ".")
     # leave the circuit in its final restored state for inspection, then reset
     apply_states(zones, zf, energized - upstream, used_ties, area)
-    final = check_power_flow(zones, energized)
+    final = check_power_flow(zones, energized, normal)
     final["radial"] = not closed_graph_has_loop()
     plan.checks.append({**final, "tie": "final", "zones": sorted(energized)})
     return plan

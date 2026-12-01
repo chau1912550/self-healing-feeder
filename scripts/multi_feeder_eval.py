@@ -578,9 +578,9 @@ def evaluate_one(name: str, base_gbdt, base_gnn, seed: int = 0) -> dict:
     best_phase = max(gbdt_out["phase_faults_accuracy"] or 0.0, gnn_out["phase_faults_accuracy"] or 0.0)
     margin = best_acc - fpi_out["accuracy"]
 
-    if margin >= 0.15 and best_acc >= 0.80:
+    if margin >= config.BENCH_PASS_MARGIN and best_acc >= config.BENCH_PASS_ACC:
         verdict = "Pass"
-    elif margin >= 0.10 or best_phase >= 0.85:
+    elif margin >= config.BENCH_PARTIAL_MARGIN or best_phase >= config.BENCH_PARTIAL_PHASE:
         verdict = "Partial"
     else:
         verdict = "Fail"

@@ -1,0 +1,56 @@
+[
+ {
+  "date_utc": "2026-11-30T17:15:26+00:00",
+  "runs_rewritten": [
+   "hif_fusion_feeders"
+  ],
+  "changes": [],
+  "added": [
+   {
+    "section": "1c. Edge HIF sensor on the 11 other feeders, one zone model per feeder",
+    "rows": 11,
+    "first_cells": [
+     "epri_ckt24",
+     "epri_ckt5",
+     "epri_ckt7",
+     "epri_j1",
+     "epri_k1",
+     "epri_m1",
+     "eu_lv",
+     "ieee13",
+     "ieee34",
+     "ieee37",
+     "ieee8500"
+    ]
+   }
+  ],
+  "removed": []
+ },
+ {
+  "date_utc": "2026-12-01T00:46:01+00:00",
+  "runs_rewritten": [
+   "hif_fusion_stability"
+  ],
+  "changes": [],
+  "added": [
+   {
+    "section": "1d. Stability of section 1c: the same data scored on ten fixed splits of the buses",
+    "rows": 11,
+    "first_cells": [
+     "epri_ckt24",
+     "epri_ckt5",
+     "epri_ckt7",
+     "epri_j1",
+     "epri_k1",
+     "epri_m1",
+     "eu_lv",
+     "ieee13",
+     "ieee34",
+     "ieee37",
+     "ieee8500"
+    ]
+   }
+  ],
+  "removed": []
+ }
+]

@@ -96,14 +96,15 @@
         <dt>${B("All faults, this zone's device missing", "Mọi sự cố, thiếu thiết bị đo của vùng")}</dt><dd>${f(zz.miss.fpi)} · ${f(zz.miss.gbdt)} · ${f(zz.miss.gnn)}</dd>`; };
     function renderLayers() {
       $("layers").innerHTML = layers().map(([k, en, v]) => `<button type="button" role="tab" data-layer="${k}" aria-selected="${k === layer}">${B(en, v)}</button>`).join("");
-      $("layers").querySelectorAll("[data-layer]").forEach(x => x.addEventListener("click", () => { layer = x.dataset.layer; renderLayers(); paint(); }));
+      $("layers").querySelectorAll("[data-layer]").forEach(x => x.addEventListener("click", () => { layer = x.dataset.layer; renderLayers(); paint(); if (tab === "read") renderTab(); }));
     }
     const TABS = () => (rep ? [["fault", "Fault", "Sự cố", '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>']] : []).concat([["zone", "Zone", "Vùng", '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/>'],
-      ["feeder", "Feeder", "Lưới", '<path d="M4 18h16M7 18V8l5-4 5 4v10"/>'], ["model", "Model", "Mô hình", '<path d="M5 19V9M12 19V5M19 19v-7"/>']]);
+      ["feeder", "Feeder", "Lưới", '<path d="M4 18h16M7 18V8l5-4 5 4v10"/>'], ["model", "Model", "Mô hình", '<path d="M5 19V9M12 19V5M19 19v-7"/>'], ["read", "How to read", "Cách đọc", '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']]);
     function renderRail() {
       $("tabs").innerHTML = TABS().map(([k, en, v]) => `<button type="button" role="tab" data-tab="${k}">${B(en, v)}</button>`).join("");
       $("rail").innerHTML = TABS().map(([k, en, v, ic]) => `<button type="button" data-tab="${k}" title="${esc(tr(en, v))}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span class="sr">${B(en, v)}</span></button>`).join("");
       document.querySelectorAll("#tabs [data-tab], #rail [data-tab]").forEach(x => x.addEventListener("click", () => setTab(x.dataset.tab)));
+      const rb = $("read-btn"); if (rb && !rb.dataset.on) { rb.dataset.on = "1"; rb.addEventListener("click", () => setTab("read")); }
     }
 
     /* ---------- left: the zones, or during a replay the measuring devices and what they read ---------- */
@@ -177,6 +178,26 @@
 
     /* ---------- right bottom: fault, zone, feeder, model tabs ---------- */
     function setTab(t) { tab = t; renderTab(); }
+    /* "How to read" tab (AGENTS.md rule 9): words only; follows the map layer */
+    const LAYER_READ = {
+      zone: ["Each switching zone has its own colour.", "Mỗi vùng đóng cắt một màu."],
+      state: ["Bright lines and lit buildings have power; dark ones do not. During a replay this follows the switching orders.", "Đường sáng và nhà sáng đèn là có điện; đường tối, nhà tắt đèn là mất điện. Khi phát lại, lớp này chạy theo lệnh thao tác."],
+      current: ["Zones run from grey to red with the largest change in phase current at their measuring device.", "Vùng đi từ xám tới đỏ theo mức thay đổi dòng pha lớn nhất ở thiết bị đo của vùng."],
+      fpi: ["Amber zones: their device was flagged by the fixed-threshold rule.", "Vùng màu hổ phách: thiết bị của vùng bị luật ngưỡng cố định bật cờ."],
+      model: ["Blue is the zone GBDT names, green the zone that holds the fault; one zone in both colours means GBDT is right.", "Xanh dương là vùng GBDT chọn, xanh lá là vùng có sự cố thật; một vùng mang cả hai nghĩa là GBDT đúng."],
+      acc: ["Each zone is coloured by the share of its simulated faults that GBDT places in the right zone: red low, amber middle, green high.", "Mỗi vùng tô theo tỉ lệ sự cố mô phỏng của vùng được GBDT xếp đúng: đỏ là thấp, vàng cam ở giữa, xanh lá là cao."],
+    };
+    function readHtml() {
+      const L = layers().find(q => q[0] === layer) || layers()[0], lr = LAYER_READ[layer] || LAYER_READ.zone;
+      const li = (en, vi) => `<li>${B(en, vi)}</li>`;
+      return `<h3>${B("How to read this screen", "Cách đọc màn hình này")}</h3><ul class="readlist">
+        ${li("The town, hills and trees are illustration: the test feeder has no real location. The lines are the feeder drawn from its OpenDSS bus coordinates; buildings are load points.", "Thị trấn, đồi và cây chỉ để minh họa: lưới thử không có vị trí thật. Đường dây là lưới vẽ theo tọa độ bus trong OpenDSS; nhà là điểm tải.")}
+        <li>${B(`<b>Map layer now: ${L[1]}.</b> `, `<b>Lớp bản đồ đang xem: ${L[2]}.</b> `)}${B(lr[0], lr[1])}</li>
+        ${li("The models here are the feeder-independent ones (per-node GBDT and a graph network), trained only on IEEE 123 and run on this feeder unchanged.", "Mô hình ở đây là các mô hình độc lập lưới (GBDT theo nút và mạng đồ thị), chỉ học trên IEEE 123 và chạy nguyên trên lưới này.")}
+        ${rep ? li("Bottom: the replay steps; Play runs them. The small chart is kW without power over time after the fault, on a log time axis: bars with automated switching, dashed line with manual switching, for the plan of the zone GBDT names.", "Dưới cùng: các bước phát lại; bấm Chạy để chạy hết. Biểu đồ nhỏ là kW mất điện theo thời gian sau sự cố, trục thời gian log: cột là đóng cắt tự động, nét đứt là bằng tay, theo phương án của vùng mà GBDT chọn.") : ""}
+        ${li("Every value carries a tag: Simulated (an OpenDSS result), Derived (computed from simulated values), Model, or Rule.", "Mỗi giá trị có nhãn: Mô phỏng (kết quả OpenDSS), Suy ra (tính từ số mô phỏng), Mô hình, hoặc Luật.")}
+      </ul>`;
+    }
     function faultHtml() {
       const x = inc(), r = rep, st = rstep, p = pred(), pl = plan(), head = r.zones[0].zone, pf = r.fpi_rule.phase_factor, gf = r.fpi_rule.ground_factor;
       let h = `<p class="big2">${B(`Step ${st + 1}: ${STAGES[st][0]}`, `Bước ${st + 1}: ${STAGES[st][1]}`)}</p>`;
@@ -187,8 +208,8 @@
           <dt>${B("Voltage range (pu)", "Dải điện áp (pu)")}</dt><dd>${F.d3(bc.vmin_pu)}–${F.d3(bc.vmax_pu)}</dd>
           <dt>${B("Lines over the emergency rating", "Đường dây quá dòng khẩn cấp")}</dt><dd>${F.n(bc.overloaded_lines)}</dd>
           <dt>${B("Tie switches in the model", "Dao liên lạc trong mô hình")}</dt><dd>${Object.keys(r.ties).length || B("none", "không có")}</dd></dl>`
-          + (bc.ok ? "" : `<p class="sub">${B(`This published test feeder is already outside ANSI C84.1 Range A (${r.limits.v_min_pu}–${r.limits.v_max_pu} pu)${bc.overloaded_lines ? " or over an emergency rating" : ""} before any fault, so every restoration plan inherits it and no tie can pass the check.`,
-            `Lưới mẫu đã công bố này nằm ngoài dải ANSI C84.1 Range A (${r.limits.v_min_pu}–${r.limits.v_max_pu} pu)${bc.overloaded_lines ? " hoặc quá dòng khẩn cấp" : ""} ngay khi chưa có sự cố, nên mọi phương án khôi phục kế thừa điều đó và không dao liên lạc nào qua được kiểm tra.`)}</p>`);
+          + (bc.ok ? "" : `<p class="sub">${B(`This published test feeder is already outside ANSI C84.1 Range A (${r.limits.v_min_pu}–${r.limits.v_max_pu} pu)${bc.overloaded_lines ? " or over an emergency rating" : ""} before any fault, so restoration here uses the rule "no worse than normal": a tie may close only if no node and no line ends up worse than in this normal state.`,
+            `Lưới mẫu đã công bố này nằm ngoài dải ANSI C84.1 Range A (${r.limits.v_min_pu}–${r.limits.v_max_pu} pu)${bc.overloaded_lines ? " hoặc quá dòng khẩn cấp" : ""} ngay khi chưa có sự cố, nên khôi phục ở đây dùng luật "không làm xấu đi": dao liên lạc chỉ được đóng khi không nút nào và không dây nào tệ hơn lúc bình thường.`)}</p>`);
       } else if (st === 1) {
         const t = TYPE[x.ftype] || [x.ftype, x.ftype];
         h += `<p>${B(`Recloser ${esc(head)} trips and locks out: the whole feeder is dark.`, `Recloser ${esc(head)} cắt và khóa: toàn tuyến mất điện.`)} ${tag("sim")}</p><dl class="fsum zd">
@@ -283,7 +304,7 @@
       if (tab === "fault" && !(rep && inc())) tab = "zone";
       document.querySelectorAll("#tabs [data-tab]").forEach(x => x.setAttribute("aria-selected", String(x.dataset.tab === tab)));
       document.querySelectorAll("#rail [data-tab]").forEach(x => x.setAttribute("aria-current", String(x.dataset.tab === tab)));
-      const box = $("tabbody"); box.innerHTML = tab === "fault" ? faultHtml() : tab === "zone" ? zoneHtml() : tab === "feeder" ? feederHtml() : modelHtml();
+      const box = $("tabbody"); box.innerHTML = tab === "fault" ? faultHtml() : tab === "zone" ? zoneHtml() : tab === "feeder" ? feederHtml() : tab === "read" ? readHtml() : modelHtml();
       const sh = box.querySelector('[data-act="sheet"]'); if (sh) sh.addEventListener("click", () => c.openSheet(zoneSheetHtml(selZone)));
       const rd = box.querySelector('[data-act="readings"]'); if (rd) rd.addEventListener("click", () => showReadings(selZone));
       box.querySelectorAll("[data-dev]").forEach(x => { const go = () => showReadings(x.dataset.dev); x.addEventListener("click", go); x.addEventListener("keydown", e => { if (e.key === "Enter") go(); }); });
@@ -557,7 +578,7 @@
     /* ---------- start ---------- */
     c.setSceneHook(setScene);
     Promise.all([fetch("../study/feeder_maps.json").then(r => r.json()), fetch("../study/feeder_details.json").then(r => r.json()),
-      fetch("../study/replay.json?v=20261129a").then(r => r.ok ? r.json() : null).catch(e => { console.warn("lab: replay.json did not load", e); return null; }),
+      fetch("../study/replay.json?v=20261129d").then(r => r.ok ? r.json() : null).catch(e => { console.warn("lab: replay.json did not load", e); return null; }),
       window.Feeder3D ? null : loadJs(ENGINE)])
       .then(([maps, dets, reps]) => {
         m = maps.feeders[FEED]; dt = (dets.feeders || {})[FEED] || {};

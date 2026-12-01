@@ -37,6 +37,9 @@ inputs/private/
 
 # AutoCAD backup, lock and plot-log files (cad/ keeps only .dxf and .dwg)
 *.bak
+*.bak.dxf
+*.sv$
+*.sv$.dxf
 *.dwl
 *.dwl2
 plot.log

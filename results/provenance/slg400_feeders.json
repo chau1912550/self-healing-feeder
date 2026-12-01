@@ -1,0 +1,13 @@
+{
+  "producer": "slg400_feeders",
+  "command": "slg400_feeders.py --merge",
+  "written_utc": "2026-11-30T09:03:17+00:00",
+  "git_commit": "c530c570b7c749c44a62d8fc2a4e0db53c6f4758",
+  "source_clean": false,
+  "python": "3.13.2",
+  "script": "scripts/slg400_feeders.py",
+  "script_sha256": "dd73d7ad8b715b70d74ca8b168dc1cf7eab975a8c534f03bc2b613fc811a5bda",
+  "files": {
+    "results/slg400/feeders.json": "a7bb70a0dc9960fc324c7f352ccae7c8aa91e858cc081325d04320525d4d15a2"
+  }
+}

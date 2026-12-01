@@ -388,7 +388,7 @@ def build_feeder_oneline(feeder_id: str, fdata: dict, det: dict | None = None, t
     total_buses = int(fdata.get("buses_drawn", len(buses)))
     _text(msp, f"{label.upper()} ONE-LINE DIAGRAM", (0.0, MAP_H + 15.0), 4.6, "TEXT-MAIN")
     sub = (f"Source bus {root_bus} · {kv_s} kV L-L · {hz_s} Hz · {len(zones)} zones · {total_kw:,.0f} kW · "
-           f"{total_buses:,} buses · {len(edges):,} lines at their OpenDSS bus coordinates (official model, simulation only)")
+           f"{total_buses:,} buses · {len(edges):,} lines at their OpenDSS bus coordinates (official OpenDSS model)")
     _text(msp, sub, (0.0, MAP_H + 8.5), 2.4, "TEXT-SUB")
     if float(fdata.get("coord_share", 1)) < 1:
         _text(msp, f"{100 * float(fdata['coord_share']):.1f}% of the buses have coordinates in the model; "
@@ -503,7 +503,7 @@ def _sheet(doc, ext: tuple[float, float, float, float], feeder_id: str, fdata: d
         (f"{str(fdata['label']).upper()} ({kv_s} kV · {hz_s} Hz)",
          [f"One-line diagram, every line ({len(fdata['zones'])} FLISR zones)",
           f"{total_kw:,.0f} kW total load · {total_buses:,} buses drawn"]),
-        ("PROJECT", ["Self-Healing Feeder (FLISR study)", "Simulation only, not a field drawing"]),
+        ("PROJECT", ["Self-Healing Feeder (FLISR study)", "OpenDSS test-feeder model (not field)"]),
         ("DRAWN FROM", ["results/feeders/feeder_maps.json", f"+ feeder_details.json · OpenDSS {feeder_id}"]),
         ("SHEET", ["Scale: NTS (OpenDSS bus coordinates)", "Author: C. Nguyen · Sheet 1 of 1"]),
     ]

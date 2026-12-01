@@ -313,7 +313,7 @@ def _sheet(doc, ext, zones) -> None:
     cells = [
         ("IEEE 123-BUS TEST FEEDER (4.16 kV)", ["One-line diagram with 10 FLISR switching zones",
                                                f"{len(zones)} zones · {total:,.0f} kW of spot load"]),
-        ("PROJECT", ["Self-Healing Feeder (FLISR study)", "Simulation only, not a field drawing"]),
+        ("PROJECT", ["Self-Healing Feeder (FLISR study)", "OpenDSS test-feeder model (not field)"]),
         ("DRAWN FROM", ["results/feeder_geometry.json", "results/zones.csv · OpenDSS model"]),
         ("SHEET", ["Scale: NTS (IEEE plot coordinates)", "Author: C. Nguyen · Sheet 1 of 1"]),
     ]

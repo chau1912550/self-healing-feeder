@@ -49,6 +49,20 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _code_sha(path: Path) -> str:
+    """SHA-256 of a source file with CRLF read as LF, so a Windows and a Kaggle (Linux) copy hash the same."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def _repo_rel(path: Path) -> str | None:
+    """Path inside the repository, or None for a file outside it (pytest, a Kaggle copy elsewhere)."""
+    try:
+        p = path.resolve()
+        return p.relative_to(config.ROOT.resolve()).as_posix() if p.is_file() else None
+    except (OSError, ValueError):
+        return None
+
+
 def _git(*args: str) -> str | None:
     try:
         out = subprocess.run(["git", *args], cwd=config.ROOT, capture_output=True, text=True, timeout=20)
@@ -67,6 +81,7 @@ def record(producer: str, paths: Iterable[Path]) -> Path:
             raise FileNotFoundError(f"{p} was not written by this run")
         files[p.relative_to(config.ROOT).as_posix()] = sha256(p)
     raw_cmd = " ".join([Path(sys.argv[0]).name, *sys.argv[1:]]) if sys.argv and sys.argv[0] else producer
+    script = _repo_rel(Path(sys.argv[0])) if sys.argv and sys.argv[0] else None
     entry = {
         "producer": producer,
         "command": _sanitize_command(raw_cmd),
@@ -74,6 +89,8 @@ def record(producer: str, paths: Iterable[Path]) -> Path:
         "git_commit": commit,
         "source_clean": None if dirty is None else dirty == "",
         "python": platform.python_version(),
+        "script": script,                                    # so a later session can tell if the script changed since
+        "script_sha256": _code_sha(config.ROOT / script) if script else None,
         "files": files,
     }
     DIR.mkdir(parents=True, exist_ok=True)
@@ -143,10 +160,69 @@ def ledger() -> list[dict]:
     return rows
 
 
+def _script_of(command: str) -> str | None:
+    """Repo path of the script a recorded command ran, when it can be found in git."""
+    tok = (command or "").split(" ")[0]
+    if not tok.endswith(".py"):
+        return None
+    for cand in (tok, f"scripts/{tok}", f"hif_sensor/scripts/{tok}"):
+        if (config.ROOT / cand).is_file() and _git("ls-files", "--error-unmatch", cand) is not None:
+            return cand
+    return None
+
+
+def listing() -> list[dict]:
+    """One row per run record: what it wrote, when, where it ran, and whether its script file changed since.
+    A session reads this before running anything, so a result that already exists is not produced a second time.
+    Exact only for records that store the script's hash (runs recorded from 2026-11-29 on); for older records it
+    shows when the script was last committed and whether it has edits now, and leaves the comparison to the reader."""
+    rows = []
+    for f in sorted(DIR.glob("*.json")) if DIR.exists() else []:
+        e = json.loads(f.read_text(encoding="utf-8"))
+        commit = e.get("git_commit")
+        script = e.get("script") or _script_of(e.get("command", ""))
+        if not script or not (config.ROOT / script).is_file():
+            edited = "unknown (script not found in this repo)"
+        elif e.get("script_sha256"):
+            edited = "no" if _code_sha(config.ROOT / script) == e["script_sha256"] else "yes"
+        else:
+            last = _git("log", "-1", "--format=%h %cI", "--", script) or "?"
+            now = _git("status", "--porcelain", "--", script)
+            edited = (f"not recorded in this older run record; script last committed {last}"
+                      + ("" if now is None else ", uncommitted edits now" if now else ", no edits since that commit"))
+        rows.append({
+            "producer": e.get("producer", f.stem),
+            "written_utc": e.get("written_utc"),
+            "where": f"this repo @{commit[:8]}" + ("" if e.get("source_clean") else " (uncommitted edits at run time)")
+                     if commit else "no git commit (Kaggle or outside this repo)",
+            "command": e.get("command", ""),
+            "script": script,
+            "script_edited_since": edited,
+            "files": sorted(e.get("files", {})),
+        })
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Verify SHA-256 provenance of all files in results/.")
     ap.add_argument("--json", action="store_true", help="Print machine-readable JSON summary")
+    ap.add_argument("--list", action="store_true",
+                    help="List every result: which run wrote it, when, where, and whether its script was edited since")
     args = ap.parse_args(argv)
+    if args.list:
+        rows = listing()
+        if args.json:
+            print(json.dumps(rows, indent=2))
+            return 0
+        for r in rows:
+            print(f"{r['producer']}  ({len(r['files'])} files)")
+            print(f"    ran {r['written_utc']}, {r['where']}")
+            print(f"    command: {r['command']}")
+            print(f"    script file edited since that run: {r['script_edited_since']}" + (f" [{r['script']}]" if r["script"] else ""))
+        print(f"\n{len(rows)} run records. A result listed here already exists: use the file. Re-run only when its "
+              "script, the shf/ code it uses, shf/config.py or its inputs changed, or the owner asks (AGENTS.md, "
+              "'Before running anything').")
+        return 0
     v = verify()
     rows = ledger()
     total_files = sum(r["file_count"] for r in rows)

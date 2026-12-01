@@ -31,7 +31,7 @@ chúng. Số viết theo kiểu Anh (dấu chấm thập phân, dấu phẩy hà
 Bất kỳ giảng viên hay người phản biện nào sau khi `git clone` đều có thể tự kiểm tra toàn bộ mã băm kết quả, mọi con số trong văn bản, liên kết, quy tắc bảo mật và bộ test tự động bằng 2 lệnh:
 
 ```bash
-python -m shf.provenance          # kiểm tra toàn bộ 29 manifest SHA-256 / 69 file kết quả (0 changed, 0 missing, 0 unrecorded)
+python -m shf.provenance          # kiểm tra toàn bộ 33 manifest SHA-256 / 73 file kết quả (0 changed, 0 missing, 0 unrecorded)
 python harness/check.py --tests   # tính lại mọi con số từ results/, kiểm tra liên kết, bảo mật khóa bí mật, provenance & pytest
 ```
 
@@ -54,8 +54,8 @@ python harness/check.py --tests   # tính lại mọi con số từ results/, ki
 
 | Thí nghiệm | Môi trường chạy | Kết quả đã kiểm chứng (`results/`) | Kết luận tiền đăng ký |
 |---|---|---|---|
-| **FLISR chính (IEEE 123-bus, 4.16 kV)** | Local CPU | `11,448` sự cố: ML **91.5%** vs FPI **52.5%** (`100 Ω`: **84.8%** vs 4.5%; `400 Ω`: **31.3%** vs 1.6%); `969` lỗi (`844` ở ≥ 200 Ω); tuần tra **39.0 → 7.3 kft** (−81%); tie cấp lại **2,670 / 7,175 kW**; giảm kW·phút **51%** | **PASS** (mô phỏng; hồ quang HIF ≥ 100 Ω, tải theo zone + trôi tải, bias/sàn nhiễu CT/PT) |
-| **Khôi phục theo giờ (PJM AEP 2017)** | Kaggle / Local | `8,760` giờ: trung bình năm **44.0%** (giữ 6 giờ: **42.1%**) so với **37.2%** tải đỉnh; lưu ý: `74` trên `8,760` giờ đạt `1.0508 pu` | **PASS** (mô phỏng; dáng tải cấp vùng) |
+| **FLISR chính (IEEE 123-bus, 4.16 kV)** | Local CPU | `11,448` sự cố: ML **91.5%** vs FPI **52.5%** (`100 Ω`: **84.8%** vs 4.5%; `400 Ω`: **31.3%** vs 1.6%); `969` lỗi (`844` ở ≥ 200 Ω); tuần tra **39.0 → 7.3 kft** (−81%); tie cấp lại **3,425 / 7,175 kW**; giảm kW·phút **56%** | **PASS** (mô phỏng; hồ quang HIF ≥ 100 Ω, tải theo zone + trôi tải, bias/sàn nhiễu CT/PT) |
+| **Khôi phục theo giờ (PJM AEP 2017)** | Kaggle / Local | `8,760` giờ: trung bình năm **50.6%** (giữ 6 giờ: **50.1%**) so với **47.7%** tải đỉnh; lưu ý: `13` trên `8,760` giờ đạt `1.0508 pu` | **PASS** (mô phỏng; dáng tải cấp vùng) |
 | **Quá độ & Hồ quang LTspice** | Local LTspice | Nút 60 chạm cứng `6,119 A` RMS, đỉnh `10,067 A` (`4.9 ms`); hồ quang `400 Ω` `6.00 A` (`97.8%` thành phần 60 Hz, `18.8%` hài bậc 3, `3` mức ADC 12-bit) | **PASS** (mô phỏng mạch 1 pha Thevenin) |
 | **Chuyển giao thụ động (123 → 34) + Stage 2** | Local CPU | Stage 1 zero-shot (`4,104` sự cố): GBDT **99.8%**, GNN **99.3%** vs FPI **55.5%**. Stage 2 (`top-1 / top-3`): Takagi không học (**46.9% / 69.0%** trên 123; **57.5% / 87.4%** trên 34) vượt `BusGraphGNN` (**17.8% / 38.5%** CV trên 123; **50.8% / 85.8%** zero-shot trên 34) | **PASS** (Stage 1) · **FAIL** (`BusGraphGNN` thua công thức vật lý Takagi) |
 | **Đa lưới 15 xuất tuyến OpenDSS** | Kaggle 3-VM | **10/11** lưới chưa từng thấy đạt (9/9 lưới mới gồm EU-LV 50 Hz **93.3%**, IEEE 8500 **99.8%**, EPRI Ckt24 34.5 kV **99.7%**; mất 1 cảm biến EPRI Ckt7 18 zone: GNN **94.3%** > GBDT **90.5%**). **3 giới hạn ngoài phạm vi:** IEEE 342-Node (71 vòng kín), IEEE 9500-Node (không hội tụ cơ sở), CIGRE MV (không có file gốc) | **PASS** (10/11 lưới) · **3 lưới ngoài phạm vi ghi rõ** |
@@ -703,28 +703,32 @@ nhận L45 từ Sw5. Kết quả 120 + 320 + 515 = 955 kW, khớp cột `kW_rest
 | Vùng sự cố | Dao liên lạc đóng | kW tải lành phía dưới | kW cấp lại qua dao | Phương án bị loại | Vmin / Vmax cuối (pu) | Giảm kW·phút |
 |---|---|---|---|---|---|---|
 | Sw1 | Sw9, Sw7 | 3090 | 955 | 14 / 16 | 0.9594 / 1.0045 | 9.2% |
-| L13 | Sw7 | 755 | 515 | 1 / 2 | 0.9754 / 1.0497 | 56.1% |
+| L13 | Sw7 | 755 | 755 | 0 / 1 | 0.9689 / 1.0435 | 69.6% |
 | Sw2 | Sw7 | 1795 | 440 | 6 / 8 | 0.9561 / 1.025 | 25.5% |
-| Sw3 | – | 515 | 0 | 1 / 1 | 0.9827 / 1.0504 | 49.1% |
-| L45 | – | 0 | 0 | 0 / 0 | 0.9778 / 1.0486 | 60.5% |
-| L61 | – | 0 | 0 | 0 / 0 | 0.9797 / 1.0464 | 68.9% |
-| Sw4 | Sw7 | 700 | 440 | 0 / 2 | 0.9551 / 1.0312 | 40.5% |
-| L68 | Sw7 | 320 | 320 | 0 / 1 | 0.9551 / 1.0474 | 87.5% |
-| Sw5 | – | 0 | 0 | 0 / 0 | 0.9828 / 1.0448 | 72.2% |
-| L77 | – | 0 | 0 | 0 / 0 | 0.9768 / 1.0467 | 76.4% |
+| Sw3 | Sw7 | 515 | 515 | 0 / 1 | 0.9753 / 1.0426 | 77.8% |
+| L45 | – | 0 | 0 | 0 / 0 | 0.9844 / 1.0488 | 60.5% |
+| L61 | – | 0 | 0 | 0 / 0 | 0.9862 / 1.0466 | 68.9% |
+| Sw4 | Sw7 | 700 | 440 | 0 / 2 | 0.9614 / 1.0375 | 40.5% |
+| L68 | Sw7 | 320 | 320 | 0 / 1 | 0.9614 / 1.0475 | 87.5% |
+| Sw5 | – | 0 | 0 | 0 / 0 | 0.9892 / 1.0448 | 72.2% |
+| L77 | – | 0 | 0 | 0 / 0 | 0.983 / 1.0483 | 76.4% |
 
-Tổng: 2,670 kW of the 7,175 kW tải lành phía dưới được cấp lại qua dao liên lạc (37%). Lưu ý: 7,175 kW là
+Tổng: 3,425 kW of the 7,175 kW tải lành phía dưới được cấp lại qua dao liên lạc (48%). Lưu ý: 7,175 kW là
 **tổng của 10 trường hợp**, không phải tải của lưới (lưới chỉ có 3,490 kW). Mỗi trường hợp là một sự cố riêng.
 
 Mọi cấu hình cuối hội tụ, hình tia, không quá tải, điện áp trong giới hạn (`all_final_states_within_limits` và
-`all_radial` đều `true`). Lưu ý nhỏ: hàng Sw3 có Vmax 1.0504 pu, vượt 1.05 một chút nhưng nằm trong dung sai
-`V_TOL = 0.0005`; ngay trạng thái bình thường đã ở 1.04996 pu.
+`all_radial` đều `true`). Vmax cuối cao nhất là 1.0488 pu (sự cố ở L45).
+
+Mỗi trường hợp bắt đầu từ trạng thái bình thường của lưới (nạp lại mạch, cấu hình đóng cắt bình thường), như một
+sự cố thật. Trước 29/11, mỗi vùng thừa nấc bộ điều áp mà vùng tính trước để lại; khi đó L13 và Sw3 cấp lại được ít
+hơn (L13 không cấp được Sw3, Sw3 không cấp được L45). Cách sửa và tiêu chí kiểm đặt trước khi chạy lại ở
+`research/multi-feeder-replay/PLAN.md` mục 9.
 
 ### Vì sao điện áp, không phải dòng định mức, là giới hạn
 
-Thuật toán đã loại 22 phương án (README: "rejected 22 candidate pickups"), theo tổng cột `power_flow_rejected`: 14 + 1 + 6 + 1 = 22, trên 30 lần
+Thuật toán đã loại 20 phương án (README: "rejected 20 candidate pickups"), theo tổng cột `power_flow_rejected`: 14 + 6 = 20, trên 29 lần
 thử. Theo các hàng tải đỉnh (mức 1.0) trong `results/hourly/by_level.csv`: 20 phương án bị loại do **điện áp
-thấp**, 2 do **điện áp cao** (sự cố Sw3 và L13, đều nhận L45 qua Sw7), và **không phương án nào** bị loại do quá
+thấp**, 0 do **điện áp cao**, và **không phương án nào** bị loại do quá
 tải. Điện áp của từng phương án bị loại không được ghi ra `results/`, nên ở đây không nêu con số.
 
 Ước lượng thô vì sao dòng không phải vấn đề: phương án lớn nhất từng được thử (sự cố Sw1, nhận cả nhánh Sw2 =
@@ -740,9 +744,13 @@ quá 5%. Ở lưới 4.16 kV, điện áp thấp nên dòng lớn trên mỗi kW
 nhiệt độ dây tới giới hạn. (Nhánh 1/0 có định mức khẩn cấp 287.5 A, gần hơn; power flow đã kiểm tra mọi đường
 dây và không thấy quá tải.)
 
-**Vì sao lại quá áp?** Bộ điều áp đầu nguồn có **line-drop compensation, LDC (bù sụt áp đường dây)**: nó đo
-dòng và nâng điện áp đầu nguồn để bù sụt áp dự kiến tới một điểm xa. Khi một đảo được cấp từ hướng khác qua
-Sw7, các nút gần đầu nguồn đã được nâng áp lại không còn sụt áp như dự kiến, nên vượt 1.05 pu.
+**Còn quá áp thì sao?** Ở tải đỉnh không phương án nào bị loại vì quá áp. Ở tải nhẹ hơn (các mức tải thấp
+trong `by_level.csv`) vẫn có phương án bị loại vì vượt 1.05 pu. Bộ điều áp đầu nguồn có **line-drop compensation,
+LDC (bù sụt áp đường dây)**: nó đo dòng và nâng điện áp đầu nguồn để bù sụt áp dự kiến tới một điểm xa; khi một đảo
+được cấp từ hướng khác qua dao liên lạc, các nút gần đầu nguồn có thể không còn sụt áp như dự kiến nên vượt
+1.05 pu. Đây là cách giải thích cơ chế, chưa được tách riêng bằng một phép thử. Trước 29/11, hai phương án ở tải
+đỉnh (sự cố Sw3 và L13, nhận L45 qua Sw7) cũng bị loại vì quá áp; nguyên nhân là nấc điều áp sót lại từ vùng tính
+trước, và nó mất khi mỗi vùng bắt đầu từ trạng thái bình thường.
 
 ### Chỉ số kW·phút mất điện
 
@@ -784,11 +792,11 @@ Khớp file. Chạy lại công thức này cho cả 10 hàng bằng Python: c�
 chiều dài dây của vùng đó (`run.py`: `w = length[z] / total_kft`):
 
 ```
-giảm trung bình = Σ (line_kft[z] / 38.983) × giảm[z] = 50.7%
+giảm trung bình = Σ (line_kft[z] / 38.983) × giảm[z] = 55.7%
 ```
 
-(`kWmin_reduction_pct_weighted_by_line_length = 50.7`; README làm tròn: kW-minutes "fell by 51%".) Nếu lấy trung
-bình không trọng số của 10 hàng thì là 54.6%. Khoảng từ 9.2% (sự cố ở vùng đầu Sw1: phần lớn tải ở phía dưới
+(`kWmin_reduction_pct_weighted_by_line_length = 55.7`; README làm tròn: kW-minutes "fell by 56%".) Nếu lấy trung
+bình không trọng số của 10 hàng thì là 58.8%. Khoảng từ 9.2% (sự cố ở vùng đầu Sw1: phần lớn tải ở phía dưới
 và không cấp lại được) đến 87.5% (L68).
 
 **Độ nhạy theo giả định thời gian:** đổi T_manual hay T_repair thì con số này đổi theo, vì nó tính thẳng từ ba thời gian giả định. Bảng độ nhạy trước đây được tính bằng một script tạm, không lưu vào `results/`, nên đã bỏ.
@@ -797,7 +805,7 @@ Con số này **phụ thuộc trực tiếp** vào thời gian giả định. N�
 
 ### Câu thầy có thể hỏi
 
-- **"kW·phút giảm 51%, con số đó có ý nghĩa thật không?"** Nó là hệ quả số học của ba thời gian giả định và
+- **"kW·phút giảm 56%, con số đó có ý nghĩa thật không?"** Nó là hệ quả số học của ba thời gian giả định và
   của kết quả khôi phục. Giảm T_manual thì con số này giảm theo. Thứ dự án thực sự chứng minh là
   **vùng nào cấp lại được trong giới hạn kỹ thuật**; còn kW·phút chỉ chuyển kết quả đó ra một thước đo dễ hình
   dung. Ngoài ra: dùng kW danh định (không phải tải ngẫu nhiên), và giả định vùng đã được định vị đúng.
@@ -825,7 +833,7 @@ Con số này **phụ thuộc trực tiếp** vào thời gian giả định. N�
 
 ### Bằng chứng KHÔNG ủng hộ điều gì
 
-- Không nói gì về hiệu năng trên lưới thật: toàn bộ mô hình lõi vẫn là **mô phỏng 100% miền phasor 60 Hz OpenDSS**, không có dữ liệu thật, không triển khai ở điện lực nào, đường
+- Không nói gì về hiệu năng trên lưới thật: toàn bộ mô hình lõi vẫn là **mô phỏng miền phasor 60 Hz OpenDSS**, không có dữ liệu thật, không triển khai ở điện lực nào, đường
   MQTT/TimescaleDB chưa chạy trọn vẹn.
 - Không mô phỏng quá độ điện từ EMTP, sóng lan truyền, bão hòa lõi CT hay dạng sóng thời gian thực (sóng hài bậc cao được tách sang Tầng 1 `hif_sensor/` và mục 2d HIF-Fusion); khoảng cách miền giữa hồ quang Emanuel và hồ quang thật vẫn tồn tại (như thấy trên VeHIF 22 kV).
 - Không nói gì về báo động nhầm trên lưới khỏe ở tập lõi 123-bus (`NO_FAULT` được tách sang Active-Grid & HIF-Fusion), hay hậu quả khi đoán sai vùng.
@@ -912,13 +920,13 @@ Bộ phân loại ở trên dùng vector 150 cột gắn cứng với tên của
        - **`R2` (`PASS`):** nhóm hồ quang chập chờn (`arc_duty < 1.0`) tăng `+42.7` đến `+46.3` điểm % (`ml_full` `48.9% → 95.2%`, GBDT `51.4% → 95.9%`, GNN `52.4% → 95.1%`); cả 5 bề mặt Emanuel đều đạt `93.5%–97.6%` (`≥ 75.0%`).
        - **`R3` (`PARTIAL` — `R3a: PASS`, `R3b: PARTIAL`):** sửa lỗi phân dòng sóng hài theo Kirchhoff đảo chiều **`R3a` sang `PASS`**: trên thụ động 34-bus 0-shot, `PerNodeGBDT` tăng `98.4% → 99.6%` tổng thể (`+1.2` điểm %), `90.6% → 97.8%` ở SLG `200–400 Ω` (`+7.1` điểm %) và `86.5% → 96.2%` ở `400 Ω` (`+9.7` điểm %); `ZoneTreeGNN` vẫn tụt nhẹ 0-shot (`95.8% → 93.8%`) do trọng số truyền tin học ở 4.16 kV phụ thuộc mạnh vào `(p_hif, hif_alarm)`, nhưng tinh chỉnh few-shot 20% phục hồi lên `98.6%` vs `97.7%` 60 Hz (`93.2%` vs `88.2%` ở `200–400 Ω`). `R3b` giữ **`PARTIAL`**: chủ động 123-bus SLG `400 Ω` tăng `+32.8 / +31.3` điểm %, FPR tổng thể giảm `18.5% → 8.5%` / `10.8% → 5.1%`, chủ động 34-bus 0-shot (`+30.3 / +25.1` điểm % trên `1–10 kΩ`) và Conformal `aps_rand` 95% đều đạt (chặn cắt nhầm tự động xuống `0.3%–1.0%`), nhưng khi loại bỏ đường tắt mô phỏng ở dao mở và dao hạ lưu thì giới hạn thật giữa bước tải lớn/khởi động động cơ và HIF chập chờn `1–3 A` bộc lộ trung thực (`ActiveGridGATv2`: `motor_start 21.2%`, `load_step 20.6%`; `ActivePerNodeGBDT`: `load_step 27.8%`, `motor_start 24.0%`, `arc_welder 22.9%`, vượt trần `12.0%` trên argmax thô).
        - **`R4` (`FAIL` — `8/9` cặp PASS):** 8/9 cặp mô hình–lưới vượt chuẩn khi mất 1 cảm biến — gồm thụ động 123-bus (`+6.1` đến `+6.9` điểm % tổng thể và `+39.0` đến `+43.2` điểm % ở SLG `200–400 Ω`), thụ động 34-bus `PerNodeGBDT` (`87.3% → 88.2%`, `+0.9` điểm %, SLG `200–400 Ω` `+9.5` điểm %), và cả 4 cặp chủ động 123/34 (`+4.2` đến `+6.4` điểm %); chỉ duy nhất `passive_34_gnn` lố ngưỡng cứng `≥ −1.00` điểm % đúng `0.02` điểm % (`83.2% → 82.2%`, `−1.02` điểm %).
-     - **Lưu ý trung thực về phạm vi mô phỏng:** cả dạng sóng hồ quang 2 diode Emanuel (5 bề mặt, đồng bộ `arc_duty`), 7 tải nền ghép vào, trôi tải theo zone lẫn sai số CT/PT đều là **mô phỏng 100%** (không phải dữ liệu đo hiện trường và không phải mô phỏng quá độ điện từ EMTP). Trên 250 bản ghi chạm cây `22 kV, 50 Hz` VeHIF thật ([`hif_sensor/results/real_vehif.json`](../../hif_sensor/results/real_vehif.json)), chính mô hình `504 B` `int8` đóng băng này giảm từ **94.7%** xuống **56.0%** zero-shot (**0.0%** báo giả trên 53 bản ghi nền), nên hồi phục trong mô phỏng chưa thay thế kiểm chứng thực địa.
-   - **Giả định & yêu cầu phần cứng (trung thực):** cả hai tầng đều là **mô phỏng thuần túy** (dạng sóng hồ quang Emanuel 2 diode và 7 loại nhiễu nền được chồng chập hài giả xác lập theo dòng dư gia số `dI_res` từ OpenDSS; bỏ qua quá độ EMTP, bão hòa lõi CT và phi tuyến ADC ESP32; dòng dư nền trước sự cố cắt trong `[1.0, 20.0] A` RMS theo dải hiệu chuẩn CT). Để triển khai ngoài thực tế **không thể dùng SCADA/RTU 60 Hz cũ** — mỗi recloser/dao cần IED hoặc nút cảm biến cỡ ESP32-S3 lấy mẫu dòng dư **≥ 15.36 kHz** sau mạch lọc chống chồng phổ ~2 kHz. Ngoài ra, dự án đồng hành `hif-sensor` đã chỉ ra khoảng cách miền đáng kể khi đưa mô hình đóng băng sang bản ghi hồ quang thực vật 22 kV thật mà không huấn luyện lại, nên kết quả mô phỏng chưa chứng minh hiệu năng lưới thật.
+     - **Lưu ý trung thực về phạm vi mô phỏng:** cả dạng sóng hồ quang 2 diode Emanuel (5 bề mặt, đồng bộ `arc_duty`), 7 tải nền ghép vào, trôi tải theo zone lẫn sai số CT/PT đều được **mô phỏng** (không phải dữ liệu đo hiện trường và không phải mô phỏng quá độ điện từ EMTP). Trên 250 bản ghi chạm cây `22 kV, 50 Hz` VeHIF thật ([`hif_sensor/results/real_vehif.json`](../../hif_sensor/results/real_vehif.json)), chính mô hình `504 B` `int8` đóng băng này giảm từ **94.7%** xuống **56.0%** zero-shot (**0.0%** báo giả trên 53 bản ghi nền), nên hồi phục trong mô phỏng chưa thay thế kiểm chứng thực địa.
+   - **Giả định & yêu cầu phần cứng (trung thực):** cả hai tầng đều chạy trên **mô phỏng** (dạng sóng hồ quang Emanuel 2 diode và 7 loại nhiễu nền được chồng chập hài giả xác lập theo dòng dư gia số `dI_res` từ OpenDSS; bỏ qua quá độ EMTP, bão hòa lõi CT và phi tuyến ADC ESP32; dòng dư nền trước sự cố cắt trong `[1.0, 20.0] A` RMS theo dải hiệu chuẩn CT). Để triển khai ngoài thực tế **không thể dùng SCADA/RTU 60 Hz cũ** — mỗi recloser/dao cần IED hoặc nút cảm biến cỡ ESP32-S3 lấy mẫu dòng dư **≥ 15.36 kHz** sau mạch lọc chống chồng phổ ~2 kHz. Ngoài ra, dự án đồng hành `hif-sensor` đã chỉ ra khoảng cách miền đáng kể khi đưa mô hình đóng băng sang bản ghi hồ quang thực vật 22 kV thật mà không huấn luyện lại, nên kết quả mô phỏng chưa chứng minh hiệu năng lưới thật.
 
 ### Câu thầy có thể hỏi về lưới IEEE 37-bus và mục 2d HIF-Fusion
 
-- **"Kết quả zero-shot trên IEEE 37-bus bị `P1-Fail` (56.4% / 46.7%), vậy mở rộng này có làm yếu bài báo không?"** Ngược lại, nó củng cố tính trung thực khoa học: cặp 123-bus → 34-bus dễ tạo ảo giác rằng mô hình tổng quát hóa vô điều kiện, vì cả hai đều là lưới 4 dây nối đất trên không. Thử thêm lưới cáp ngầm 3 dây delta không nối đất chỉ rõ **biên giới vật lý** nơi zero-shot vẫn giữ nguyên hiệu năng (sự cố pha `3PH/LL/LLG`: 100.0% / 99.7%, Stage-2 top-3 94.4% / 95.2%) và nơi zero-shot gãy do đổi chế độ nối đất (SLG điện dung 2.23–2.36 A + dịch trung tính `√3` pu), đồng thời chứng minh in-domain CV vẫn đạt 91.4% / 88.0% trên cùng bộ 21 đặc trưng. Toàn bộ vẫn là mô phỏng OpenDSS thuần túy, chưa phải dữ liệu thực địa.
-- **"Ghép Edge HIF-Sensor ở mục 2d có phá hỏng kết quả 60 Hz cũ hay đòi hỏi thay toàn bộ hệ thống không?"** Không làm đổi bất kỳ file kết quả nào của mục 2a–2c (toàn bộ đầu ra tách riêng ở `results/hif_fusion/`). Về phần cứng, nút cảm biến chỉ truyền thêm 2 số vô hướng `(p_hif, hif_alarm)` lên bộ điều phối FLISR nên không tốn băng thông SCADA, nhưng **tại mỗi dao/recloser bắt buộc phải có IED hoặc vi điều khiển cỡ ESP32-S3 lấy mẫu ≥ 15.36 kHz** sau mạch lọc chống chồng phổ ~2 kHz — thiết bị SCADA 60 Hz cũ không cung cấp được đặc trưng sóng hài bậc cao. Dạng sóng hồ quang Emanuel và 7 tải nền vẫn là mô phỏng thuần túy, chưa phải kiểm chứng ngoài lưới thật.
+- **"Kết quả zero-shot trên IEEE 37-bus bị `P1-Fail` (56.4% / 46.7%), vậy mở rộng này có làm yếu bài báo không?"** Ngược lại, nó củng cố tính trung thực khoa học: cặp 123-bus → 34-bus dễ tạo ảo giác rằng mô hình tổng quát hóa vô điều kiện, vì cả hai đều là lưới 4 dây nối đất trên không. Thử thêm lưới cáp ngầm 3 dây delta không nối đất chỉ rõ **biên giới vật lý** nơi zero-shot vẫn giữ nguyên hiệu năng (sự cố pha `3PH/LL/LLG`: 100.0% / 99.7%, Stage-2 top-3 94.4% / 95.2%) và nơi zero-shot gãy do đổi chế độ nối đất (SLG điện dung 2.23–2.36 A + dịch trung tính `√3` pu), đồng thời chứng minh in-domain CV vẫn đạt 91.4% / 88.0% trên cùng bộ 21 đặc trưng. Toàn bộ được mô phỏng trên OpenDSS, chưa phải dữ liệu thực địa.
+- **"Ghép Edge HIF-Sensor ở mục 2d có phá hỏng kết quả 60 Hz cũ hay đòi hỏi thay toàn bộ hệ thống không?"** Không làm đổi bất kỳ file kết quả nào của mục 2a–2c (toàn bộ đầu ra tách riêng ở `results/hif_fusion/`). Về phần cứng, nút cảm biến chỉ truyền thêm 2 số vô hướng `(p_hif, hif_alarm)` lên bộ điều phối FLISR nên không tốn băng thông SCADA, nhưng **tại mỗi dao/recloser bắt buộc phải có IED hoặc vi điều khiển cỡ ESP32-S3 lấy mẫu ≥ 15.36 kHz** sau mạch lọc chống chồng phổ ~2 kHz — thiết bị SCADA 60 Hz cũ không cung cấp được đặc trưng sóng hài bậc cao. Dạng sóng hồ quang Emanuel và 7 tải nền đều là mô phỏng, chưa phải kiểm chứng ngoài lưới thật.
 
 ---
 
@@ -926,9 +934,9 @@ Bộ phân loại ở trên dùng vector 150 cột gắn cứng với tên của
 
 | Lệnh | Làm gì | Thời gian |
 |---|---|---|
-| `.venv\Scripts\python -m shf.provenance` | Kiểm tra mã băm SHA-256 của toàn bộ 29 manifest / 69 file kết quả (0 changed, 0 missing, 0 unrecorded) | < 1 s |
+| `.venv\Scripts\python -m shf.provenance` | Kiểm tra mã băm SHA-256 của toàn bộ 33 manifest / 73 file kết quả (0 changed, 0 missing, 0 unrecorded) | < 1 s |
 | `.venv\Scripts\python harness\check.py --tests` | Kiểm tra sức khỏe dự án (khớp 100% `harness/facts.toml`, liên kết, bảo mật khóa bí mật, provenance) + toàn bộ bộ `pytest` | khoảng 1 s + pytest |
-| `.venv\Scripts\python run.py` | Chạy lại toàn bộ nghiên cứu chính, ghi `results/` và dựng trang báo cáo | `runtime_s` lần chạy gần nhất: 297.8 s |
+| `.venv\Scripts\python run.py` | Chạy lại toàn bộ nghiên cứu chính, ghi `results/` và dựng trang báo cáo | thời gian lần chạy gần nhất ghi ở `runtime_s` trong `results/metrics.json` |
 | `.venv\Scripts\python scripts\error_analysis.py` | Phân tích lỗi → `results/error_analysis/` | khoảng 1 phút |
 
 Để **tự kiểm chứng độc lập** các kết quả đã công bố, chỉ cần 2 lệnh đầu tiên (`python -m shf.provenance` và `python harness/check.py --tests`). Nếu muốn chạy lại nghiên cứu chính từ đầu, thứ tự bắt buộc là `run.py` trước rồi `error_analysis.py` (đọc dataset và `metrics.json`).
@@ -995,9 +1003,9 @@ Cột "Khẳng định" trích câu chữ của README (tiếng Anh) để khớ
 | 6.2% in the lightest vs 10.6% in the heaviest third | `ml_error_rate_by_load_tercile` | Ủng hộ cơ chế tín hiệu/nhiễu |
 | Sw2→Sw4 (72), Sw2→Sw1 (61), Sw4→Sw1 (49) | `ml_top_confusions` | Lỗi quanh trục chính gần nguồn |
 | Defer below 0.95: 10.3% of faults, accuracy to 98.4%, errors to 165 | `defer_low_confidence` | Xác suất chưa hiệu chỉnh |
-| Algorithm rejected 22 candidate pickups | `restoration.csv → power_flow_rejected` | Giá trị điện áp từng lần thử không lưu trong `results/` |
-| 2,670 kW of the 7,175 kW restored by ties | `metrics.json → restoration` | 7,175 là tổng 10 trường hợp |
-| kW-minutes fell by 51% | `kWmin_reduction_pct_weighted_by_line_length` | Phụ thuộc trực tiếp vào thời gian giả định |
+| Algorithm rejected 20 candidate pickups | `restoration.csv → power_flow_rejected` | Giá trị điện áp từng lần thử không lưu trong `results/` |
+| 3,425 kW of the 7,175 kW restored by ties | `metrics.json → restoration` | 7,175 là tổng 10 trường hợp |
+| kW-minutes fell by 56% | `kWmin_reduction_pct_weighted_by_line_length` | Phụ thuộc trực tiếp vào thời gian giả định |
 | Voltage, not ampacity, is binding | README; tái tạo bằng `plan_restoration()` | Không có cột riêng trong `results/` |
 
 ---

@@ -55,6 +55,31 @@ def test_sanitize_command_strips_local_user_paths():
     assert provenance._sanitize_command(kaggle_cmd) == kaggle_cmd
 
 
+def test_list_says_when_the_script_changed_after_its_run(tmp_path, monkeypatch, capsys):
+    """--list tells a session whether a result's script was edited since the run, from the hash the run stored."""
+    results = tmp_path / "results"
+    results.mkdir()
+    (tmp_path / "scripts").mkdir()
+    script = tmp_path / "scripts" / "make_summary.py"
+    script.write_bytes(b"print('v1')\r\n")
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.setattr(config, "RESULTS", results)
+    monkeypatch.setattr(provenance, "DIR", results / "provenance")
+    monkeypatch.setattr(provenance.sys, "argv", [str(script)])
+    f = results / "summary.json"
+    f.write_text('{"ok": true}\n', encoding="utf-8")
+    provenance.record("unit", [f])
+    e = json.loads((results / "provenance" / "unit.json").read_text(encoding="utf-8"))
+    assert e["script"] == "scripts/make_summary.py" and len(e["script_sha256"]) == 64
+    script.write_bytes(b"print('v1')\n")                                    # same code, other line endings
+    assert provenance.listing()[0]["script_edited_since"] == "no"
+    script.write_bytes(b"print('v2')\n")                                    # the script was changed
+    row = provenance.listing()[0]
+    assert row["script_edited_since"] == "yes" and row["files"] == ["results/summary.json"]
+    assert provenance.main(["--list"]) == 0
+    assert "script file edited since that run: yes" in capsys.readouterr().out
+
+
 def test_ledger_and_cli_verify_clean(tmp_path, monkeypatch, capsys):
     results = tmp_path / "results"
     results.mkdir()
@@ -74,11 +99,12 @@ def test_ledger_and_cli_verify_clean(tmp_path, monkeypatch, capsys):
 def test_dashboard_evidence_provenance_honesty_and_security():
     """docs/index.html exposes the live 23-manifest SHA-256 ledger, honest failures table, and static security block."""
     html = (config.ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-    # Preserve AGENTS.md layout order: health -> evidence -> model
+    # AGENTS.md layout order: health -> model ... data -> evidence (the reviewers' SHA-256 ledger closes the page)
     i_health = html.index('id="health"')
-    i_ev = html.index('id="evidence"')
     i_model = html.index('id="model"')
-    assert i_health < i_ev < i_model
+    i_data = html.index('id="data"')
+    i_ev = html.index('id="evidence"')
+    assert i_health < i_model < i_data < i_ev
     # Every manifest in results/provenance/*.json appears with a full 64-char copyable SHA-256
     rows = provenance.ledger()
     assert len(rows) >= 23

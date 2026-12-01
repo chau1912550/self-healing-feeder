@@ -196,15 +196,29 @@ def replay_one(name: str, base_gbdt, base_gnn) -> dict:
         zones = topology.Zones(graph=g, bus_zone=bus_zone, members={d: grid.members[d] for d in grid.devices},
                                parent={d: grid.parent[d] for d in grid.devices}, device_ends={},
                                tie_ends={t: (v["bus1"], v["bus2"]) for t, v in ties.items()}, kw=zkw, load_points=zlp)
-        restoration.reset(zones)
+        # every zone, and the normal-state snapshot, start from a freshly compiled circuit at nominal load (PLAN.md
+        # section 10), so taps and capacitor states left by the fault runs or by the zone before never carry over
+        def fresh() -> None:
+            if name in transfer.FEEDERS:
+                transfer.load_feeder(name)
+            else:
+                mfe._compile_feeder(mfe.FEEDER_SPECS[name])
+            feeder.set_load_level(1.0)
+            restoration.reset(zones)
+        fresh()
         # the feeder as it normally runs (no fault, every device closed, nominal load), checked with the same rule: on
         # several published test feeders it is already outside Range A or over an emergency rating before any switching
         bc = restoration.check_power_flow(zones, set(grid.devices))
         base_case = {"ok": bool(bc["ok"]), "reasons": restoration.classify(bc), "vmin_pu": _r(bc["vmin"], 4),
                      "vmax_pu": _r(bc["vmax"], 4), "overloaded_lines": len(bc["overloads"])}
+        # restoration rule "no worse than normal" (PLAN.md section 8): a tie may close when no energized node and no
+        # line ends up worse than in the normal state; on a feeder whose normal state is in Range A this is the
+        # study's absolute rule
+        normal = restoration.normal_state()
         plans = {}
         for z in grid.devices:
-            plan = restoration.plan_restoration(zones, z)
+            fresh()
+            plan = restoration.plan_restoration(zones, z, normal=normal)
             km = restoration.kw_minutes(zones, plan)
             final = plan.checks[-1]
             dark = sorted({z} | set(plan.unserved))
@@ -215,7 +229,6 @@ def replay_one(name: str, base_gbdt, base_gnn) -> dict:
                         "final_vmin_pu": _r(final["vmin"], 4), "final_vmax_pu": _r(final["vmax"], 4), "radial": bool(final.get("radial")),
                         "dark_until_repair": dark, "kw_dark_until_repair": _r(kw_dark, 1),
                         "kWmin_automated": _r(km["automated"], 1), "kWmin_conventional": _r(km["conventional"], 1)}
-            restoration.reset(zones)
     finally:
         feeder.use_network(None)
 
@@ -228,6 +241,7 @@ def replay_one(name: str, base_gbdt, base_gnn) -> dict:
         "ties": ties, "fpi_rule": {"phase_factor": config.FPI_PHASE_FACTOR, "ground_factor": config.FPI_GROUND_FACTOR},
         "timing": {"automated_min": config.T_AUTOMATED_MIN, "manual_min": config.T_MANUAL_MIN, "repair_min": config.T_REPAIR_MIN},
         "limits": {"v_min_pu": config.V_MIN_PU, "v_max_pu": config.V_MAX_PU, "v_tol": config.V_TOL},
+        "restoration_rule": "no_worse_than_normal",
         "base_case": base_case, "incidents_attempted": len(rows), "incidents_converged": len(conv_rows),
         "accuracy_on_replay": {"fpi": _r(acc("fpi", False), 4), "gbdt": _r(acc("gbdt_top", True), 4), "gnn": _r(acc("gnn_top", True), 4)},
         "plans": plans, "incidents": rows, "runtime_s": _r(time.time() - t0, 1),

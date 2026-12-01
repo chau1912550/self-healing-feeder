@@ -13,6 +13,15 @@ and each failure says which file to fix and how. What it checks:
   secrets    no API key or .env file is tracked by git
   apis       config/apis.md, .env.example and the code agree on which APIs exist
   workflow   every app export in workflow.toml (AutoCAD, SolidWorks, LTspice, Factory IO) is fresh
+  readguide  every <figure> on the static pages has a "How to read" box (AGENTS.md rule 9)
+  scripts    every inline <script> of the built pages parses (node --check), so a text edit cannot break a page
+  numbers    NUMBERS.md (every key number with its source) matches the results (scripts/key_numbers.py)
+  appendonly harness/kaggle_runs.json and harness/numbers_history.json keep every entry they had at git HEAD
+             (Kaggle pulls and number changes are only ever added, never replaced; owner, 2026-11-30)
+  counts     run records, result files and (with --tests) Tier-2 tests, wherever the guides state them
+  plannums   every number in research/*/PLAN.md equals a value in a result file it cites, or is listed with
+             its reason in harness/plan_numbers.toml
+  facts `after`  every copy of a number written after a listed phrase is the current one
 """
 from __future__ import annotations
 
@@ -20,8 +29,10 @@ import argparse
 import csv
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -62,8 +73,20 @@ def namespace() -> dict:
     def _opt(rel: str):
         p = RES / rel
         return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+    def replay_cells(f: dict) -> str:
+        """The two restoration cells of one feeder's row in research/multi-feeder-replay/PLAN.md section 7: does the
+        normal state pass the restoration check (and why not), and how many plans end outside Range A."""
+        b, lim = f["base_case"], f["limits"]
+        why = ([f"Vmin {b['vmin_pu']:.3f}"] if b["vmin_pu"] < lim["v_min_pu"] else [])             + ([f"Vmax {b['vmax_pu']:.3f}"] if b["vmax_pu"] > lim["v_max_pu"] else [])             + ([f"{b['overloaded_lines']} lines over emergency"] if b["overloaded_lines"] else [])
+        out = sum(p["final_vmin_pu"] < lim["v_min_pu"] or p["final_vmax_pu"] > lim["v_max_pu"] for p in f["plans"].values())
+        return f"| {'yes' if b['ok'] else 'no (' + ', '.join(why) + ')'} | {out}/{len(f['plans'])} |"
+
     return {
         "m": m, "e": e, "r": r, "mon": mon, "h": h, "sp": sp, "faq": len(FAQ),
+        "rp": _opt("feeders/replay.json"), "replay_cells": replay_cells, "s4f": _opt("slg400/feeders.json"),
+        "hff": _opt("hif_fusion_feeders/summary.json"),
+        "hffs": _opt("hif_fusion_feeders/stability.json"),
         "tr2": _opt("transfer/phase2_ieee123.json"),
         "tr2b": _opt("transfer/phase2b_bus_location.json"),
         "tr3": _opt("transfer/phase3_ieee34.json"),
@@ -117,9 +140,15 @@ def check_facts(spec: dict, ns: dict) -> None:
         for rel in fact["in"]:
             body = read(rel)
             missing = [t for t in texts if t not in body]
-            report(not missing, "facts",
+            # `after`: every place one of these phrases is written must be followed by the fact's text, so a second
+            # copy of a number cannot stay stale while the first one is updated
+            stale = [body[i:i + len(a) + 24].replace("\n", " ") for a in fact.get("after", [])
+                     for i in (m.start() for m in re.finditer(re.escape(a), body))
+                     if not any(body.startswith(t, i + len(a)) or body.startswith(t, i) for t in texts)]
+            report(not missing and not stale, "facts",
                    f"{fact['id']} in {rel}" + (f": expected {missing} ({fact['what']}); update the text to the latest run"
-                                               if missing else f" = {', '.join(texts)}"))
+                                               if missing else f": stale copy {stale}, expected {texts}" if stale
+                                               else f" = {', '.join(texts)}"))
 
 
 def check_forbidden(spec: dict) -> None:
@@ -315,6 +344,202 @@ def check_apis() -> None:
            f"{raw} read a key straight from the environment; use shf.apis.key()", warn=True)
 
 
+READ_GUIDE_PAGES = ["docs/summary/index.html", "docs/study/index.html", "docs/hif-sensor/index.html"]
+SCRIPT_PAGES = ["docs/index.html", "docs/hif-sensor/index.html", "docs/summary/index.html", "docs/study/index.html",
+                "docs/model/index.html", "docs/monitor/index.html", "docs/lab/index.html"]
+
+
+def check_readguide() -> None:
+    """AGENTS.md rule 9 on the pages whose figures are in the HTML: a <figure> holds a .howread box, or one follows
+    right after it. (The report, model, monitor and lab pages draw theirs in script; checked by opening them.)"""
+    for rel in READ_GUIDE_PAGES:
+        html = read(rel)
+        miss = []
+        for m in re.finditer(r"<figure\b([^>]*)>(.*?)</figure>", html, re.S):
+            after = html[m.end():m.end() + 400]
+            if "howread" in m.group(2) or re.match(r'\s*(?:<!--.*?-->\s*)*<div class="howread', after, re.S):
+                continue
+            fid = re.search(r'id="([^"]+)"', m.group(1))
+            miss.append(fid.group(1) if fid else f"figure at char {m.start()}")
+        report(not miss, "readguide", f"{rel}: every figure has a How to read box" if not miss
+               else f"{rel}: {len(miss)} figure(s) without a How to read box ({', '.join(miss[:4])}); add one (AGENTS.md rule 9)")
+
+
+def check_scripts() -> None:
+    """Every inline <script> (not JSON data) of the built pages parses. A Vietnamese text edit once renamed a JS
+    variable inside the report template; this catches that before a reader does."""
+    node = shutil.which("node")
+    if not node:
+        report(True, "scripts", "inline scripts not parsed: node is not installed on this machine")
+        return
+    for rel in SCRIPT_PAGES:
+        html = read(rel)
+        bad = []
+        for i, m in enumerate(re.finditer(r"<script(?![^>]*\bsrc=)([^>]*)>(.*?)</script>", html, re.S)):
+            if "json" in m.group(1).lower() or not m.group(2).strip():
+                continue
+            with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+                f.write(m.group(2))
+            try:
+                r = subprocess.run([node, "--check", f.name], capture_output=True, text=True, encoding="utf-8")
+            finally:
+                Path(f.name).unlink(missing_ok=True)
+            if r.returncode:
+                err = next((ln for ln in r.stderr.splitlines() if "Error" in ln), r.stderr.strip()[:120])
+                bad.append(f"script {i}: {err}")
+        report(not bad, "scripts", f"{rel}: inline scripts parse" if not bad else f"{rel}: {'; '.join(bad[:2])}")
+
+
+def check_appendonly() -> None:
+    """The Kaggle pull log and the number-change history only grow: every entry committed at HEAD is still there,
+    unchanged and in the same place."""
+    for rel in ("harness/kaggle_runs.json", "harness/numbers_history.json"):
+        cur = json.loads(read(rel)) if (ROOT / rel).exists() else None
+        r = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+        if r.returncode != 0:
+            report(cur is not None, "appendonly", f"{rel}: new file, {len(cur or [])} entries" if cur is not None
+                   else f"{rel} is missing")
+            continue
+        head = json.loads(r.stdout)
+        ok = cur is not None and cur[:len(head)] == head
+        report(ok, "appendonly", f"{rel}: {len(head)} committed entries kept, {len(cur) - len(head)} added" if ok
+               else f"{rel}: an entry committed at HEAD was changed or removed; restore it (only add new entries)")
+
+
+def check_numbers() -> None:
+    """NUMBERS.md is the list a session reads before quoting a number; it must match results/ exactly."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("key_numbers", ROOT / "scripts" / "key_numbers.py")
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader
+    spec.loader.exec_module(mod)
+    path = ROOT / "NUMBERS.md"
+    ok = path.exists() and path.read_text(encoding="utf-8").replace("\r\n", "\n") == mod.render()
+    report(ok, "numbers", "NUMBERS.md matches the results" if ok else "NUMBERS.md is stale: python scripts/key_numbers.py")
+
+
+# a number worth tracing: thousands with commas, a decimal point, or a percent sign (plain integers are counts,
+# ids, bus numbers and years); not part of a word, a path or a version string
+PLAN_NUM = re.compile(r"(?<![\w.,\-/])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+|\d+)(%?)(?![\w/]|\.\d)")
+
+
+def _value_texts(v: float) -> set[str]:
+    """Every way a result value is usually written: 0 to 4 decimals, with or without thousands commas, and as a
+    percentage when it is a share."""
+    out = {repr(v)}
+    for d in range(5):
+        out |= {f"{v:.{d}f}", f"{v:,.{d}f}"}
+        if abs(v) <= 1.5:
+            out |= {f"{100 * v:.{d}f}%", f"{100 * v:.{d}f}"}
+    return out
+
+
+def plan_numbers(plan: Path) -> tuple[list[tuple[int, str]], int]:
+    """Numbers in a research PLAN that equal no value in the result files the PLAN itself cites or in
+    shf/config.py; also returns how many numbers were looked at."""
+    body = plan.read_text(encoding="utf-8")
+    vals: set[str] = set()
+
+    def walk(o) -> None:
+        if isinstance(o, dict):
+            for x in o.values():
+                walk(x)
+        elif isinstance(o, list):
+            for x in o:
+                walk(x)
+        elif isinstance(o, (int, float)) and not isinstance(o, bool):
+            vals.update(_value_texts(float(o)))
+
+    cited: set[Path] = set()
+    for rel in set(re.findall(r"((?:hif_sensor/)?results/[\w./\-]*)", body)):
+        p = ROOT / rel.rstrip("./")
+        if p.is_file() and p.suffix in (".json", ".csv"):
+            cited.add(p)
+        elif p.is_dir() and p.name != "results" and "provenance" not in p.parts:   # a cited folder: its own files
+            cited |= {q for q in p.iterdir() if q.suffix in (".json", ".csv")}
+    for p in sorted(cited):
+        if p.suffix == ".json":
+            walk(json.loads(p.read_text(encoding="utf-8")))
+        else:
+            for row in csv.reader(open(p, encoding="utf-8")):
+                for c in row:
+                    try:
+                        vals.update(_value_texts(float(c)))
+                    except ValueError:
+                        pass
+    import ast
+    for node in ast.walk(ast.parse((ROOT / "shf" / "config.py").read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+            vals.update(_value_texts(float(node.value)))
+    untraced, seen = [], 0
+    for i, line in enumerate(body.splitlines(), 1):
+        if line.lstrip().startswith("#"):
+            continue                                            # headings: section numbers
+        clean = re.sub(r"\]\([^)]*\)", "]", line)              # link targets
+        clean = re.sub(r"`([^`]*)`", lambda c: " " if re.search(r"\w/\w|[\\_=]", c.group(1)) else f" {c.group(1)} ",
+                       clean)                                   # drop code spans with paths, keys or assignments
+        clean = re.sub(r"(?:arXiv|doi\.org/|arxiv\.org/abs/)\s*\S+", "", clean, flags=re.I)
+        for m in PLAN_NUM.finditer(clean):
+            num, pc = m.groups()
+            if "." not in num and "," not in num and not pc:
+                continue
+            seen += 1
+            if not ({num + pc, num.replace(",", "") + pc} & vals):
+                untraced.append((i, num + pc))
+    return untraced, seen
+
+
+def check_plan_numbers() -> None:
+    """Numbers in research/*/PLAN.md: each one must equal a value in a result file that PLAN cites (or in
+    shf/config.py), or be listed with its reason in harness/plan_numbers.toml. This catches a number typed into a
+    plan that no file holds (corrections log, AGENTS.md); it cannot tell whether a traced number is the right one."""
+    known = tomllib.loads(read("harness/plan_numbers.toml")).get("plan", {})
+    for plan in sorted((ROOT / "research").glob("*/PLAN.md")):
+        name = plan.parent.name
+        untraced, seen = plan_numbers(plan)
+        listed = known.get(name, {})
+        new = [f"L{i} {t}" for i, t in untraced if t not in listed]
+        gone = sorted(set(listed) - {t for _, t in untraced})
+        report(not new and not gone, "plannums",
+               f"research/{name}/PLAN.md: {seen} numbers, {seen - len(untraced)} equal a value in its cited result "
+               f"files or shf/config.py, {len(untraced)} listed in harness/plan_numbers.toml" if not new and not gone
+               else f"research/{name}/PLAN.md: " + "; ".join(
+                   ([f"{len(new)} number(s) in no cited result file ({', '.join(new[:6])}): cite the file it comes "
+                     "from, fix the number, or list it in harness/plan_numbers.toml with the reason"] if new else [])
+                   + ([f"listed but no longer in the plan: {gone[:6]}; remove from harness/plan_numbers.toml"]
+                      if gone else [])))
+
+
+COUNT_FILES = ["README.md", "AGENTS.md", *sorted(f"docs/vi/{p.name}" for p in (ROOT / "docs" / "vi").glob("*.md"))]
+_N = r"(?<![\w.,-])(\d+)(?:\*\*|`)?\s+"
+COUNT_MANIFESTS = re.compile(_N + r"(?:Tier-2\s+)?(?:SHA-256\s+)?manifests?\b")
+COUNT_FILES_PAIR = re.compile(_N + r"(?:Tier-2\s+)?(?:SHA-256\s+)?manifests?(?:\s+SHA-256)?[^\w\n]{0,6}(?:covering\s+|cho\s+)?"
+                              r"(?:\*\*|`)?(\d+)(?:\*\*|`)?\s+(?:recorded\s+)?(?:result\s+)?files?\b")
+COUNT_TESTS = [re.compile(_N + r"Tier-2(?:\s+(?:unit|pytest))?\s+tests"), re.compile(_N + r"Tier-2\s+\+"),
+               re.compile(_N + r"bài (?:pytest|kiểm thử)[^|\n]{0,25}Tầng 2")]
+
+
+def check_counts(tests_passed: int | None) -> None:
+    """Counts written in the guides: Tier-2 run records and result files (shf.provenance) and Tier-2 pytest tests
+    (the summary of this run's pytest, only with --tests). Every copy must equal the count, not just one of them."""
+    from shf import provenance
+    rows = provenance.ledger()
+    man, files = len(rows), sum(r["file_count"] for r in rows)
+    bad = []
+    for rel in COUNT_FILES:
+        for i, line in enumerate(read(rel).splitlines(), 1):
+            bad += [f"{rel}:{i} '{m.group(0).strip()}' (now {man})" for m in COUNT_MANIFESTS.finditer(line)
+                    if int(m.group(1)) != man]
+            bad += [f"{rel}:{i} '{m.group(0).strip()}' (now {files} files)" for m in COUNT_FILES_PAIR.finditer(line)
+                    if int(m.group(2)) != files]
+            if tests_passed is not None:
+                bad += [f"{rel}:{i} '{m.group(0).strip()}' (now {tests_passed} tests)" for pat in COUNT_TESTS
+                        for m in pat.finditer(line) if int(m.group(1)) != tests_passed]
+    report(not bad, "counts", f"{man} run records / {files} result files"
+           + (f" / {tests_passed} Tier-2 tests" if tests_passed is not None else "")
+           + " as stated in the guides" if not bad else "stale count: " + "; ".join(bad[:5]))
+
+
 def check_privacy() -> None:
     """Block personal info, local machine paths, private notes, and leaked credentials."""
     from scripts import privacy_audit
@@ -341,9 +566,19 @@ def main() -> int:
     check_apis()
     check_workflow()
     check_provenance()
+    check_readguide()
+    check_scripts()
+    check_numbers()
+    check_appendonly()
+    check_plan_numbers()
     if args.tests:
         t = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT, capture_output=True, text=True)
-        report(t.returncode == 0, "tests", (t.stdout.strip().splitlines() or ["no output"])[-1])
+        last = (t.stdout.strip().splitlines() or ["no output"])[-1]
+        report(t.returncode == 0, "tests", last)
+        passed = re.search(r"(\d+) passed", last)
+        check_counts(int(passed.group(1)) if passed and t.returncode == 0 else None)
+    else:
+        check_counts(None)
     for st, check, detail in results:
         if st != "PASS" or args.verbose:
             print(f"{st}  {check:<9} {detail}")

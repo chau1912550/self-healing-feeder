@@ -4,7 +4,7 @@
 
 **Try it in the browser, nothing to install: [https://wokwi.com/projects/481240462876979201](https://wokwi.com/projects/481240462876979201)**. Press the green Start button. With no study connected, the board waits 15 s and then enters demo mode: press **HIF ARC** (yellow button) to run the embedded C99 Tier-1 HIF DSP + 504 B `int8` MLP directly on the simulated ESP32 and replay a two-tier HIF → FLISR incident, or press **FAULT**, then **CLOSE TIES** when a tie lamp blinks, and **RESET**. Slide **SENSOR OFFLINE** or **SWITCH STUCK** to the right first to replay those cases. Run `scripts/panel_bridge.py` on your PC to drive it live from OpenDSS + ML instead (and optionally connect the browser [Monitor](../docs/monitor/README.md) over MQTT-WSS).
 
-> **Simulation only:** Wokwi is a browser ESP32 microcontroller simulator connecting over a public demo MQTT broker (`broker.hivemq.com`). This panel is **not** energized physical hardware in the field and is **not** connected to a real utility feeder or SCADA system.
+> **Browser ESP32 simulation:** Wokwi is a browser ESP32 microcontroller simulator connecting over a public demo MQTT broker (`broker.hivemq.com`). This panel is **not** energized physical hardware in the field and is **not** connected to a real utility feeder or SCADA system.
 
 ![The panel in Wokwi: switch Sw3 was stuck, so zone L13 was isolated too; tie Sw7 waits for CLOSE TIES](panel_tie_ready.png)
 

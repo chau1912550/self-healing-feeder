@@ -1,19 +1,21 @@
 {
   "producer": "run",
-  "command": "run.py",
-  "written_utc": "2026-11-25T16:00:18+00:00",
-  "git_commit": "9c5e86993311680d2b315b54c7d0d0f720d9fecc",
+  "command": "run.py --reuse-dataset",
+  "written_utc": "2026-11-30T05:26:35+00:00",
+  "git_commit": "c530c570b7c749c44a62d8fc2a4e0db53c6f4758",
   "source_clean": false,
   "python": "3.13.2",
+  "script": "run.py",
+  "script_sha256": "9ca09bdaaa95da4f0f202b17397b67d4875b2a7de9408c3aaa7272531e763896",
   "files": {
     "results/feeder_geometry.json": "1b916d0550933ec57392ce2b79f53d67d9163dfbd12e9be3f615ad872f2e7892",
     "results/figures/accuracy_vs_resistance.png": "325740ea267ea1cccd91e32bf1f8bd5f1e1cb1514994b7435b351416d8f1bc54",
     "results/figures/confusion_fpi.png": "b312646c469b9beda8c8bda71208d5c300154e3d7831a7c151d114f01707fa88",
     "results/figures/confusion_ml.png": "7d43e4069aa537d293325768fb3af228a27f47f2f2e621131a10065e0982f5db",
     "results/figures/feeder_zones.png": "b4e09e46afa3a2ea8574f2671ed10d99fd7539f7cc2bbfe4f79517a97f8ea000",
-    "results/metrics.json": "92fabfb5340ea98f6e013603f7bbfd396f0fad7c877c4eadf4762ed7bd289382",
-    "results/restoration.csv": "4f5a3b9741cb60775a84d90af2dcb4a0fb771c9656f3e68b28e6afe0d44f4c87",
-    "results/switching_orders.md": "36b3497c4614f196a2719e6f75bd69d49708395379f584b37c5699a842a707e4",
+    "results/metrics.json": "43757141d5a2095665d5f26d4996e0f2ff723e2e288d21aacf5a4df96e76bc9e",
+    "results/restoration.csv": "649beff9138e6399d618f5e10ef69bd80028680523f347a4721726fb77bf3228",
+    "results/switching_orders.md": "837cf3e49abc68d438a1842e1d06d0fe1aed4a0ac1310b3283e330749a75276c",
     "results/zones.csv": "dc4a804001a653cf90088accfc1451374d4f95de21976c5b286c1a7e70852c51"
   }
 }

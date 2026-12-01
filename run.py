@@ -117,6 +117,7 @@ def main() -> None:
     w = {z: length[z] / total_kft for z in zones.names}   # fault rate ~ line length
     saved_weighted = 0.0
     for zf in zones.names:
+        restoration.normal_start()          # each fault starts from the normal state, not from the last zone's taps
         plan = restoration.plan_restoration(zones, zf)
         km = restoration.kw_minutes(zones, plan)
         final = plan.checks[-1]

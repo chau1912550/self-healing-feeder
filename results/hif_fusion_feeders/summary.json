@@ -1,0 +1,1026 @@
+{
+  "simulation_only": true,
+  "arc_shapes": "measured VeHIF recordings (shape only)",
+  "plan": "research/hif-fusion-feeders/PLAN.md",
+  "tier1_model_sha256": "3ba5bd23685d7964a6cea0c94064c1e65a8bf3129d83ac129215d110218397c1",
+  "feeders_expected": 11,
+  "feeders_run": 11,
+  "room_to_improve": 10,
+  "helps": 1,
+  "ceiling_broken": 0,
+  "F1": "partial",
+  "feeders": [
+    {
+      "feeder": "ieee34",
+      "status": "ok",
+      "quick": false,
+      "zones": 7,
+      "faults_attempted": 4104,
+      "faults_converged": 4104,
+      "M0_magnitudes": {
+        "accuracy": 0.9047270955165692,
+        "slg_by_resistance": {
+          "0.01": 0.9026217228464419,
+          "1.0": 0.9101123595505618,
+          "5.0": 0.9138576779026217,
+          "10.0": 0.9063670411985019,
+          "25.0": 0.9213483146067416,
+          "50.0": 0.9138576779026217,
+          "100.0": 0.8876404494382022,
+          "200.0": 0.8801498127340824,
+          "400.0": 0.8726591760299626
+        },
+        "slg400_n": 267,
+        "slg400_intermittent": {
+          "n": 114,
+          "accuracy": 0.8859649122807017
+        },
+        "slg400_continuous": {
+          "n": 153,
+          "accuracy": 0.8627450980392157
+        },
+        "worst_missing_sensor": {
+          "device": "D3",
+          "accuracy": 0.7412280701754386
+        },
+        "phase_faults": 0.91005291005291,
+        "slg_0_01_to_50": 0.9113607990012484
+      },
+      "E_with_edge_sensor": {
+        "accuracy": 0.9037524366471735,
+        "slg_by_resistance": {
+          "0.01": 0.9026217228464419,
+          "1.0": 0.9101123595505618,
+          "5.0": 0.9101123595505618,
+          "10.0": 0.9026217228464419,
+          "25.0": 0.9213483146067416,
+          "50.0": 0.9138576779026217,
+          "100.0": 0.8876404494382022,
+          "200.0": 0.8838951310861424,
+          "400.0": 0.8651685393258427
+        },
+        "slg400_n": 267,
+        "slg400_intermittent": {
+          "n": 114,
+          "accuracy": 0.868421052631579
+        },
+        "slg400_continuous": {
+          "n": 153,
+          "accuracy": 0.8627450980392157
+        },
+        "worst_missing_sensor": {
+          "device": "D3",
+          "accuracy": 0.7475633528265108
+        },
+        "phase_faults": 0.9094650205761317,
+        "slg_0_01_to_50": 0.9101123595505618
+      },
+      "tier1": {
+        "slg400_n": 267,
+        "slg400_arcing_share": 1.0,
+        "slg400_fault_current_A": {
+          "median": 16.30754950544542,
+          "min": 0.9571735027259265,
+          "max": 43.26336473533576
+        },
+        "alarm_rate_on_path_arcing": 0.4733194733194733,
+        "alarm_rate_off_path_arcing": 0.01625708884688091,
+        "alarm_rate_non_arcing": 0.020738636363636365
+      },
+      "runtime_s": {
+        "sweep": 24.0,
+        "tier1": 210.0,
+        "total": 324.7
+      },
+      "judgement": "room: does not help",
+      "C0": {
+        "slg400_m0_400": 0.9101123595505618,
+        "this_m0_400": 0.8726591760299626,
+        "same_attempted_count": true,
+        "m0_400_within_1_point": false,
+        "same_converged_fault_list": true,
+        "m0_feature_max_abs_diff": 1.4160583816646977e-10
+      }
+    },
+    {
+      "feeder": "ieee37",
+      "status": "ok",
+      "quick": false,
+      "zones": 10,
+      "faults_attempted": 5184,
+      "faults_converged": 5184,
+      "M0_magnitudes": {
+        "accuracy": 0.7816358024691358,
+        "slg_by_resistance": {
+          "0.01": 0.7129629629629629,
+          "1.0": 0.7283950617283951,
+          "5.0": 0.7037037037037037,
+          "10.0": 0.6790123456790124,
+          "25.0": 0.6203703703703703,
+          "50.0": 0.6481481481481481,
+          "100.0": 0.6172839506172839,
+          "200.0": 0.5709876543209876,
+          "400.0": 0.4845679012345679
+        },
+        "slg400_n": 324,
+        "slg400_intermittent": {
+          "n": 145,
+          "accuracy": 0.38620689655172413
+        },
+        "slg400_continuous": {
+          "n": 179,
+          "accuracy": 0.5642458100558659
+        },
+        "worst_missing_sensor": {
+          "device": "D9",
+          "accuracy": 0.6633873456790124
+        },
+        "phase_faults": 0.9629629629629629,
+        "slg_0_01_to_50": 0.6820987654320988
+      },
+      "E_with_edge_sensor": {
+        "accuracy": 0.7951388888888888,
+        "slg_by_resistance": {
+          "0.01": 0.6975308641975309,
+          "1.0": 0.7253086419753086,
+          "5.0": 0.6728395061728395,
+          "10.0": 0.6790123456790124,
+          "25.0": 0.6481481481481481,
+          "50.0": 0.6141975308641975,
+          "100.0": 0.6604938271604939,
+          "200.0": 0.691358024691358,
+          "400.0": 0.595679012345679
+        },
+        "slg400_n": 324,
+        "slg400_intermittent": {
+          "n": 145,
+          "accuracy": 0.496551724137931
+        },
+        "slg400_continuous": {
+          "n": 179,
+          "accuracy": 0.6759776536312849
+        },
+        "worst_missing_sensor": {
+          "device": "D9",
+          "accuracy": 0.6689814814814815
+        },
+        "phase_faults": 0.9625220458553791,
+        "slg_0_01_to_50": 0.6728395061728395
+      },
+      "tier1": {
+        "slg400_n": 324,
+        "slg400_arcing_share": 1.0,
+        "slg400_fault_current_A": {
+          "median": 1.9269953856081887,
+          "min": 0.0005831457670847706,
+          "max": 2.3358410143344486
+        },
+        "alarm_rate_on_path_arcing": 0.3644304682040531,
+        "alarm_rate_off_path_arcing": 0.0415573053368329,
+        "alarm_rate_non_arcing": 0.03710826210826211
+      },
+      "runtime_s": {
+        "sweep": 30.7,
+        "tier1": 322.2,
+        "total": 644.4
+      },
+      "judgement": "room: does not help",
+      "C0": {
+        "slg400_m0_400": 0.4845679012345679,
+        "this_m0_400": 0.4845679012345679,
+        "same_attempted_count": true,
+        "m0_400_within_1_point": true,
+        "same_converged_fault_list": true,
+        "m0_feature_max_abs_diff": 1.5854606516541025e-10
+      }
+    },
+    {
+      "feeder": "ieee13",
+      "status": "ok",
+      "quick": false,
+      "zones": 6,
+      "faults_attempted": 1278,
+      "faults_converged": 1278,
+      "M0_magnitudes": {
+        "accuracy": 0.6400625978090767,
+        "slg_by_resistance": {
+          "0.01": 0.7241379310344828,
+          "1.0": 0.7241379310344828,
+          "5.0": 0.7241379310344828,
+          "10.0": 0.7241379310344828,
+          "25.0": 0.7241379310344828,
+          "50.0": 0.6666666666666666,
+          "100.0": 0.5287356321839081,
+          "200.0": 0.3793103448275862,
+          "400.0": 0.1839080459770115
+        },
+        "slg400_n": 87,
+        "slg400_intermittent": {
+          "n": 37,
+          "accuracy": 0.05405405405405406
+        },
+        "slg400_continuous": {
+          "n": 50,
+          "accuracy": 0.28
+        },
+        "worst_missing_sensor": {
+          "device": "D6",
+          "accuracy": 0.30985915492957744
+        },
+        "phase_faults": 0.7070707070707071,
+        "slg_0_01_to_50": 0.7145593869731801
+      },
+      "E_with_edge_sensor": {
+        "accuracy": 0.6486697965571205,
+        "slg_by_resistance": {
+          "0.01": 0.7241379310344828,
+          "1.0": 0.7241379310344828,
+          "5.0": 0.7241379310344828,
+          "10.0": 0.7241379310344828,
+          "25.0": 0.7126436781609196,
+          "50.0": 0.7011494252873564,
+          "100.0": 0.5632183908045977,
+          "200.0": 0.40229885057471265,
+          "400.0": 0.22988505747126436
+        },
+        "slg400_n": 87,
+        "slg400_intermittent": {
+          "n": 37,
+          "accuracy": 0.16216216216216217
+        },
+        "slg400_continuous": {
+          "n": 50,
+          "accuracy": 0.28
+        },
+        "worst_missing_sensor": {
+          "device": "D6",
+          "accuracy": 0.3051643192488263
+        },
+        "phase_faults": 0.7070707070707071,
+        "slg_0_01_to_50": 0.7183908045977011
+      },
+      "tier1": {
+        "slg400_n": 87,
+        "slg400_arcing_share": 1.0,
+        "slg400_fault_current_A": {
+          "median": 3.006000052183664,
+          "min": 1.1129958072369253,
+          "max": 7.29831456116234
+        },
+        "alarm_rate_on_path_arcing": 0.22564102564102564,
+        "alarm_rate_off_path_arcing": 0.004077471967380225,
+        "alarm_rate_non_arcing": 0.011635529334644379
+      },
+      "runtime_s": {
+        "sweep": 4.4,
+        "tier1": 58.4,
+        "total": 125.6
+      },
+      "judgement": "room: does not help",
+      "C0": {
+        "slg400_m0_400": 0.28735632183908044,
+        "this_m0_400": 0.1839080459770115,
+        "same_attempted_count": true,
+        "m0_400_within_1_point": false,
+        "same_converged_fault_list": true,
+        "m0_feature_max_abs_diff": 8.445909444709798e-06
+      }
+    },
+    {
+      "feeder": "eu_lv",
+      "status": "ok",
+      "quick": false,
+      "zones": 9,
+      "faults_attempted": 8640,
+      "faults_converged": 8640,
+      "M0_magnitudes": {
+        "accuracy": 0.8473379629629629,
+        "slg_by_resistance": {
+          "0.01": 1.0,
+          "1.0": 1.0,
+          "5.0": 1.0,
+          "10.0": 1.0,
+          "25.0": 1.0,
+          "50.0": 0.9481481481481482,
+          "100.0": 0.31851851851851853,
+          "200.0": 0.1574074074074074,
+          "400.0": 0.1388888888888889
+        },
+        "slg400_n": 540,
+        "slg400_intermittent": {
+          "n": 215,
+          "accuracy": 0.15348837209302327
+        },
+        "slg400_continuous": {
+          "n": 325,
+          "accuracy": 0.12923076923076923
+        },
+        "worst_missing_sensor": {
+          "device": "D9",
+          "accuracy": 0.7288194444444445
+        },
+        "phase_faults": 0.9992063492063492,
+        "slg_0_01_to_50": 0.991358024691358
+      },
+      "E_with_edge_sensor": {
+        "accuracy": 0.8880787037037037,
+        "slg_by_resistance": {
+          "0.01": 1.0,
+          "1.0": 1.0,
+          "5.0": 1.0,
+          "10.0": 1.0,
+          "25.0": 1.0,
+          "50.0": 0.9388888888888889,
+          "100.0": 0.5537037037037037,
+          "200.0": 0.412962962962963,
+          "400.0": 0.31296296296296294
+        },
+        "slg400_n": 540,
+        "slg400_intermittent": {
+          "n": 215,
+          "accuracy": 0.26976744186046514
+        },
+        "slg400_continuous": {
+          "n": 325,
+          "accuracy": 0.3415384615384615
+        },
+        "worst_missing_sensor": {
+          "device": "D9",
+          "accuracy": 0.752662037037037
+        },
+        "phase_faults": 0.9986772486772487,
+        "slg_0_01_to_50": 0.9898148148148148
+      },
+      "tier1": {
+        "slg400_n": 540,
+        "slg400_arcing_share": 1.0,
+        "slg400_fault_current_A": {
+          "median": 0.30556882404587665,
+          "min": 0.09911845332103786,
+          "max": 0.7707764272507475
+        },
+        "alarm_rate_on_path_arcing": 0.14417344173441735,
+        "alarm_rate_off_path_arcing": 0.005970149253731343,
+        "alarm_rate_non_arcing": 0.010462171573282684
+      },
+      "runtime_s": {
+        "sweep": 231.4,
+        "tier1": 495.0,
+        "total": 1027.9
+      },
+      "judgement": "room: helps",
+      "C0": {
+        "slg400_m0_400": 0.1388888888888889,
+        "this_m0_400": 0.1388888888888889,
+        "same_attempted_count": true,
+        "m0_400_within_1_point": true,
+        "same_converged_fault_list": true,
+        "m0_feature_max_abs_diff": 8.19479417657476e-09
+      }
+    },
+    {
+      "feeder": "ieee8500",
+      "status": "ok",
+      "quick": false,
+      "zones": 13,
+      "faults_attempted": 3609,
+      "faults_converged": 3609,
+      "M0_magnitudes": {
+        "accuracy": 0.8445552784704904,
+        "slg_by_resistance": {
+          "0.01": 0.8900709219858156,
+          "1.0": 0.9042553191489362,
+          "5.0": 0.925531914893617,
+          "10.0": 0.9468085106382979,
+          "25.0": 0.9539007092198581,
+          "50.0": 0.950354609929078,
+          "100.0": 0.8617021276595744,
+          "200.0": 0.8333333333333334,
+          "400.0": 0.6453900709219859
+        },
+        "slg400_n": 282,
+        "slg400_intermittent": {
+          "n": 137,
+          "accuracy": 0.5912408759124088
+        },
+        "slg400_continuous": {
+          "n": 145,
+          "accuracy": 0.696551724137931
+        },
+        "worst_missing_sensor": {
+          "device": "D7",
+          "accuracy": 0.6874480465502909
+        },
+        "phase_faults": 0.7628384687208216,
+        "slg_0_01_to_50": 0.9284869976359338
+      },
+      "E_with_edge_sensor": {
+        "accuracy": 0.8561928512053201,
+        "slg_by_resistance": {
+          "0.01": 0.8971631205673759,
+          "1.0": 0.900709219858156,
+          "5.0": 0.9078014184397163,
+          "10.0": 0.9432624113475178,
+          "25.0": 0.950354609929078,
+          "50.0": 0.9397163120567376,
+          "100.0": 0.8865248226950354,
+          "200.0": 0.8936170212765957,
+          "400.0": 0.7375886524822695
+        },
+        "slg400_n": 282,
+        "slg400_intermittent": {
+          "n": 137,
+          "accuracy": 0.6788321167883211
+        },
+        "slg400_continuous": {
+          "n": 145,
+          "accuracy": 0.7931034482758621
+        },
+        "worst_missing_sensor": {
+          "device": "D7",
+          "accuracy": 0.6913272374619008
+        },
+        "phase_faults": 0.7637721755368814,
+        "slg_0_01_to_50": 0.9231678486997635
+      },
+      "tier1": {
+        "slg400_n": 282,
+        "slg400_arcing_share": 1.0,
+        "slg400_fault_current_A": {
+          "median": 8.498761631704717,
+          "min": 2.7138359802835357,
+          "max": 22.63783887199208
+        },
+        "alarm_rate_on_path_arcing": 0.32330300909727083,
+        "alarm_rate_off_path_arcing": 0.005117565698478562,
+        "alarm_rate_non_arcing": 0.014635205951831437
+      },
+      "runtime_s": {
+        "sweep": 1246.7,
+        "tier1": 286.8,
+        "total": 1740.1
+      },
+      "judgement": "room: does not help",
+      "C0": {
+        "slg400_m0_400": 0.6347517730496454,
+        "this_m0_400": 0.6453900709219859,
+        "same_attempted_count": true,
+        "m0_400_within_1_point": false,
+        "same_converged_fault_list": true,
+        "m0_feature_max_abs_diff": 5.66873847418492e-07
+      }
+    },
+    {
+      "feeder": "epri_ckt5",
+      "status": "ok",
+      "quick": false,
+      "zones": 11,
+      "faults_attempted": 3375,
+      "faults_converged": 3375,
+      "M0_magnitudes": {
+        "accuracy": 0.9312592592592592,
+        "slg_by_resistance": {
+          "0.01": 0.9666666666666667,
+          "1.0": 0.9666666666666667,
+          "5.0": 0.9666666666666667,
+          "10.0": 0.9666666666666667,
+          "25.0": 0.9592592592592593,
+          "50.0": 0.9407407407407408,
+          "100.0": 0.9518518518518518,
+          "200.0": 0.9037037037037037,
+          "400.0": 0.7555555555555555
+        },
+        "slg400_n": 270,
+        "slg400_intermittent": {
+          "n": 127,
+          "accuracy": 0.6614173228346457
+        },
+        "slg400_continuous": {
+          "n": 143,
+          "accuracy": 0.8391608391608392
+        },
+        "worst_missing_sensor": {
+          "device": "D6",
+          "accuracy": 0.7155555555555555
+        },
+        "phase_faults": 0.9322751322751323,
+        "slg_0_01_to_50": 0.9611111111111111
+      },
+      "E_with_edge_sensor": {
+        "accuracy": 0.933037037037037,
+        "slg_by_resistance": {
+          "0.01": 0.9666666666666667,
+          "1.0": 0.9666666666666667,
+          "5.0": 0.9666666666666667,
+          "10.0": 0.9666666666666667,
+          "25.0": 0.9666666666666667,
+          "50.0": 0.9407407407407408,
+          "100.0": 0.9481481481481482,
+          "200.0": 0.9037037037037037,
+          "400.0": 0.7703703703703704
+        },
+        "slg400_n": 270,
+        "slg400_intermittent": {
+          "n": 127,
+          "accuracy": 0.7086614173228346
+        },
+        "slg400_continuous": {
+          "n": 143,
+          "accuracy": 0.8251748251748252
+        },
+        "worst_missing_sensor": {
+          "device": "D6",
+          "accuracy": 0.7078518518518518
+        },
+        "phase_faults": 0.9333333333333333,
+        "slg_0_01_to_50": 0.9623456790123457
+      },
+      "tier1": {
+        "slg400_n": 270,
+        "slg400_arcing_share": 1.0,
+        "slg400_fault_current_A": {
+          "median": 8.678248650275115,
+          "min": 2.8451385085369543,
+          "max": 22.37674797270979
+        },
+        "alarm_rate_on_path_arcing": 0.32456140350877194,
+        "alarm_rate_off_path_arcing": 0.0026325026325026324,
+        "alarm_rate_non_arcing": 0.011238286247795567
+      },
+      "runtime_s": {
+        "sweep": 431.5,
+        "tier1": 237.0,
+        "total": 834.3
+      },
+      "judgement": "room: does not help",
+      "C0": {
+        "slg400_m0_400": 0.7666666666666667,
+        "this_m0_400": 0.7555555555555555,
+        "same_attempted_count": true,
+        "m0_400_within_1_point": false,
+        "same_converged_fault_list": true,
+        "m0_feature_max_abs_diff": 3.105655594026757e-06
+      }
+    },
+    {
+      "feeder": "epri_ckt7",
+      "status": "ok",
+      "quick": false,
+      "zones": 18,
+      "faults_attempted": 7119,
+      "faults_converged": 7119,
+      "M0_magnitudes": {
+        "accuracy": 0.8959123472397809,
+        "slg_by_resistance": {
+          "0.01": 0.9155844155844156,
+          "1.0": 0.9177489177489178,
+          "5.0": 0.9155844155844156,
+          "10.0": 0.9134199134199135,
+          "25.0": 0.9155844155844156,
+          "50.0": 0.9134199134199135,
+          "100.0": 0.9134199134199135,
+          "200.0": 0.9025974025974026,
+          "400.0": 0.7922077922077922
+        },
+        "slg400_n": 462,
+        "slg400_intermittent": {
+          "n": 193,
+          "accuracy": 0.7253886010362695
+        },
+        "slg400_continuous": {
+          "n": 269,
+          "accuracy": 0.8401486988847584
+        },
+        "worst_missing_sensor": {
+          "device": "D4",
+          "accuracy": 0.7870487428009552
+        },
+        "phase_faults": 0.8902397838568051,
+        "slg_0_01_to_50": 0.9152236652236653
+      },
+      "E_with_edge_sensor": {
+        "accuracy": 0.8988621997471555,
+        "slg_by_resistance": {
+          "0.01": 0.9155844155844156,
+          "1.0": 0.9199134199134199,
+          "5.0": 0.9155844155844156,
+          "10.0": 0.9134199134199135,
+          "25.0": 0.9155844155844156,
+          "50.0": 0.9112554112554112,
+          "100.0": 0.9177489177489178,
+          "200.0": 0.9025974025974026,
+          "400.0": 0.8246753246753247
+        },
+        "slg400_n": 462,
+        "slg400_intermittent": {
+          "n": 193,
+          "accuracy": 0.7823834196891192
+        },
+        "slg400_continuous": {
+          "n": 269,
+          "accuracy": 0.8550185873605948
+        },
+        "worst_missing_sensor": {
+          "device": "D4",
+          "accuracy": 0.7887343728051692
+        },
+        "phase_faults": 0.8915906788247214,
+        "slg_0_01_to_50": 0.9152236652236653
+      },
+      "tier1": {
+        "slg400_n": 462,
+        "slg400_arcing_share": 1.0,
+        "slg400_fault_current_A": {
+          "median": 9.053218383211883,
+          "min": 2.7509838378995974,
+          "max": 23.86997319805909
+        },
+        "alarm_rate_on_path_arcing": 0.4355614529772765,
+        "alarm_rate_off_path_arcing": 0.014773887454206954,
+        "alarm_rate_non_arcing": 0.01963740494206444
+      },
+      "runtime_s": {
+        "sweep": 559.3,
+        "tier1": 896.5,
+        "total": 1994.7
+      },
+      "judgement": "room: does not help",
+      "C0": {
+        "slg400_m0_400": 0.7510822510822511,
+        "this_m0_400": 0.7922077922077922,
+        "same_attempted_count": true,
+        "m0_400_within_1_point": false,
+        "same_converged_fault_list": true,
+        "m0_feature_max_abs_diff": 0.00038383777508776973
+      }
+    },
+    {
+      "feeder": "epri_ckt24",
+      "status": "ok",
+      "quick": false,
+      "zones": 7,
+      "faults_attempted": 4122,
+      "faults_converged": 4122,
+      "M0_magnitudes": {
+        "accuracy": 0.9590004852013586,
+        "slg_by_resistance": {
+          "0.01": 0.9838187702265372,
+          "1.0": 0.9805825242718447,
+          "5.0": 0.9805825242718447,
+          "10.0": 0.9805825242718447,
+          "25.0": 0.9805825242718447,
+          "50.0": 0.9805825242718447,
+          "100.0": 0.9644012944983819,
+          "200.0": 0.9514563106796117,
+          "400.0": 0.8543689320388349
+        },
+        "slg400_n": 309,
+        "slg400_intermittent": {
+          "n": 143,
+          "accuracy": 0.7762237762237763
+        },
+        "slg400_continuous": {
+          "n": 166,
+          "accuracy": 0.9216867469879518
+        },
+        "worst_missing_sensor": {
+          "device": "D3",
+          "accuracy": 0.7933042212518195
+        },
+        "phase_faults": 0.9530201342281879,
+        "slg_0_01_to_50": 0.9811218985976268
+      },
+      "E_with_edge_sensor": {
+        "accuracy": 0.9606986899563319,
+        "slg_by_resistance": {
+          "0.01": 0.9805825242718447,
+          "1.0": 0.9805825242718447,
+          "5.0": 0.9805825242718447,
+          "10.0": 0.9805825242718447,
+          "25.0": 0.9805825242718447,
+          "50.0": 0.9805825242718447,
+          "100.0": 0.9676375404530745,
+          "200.0": 0.9579288025889967,
+          "400.0": 0.8673139158576052
+        },
+        "slg400_n": 309,
+        "slg400_intermittent": {
+          "n": 143,
+          "accuracy": 0.7902097902097902
+        },
+        "slg400_continuous": {
+          "n": 166,
+          "accuracy": 0.9337349397590361
+        },
+        "worst_missing_sensor": {
+          "device": "D3",
+          "accuracy": 0.7983988355167394
+        },
+        "phase_faults": 0.9537658463832961,
+        "slg_0_01_to_50": 0.9805825242718447
+      },
+      "tier1": {
+        "slg400_n": 309,
+        "slg400_arcing_share": 0.9449838187702265,
+        "slg400_fault_current_A": {
+          "median": 21.718532288699908,
+          "min": 3.1262145473676597,
+          "max": 64.2820791829553
+        },
+        "alarm_rate_on_path_arcing": 0.36198791134989927,
+        "alarm_rate_off_path_arcing": 0.006638217164532954,
+        "alarm_rate_non_arcing": 0.017025657269559707
+      },
+      "runtime_s": {
+        "sweep": 1839.7,
+        "tier1": 214.6,
+        "total": 2160.3
+      },
+      "judgement": "room: does not help",
+      "C0": {
+        "slg400_m0_400": 0.8543689320388349,
+        "this_m0_400": 0.8543689320388349,
+        "same_attempted_count": true,
+        "m0_400_within_1_point": true,
+        "same_converged_fault_list": true,
+        "m0_feature_max_abs_diff": 2.483943540632083e-06
+      }
+    },
+    {
+      "feeder": "epri_j1",
+      "status": "ok",
+      "quick": false,
+      "zones": 9,
+      "faults_attempted": 4563,
+      "faults_converged": 4194,
+      "M0_magnitudes": {
+        "accuracy": 0.9682880305197902,
+        "slg_by_resistance": {
+          "0.01": 1.0,
+          "1.0": 1.0,
+          "5.0": 1.0,
+          "10.0": 1.0,
+          "25.0": 1.0,
+          "50.0": 0.9967741935483871,
+          "100.0": 0.9745222929936306,
+          "200.0": 0.9563758389261745,
+          "400.0": 0.7967741935483871
+        },
+        "slg400_n": 310,
+        "slg400_intermittent": {
+          "n": 134,
+          "accuracy": 0.6716417910447762
+        },
+        "slg400_continuous": {
+          "n": 176,
+          "accuracy": 0.8920454545454546
+        },
+        "worst_missing_sensor": {
+          "device": "D2",
+          "accuracy": 0.823795898903195
+        },
+        "phase_faults": 0.9668737060041408,
+        "slg_0_01_to_50": 0.9994514536478333
+      },
+      "E_with_edge_sensor": {
+        "accuracy": 0.9711492608488317,
+        "slg_by_resistance": {
+          "0.01": 1.0,
+          "1.0": 1.0,
+          "5.0": 1.0,
+          "10.0": 1.0,
+          "25.0": 1.0,
+          "50.0": 1.0,
+          "100.0": 0.9745222929936306,
+          "200.0": 0.959731543624161,
+          "400.0": 0.832258064516129
+        },
+        "slg400_n": 310,
+        "slg400_intermittent": {
+          "n": 134,
+          "accuracy": 0.7014925373134329
+        },
+        "slg400_continuous": {
+          "n": 176,
+          "accuracy": 0.9318181818181818
+        },
+        "worst_missing_sensor": {
+          "device": "D2",
+          "accuracy": 0.8156890796375775
+        },
+        "phase_faults": 0.966183574879227,
+        "slg_0_01_to_50": 1.0
+      },
+      "tier1": {
+        "slg400_n": 310,
+        "slg400_arcing_share": 1.0,
+        "slg400_fault_current_A": {
+          "median": 8.948938203208904,
+          "min": 2.9457476092159514,
+          "max": 21.26199305027138
+        },
+        "alarm_rate_on_path_arcing": 0.3461224489795918,
+        "alarm_rate_off_path_arcing": 0.009012617664730624,
+        "alarm_rate_non_arcing": 0.017886017886017885
+      },
+      "runtime_s": {
+        "sweep": 1228.9,
+        "tier1": 219.8,
+        "total": 1568.6
+      },
+      "judgement": "room: does not help",
+      "C0": {
+        "slg400_m0_400": 0.8193548387096774,
+        "this_m0_400": 0.7967741935483871,
+        "same_attempted_count": true,
+        "m0_400_within_1_point": false,
+        "same_converged_fault_list": true,
+        "m0_feature_max_abs_diff": 4.106510687051923e-09
+      }
+    },
+    {
+      "feeder": "epri_k1",
+      "status": "ok",
+      "quick": false,
+      "zones": 13,
+      "faults_attempted": 4428,
+      "faults_converged": 4428,
+      "M0_magnitudes": {
+        "accuracy": 0.8139114724480578,
+        "slg_by_resistance": {
+          "0.01": 0.8333333333333334,
+          "1.0": 0.8271604938271605,
+          "5.0": 0.7746913580246914,
+          "10.0": 0.7561728395061729,
+          "25.0": 0.7746913580246914,
+          "50.0": 0.7932098765432098,
+          "100.0": 0.7777777777777778,
+          "200.0": 0.7561728395061729,
+          "400.0": 0.6975308641975309
+        },
+        "slg400_n": 324,
+        "slg400_intermittent": {
+          "n": 136,
+          "accuracy": 0.6323529411764706
+        },
+        "slg400_continuous": {
+          "n": 188,
+          "accuracy": 0.7446808510638298
+        },
+        "worst_missing_sensor": {
+          "device": "D4",
+          "accuracy": 0.6951219512195121
+        },
+        "phase_faults": 0.8855820105820106,
+        "slg_0_01_to_50": 0.7932098765432098
+      },
+      "E_with_edge_sensor": {
+        "accuracy": 0.7933604336043361,
+        "slg_by_resistance": {
+          "0.01": 0.7654320987654321,
+          "1.0": 0.7654320987654321,
+          "5.0": 0.7623456790123457,
+          "10.0": 0.7777777777777778,
+          "25.0": 0.7654320987654321,
+          "50.0": 0.7654320987654321,
+          "100.0": 0.7839506172839507,
+          "200.0": 0.7407407407407407,
+          "400.0": 0.6882716049382716
+        },
+        "slg400_n": 324,
+        "slg400_intermittent": {
+          "n": 136,
+          "accuracy": 0.625
+        },
+        "slg400_continuous": {
+          "n": 188,
+          "accuracy": 0.7340425531914894
+        },
+        "worst_missing_sensor": {
+          "device": "D13",
+          "accuracy": 0.678635953026197
+        },
+        "phase_faults": 0.8630952380952381,
+        "slg_0_01_to_50": 0.7669753086419753
+      },
+      "tier1": {
+        "slg400_n": 324,
+        "slg400_arcing_share": 1.0,
+        "slg400_fault_current_A": {
+          "median": 9.585917659324501,
+          "min": 3.0617406147040382,
+          "max": 21.13092080758135
+        },
+        "alarm_rate_on_path_arcing": 0.3979785217940619,
+        "alarm_rate_off_path_arcing": 0.010197578075207138,
+        "alarm_rate_non_arcing": 0.019590574184263097
+      },
+      "runtime_s": {
+        "sweep": 188.6,
+        "tier1": 368.7,
+        "total": 769.9
+      },
+      "judgement": "room: does not help",
+      "C0": {
+        "slg400_m0_400": 0.8487654320987654,
+        "this_m0_400": 0.6975308641975309,
+        "same_attempted_count": true,
+        "m0_400_within_1_point": false,
+        "same_converged_fault_list": true,
+        "m0_feature_max_abs_diff": 5.287471793735676e-09
+      }
+    },
+    {
+      "feeder": "epri_m1",
+      "status": "ok",
+      "quick": false,
+      "zones": 3,
+      "faults_attempted": 5364,
+      "faults_converged": 5364,
+      "M0_magnitudes": {
+        "accuracy": 0.9457494407158836,
+        "slg_by_resistance": {
+          "0.01": 0.9516129032258065,
+          "1.0": 0.9516129032258065,
+          "5.0": 0.9516129032258065,
+          "10.0": 0.9516129032258065,
+          "25.0": 0.9516129032258065,
+          "50.0": 0.9516129032258065,
+          "100.0": 0.9516129032258065,
+          "200.0": 0.9516129032258065,
+          "400.0": 0.9435483870967742
+        },
+        "slg400_n": 372,
+        "slg400_intermittent": {
+          "n": 163,
+          "accuracy": 0.9325153374233128
+        },
+        "slg400_continuous": {
+          "n": 209,
+          "accuracy": 0.9521531100478469
+        },
+        "worst_missing_sensor": {
+          "device": "D1",
+          "accuracy": 0.9431394481730052
+        },
+        "phase_faults": 0.9375,
+        "slg_0_01_to_50": 0.9516129032258065
+      },
+      "E_with_edge_sensor": {
+        "accuracy": 0.9459358687546607,
+        "slg_by_resistance": {
+          "0.01": 0.9516129032258065,
+          "1.0": 0.9516129032258065,
+          "5.0": 0.9516129032258065,
+          "10.0": 0.9516129032258065,
+          "25.0": 0.9516129032258065,
+          "50.0": 0.9516129032258065,
+          "100.0": 0.9516129032258065,
+          "200.0": 0.9516129032258065,
+          "400.0": 0.946236559139785
+        },
+        "slg400_n": 372,
+        "slg400_intermittent": {
+          "n": 163,
+          "accuracy": 0.9325153374233128
+        },
+        "slg400_continuous": {
+          "n": 209,
+          "accuracy": 0.9569377990430622
+        },
+        "worst_missing_sensor": {
+          "device": "D1",
+          "accuracy": 0.9425801640566741
+        },
+        "phase_faults": 0.9375,
+        "slg_0_01_to_50": 0.9516129032258065
+      },
+      "tier1": {
+        "slg400_n": 372,
+        "slg400_arcing_share": 1.0,
+        "slg400_fault_current_A": {
+          "median": 8.686936537089082,
+          "min": 2.905439865408087,
+          "max": 23.566413803748144
+        },
+        "alarm_rate_on_path_arcing": 0.3175,
+        "alarm_rate_off_path_arcing": 0.03667953667953668,
+        "alarm_rate_non_arcing": 0.018152573529411766
+      },
+      "runtime_s": {
+        "sweep": 530.9,
+        "tier1": 97.1,
+        "total": 646.2
+      },
+      "judgement": "ceiling: holds",
+      "C0": {
+        "slg400_m0_400": 0.9381720430107527,
+        "this_m0_400": 0.9435483870967742,
+        "same_attempted_count": true,
+        "m0_400_within_1_point": true,
+        "same_converged_fault_list": true,
+        "m0_feature_max_abs_diff": 4.66227767503824e-09
+      }
+    }
+  ]
+}

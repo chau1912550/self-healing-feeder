@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="lab.css?v=20261129a">
+<link rel="stylesheet" href="lab.css?v=20261129b">
 <script>
   (function () {
     var r = document.documentElement, q = new URLSearchParams(location.search);
@@ -27,12 +27,12 @@
     r.dataset.scene = s;
   })();
 </script>
-<script src="../study/data.js?v=20261127f" defer></script>
+<script src="../study/data.js?v=20261201a" defer></script>
 <script src="../study/feeder_stats.js?v=20261128a" defer></script>
 <script src="../study/feeder_eval.js?v=20261128a" defer></script>
 <script src="scene3d.js?v=20261128a" defer></script>
-<script src="feeders.js?v=20261129a" defer></script>
-<script src="lab.js?v=20261128e" defer></script>
+<script src="feeders.js?v=20261129c" defer></script>
+<script src="lab.js?v=20261129b" defer></script>
 </head>
 <body>
 <a class="skip" href="#lab"><span data-l="en">Skip to content</span><span data-l="vi">Bỏ qua thanh trên</span></a>
@@ -74,6 +74,7 @@
     <p class="crumb" id="crumb"><span data-l="en">IEEE 123-bus test feeder · OpenDSS simulation</span><span data-l="vi">Lưới thử nghiệm IEEE 123 nút · mô phỏng OpenDSS</span></p>
     <h1><span data-l="en">Feeder lab</span><span data-l="vi">Phòng thực hành lưới</span></h1>
     <p class="st" id="st"></p>
+    <p class="lead"><span data-l="en">Pick a fault, read the switches, guess the zone, then press Play to watch the rule, the model and the switching.</span><span data-l="vi">Chọn một sự cố, đọc số đo các dao, đoán vùng, rồi bấm Chạy để xem luật FPI, mô hình và lệnh đóng cắt.</span></p>
     <div class="picker">
       <label class="sr" for="feeder-sel"><span data-l="en">Test feeder</span><span data-l="vi">Lưới thử nghiệm</span></label>
       <select id="feeder-sel"></select>
@@ -118,6 +119,7 @@
       <button type="button" role="tab" data-tab="voltage"><span data-l="en">Voltage</span><span data-l="vi">Điện áp</span></button>
       <button type="button" role="tab" data-tab="formulas"><span data-l="en">Formulas</span><span data-l="vi">Công thức</span></button>
       <button type="button" role="tab" data-tab="ask"><span data-l="en">Ask</span><span data-l="vi">Hỏi</span></button>
+      <button type="button" role="tab" data-tab="read"><span data-l="en">How to read</span><span data-l="vi">Cách đọc</span></button>
     </div>
     <div class="tabbody" id="tabbody"></div>
   </section>
@@ -125,7 +127,7 @@
   <div class="glass time" aria-label="Timeline">
     <div class="tl-l">
       <button type="button" class="playb" id="play" aria-pressed="false" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-ic" d="M3 2v12l11-6z"/></svg></button>
-      <div><h3 id="step-t"></h3><p id="step-n"></p></div>
+      <div><h3 id="step-t"></h3><p id="step-n"></p><button type="button" class="readb" id="read-btn"><span data-l="en">How to read this screen</span><span data-l="vi">Cách đọc màn hình này</span></button></div>
     </div>
     <div class="tl-r">
       <div class="stages" id="stages" role="tablist" aria-label="Step"></div>
