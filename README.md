@@ -1,19 +1,68 @@
-# Self-Healing Feeder + Edge HIF Sensor (2-Tier FLISR)
+<p align="center">
+  <img src="docs/images/readme-banner.jpg" alt="Self-Healing Feeder. The IEEE 8500-node test feeder at night in the Feeder lab, one colour per switching zone" width="100%">
+</p>
 
-> **End-to-end 2-tier distribution protection & restoration** — coupling a **504-byte int8 ESP32-S3 high-impedance fault (HIF) sensor** (`hif_sensor/`) with **graph-based FLISR & power-flow restoration** (`shf/`) across **15 official IEEE/EPRI feeders**, **real 22 kV vegetation-fault recordings (VeHIF)**, and **8,760 real utility load hours (PJM AEP)**.
+<p align="center">
+  <a href="https://chau1912550.github.io/self-healing-feeder/"><b>Report</b></a> &nbsp;·&nbsp;
+  <a href="https://chau1912550.github.io/self-healing-feeder/study/"><b>Paper</b></a> &nbsp;·&nbsp;
+  <a href="https://chau1912550.github.io/self-healing-feeder/lab/"><b>Feeder lab (3D)</b></a> &nbsp;·&nbsp;
+  <a href="https://chau1912550.github.io/self-healing-feeder/monitor/"><b>Monitor</b></a> &nbsp;·&nbsp;
+  <a href="https://chau1912550.github.io/self-healing-feeder/summary/"><b>One-page summary</b></a> &nbsp;·&nbsp;
+  <a href="https://chau1912550.github.io/self-healing-feeder/hif-sensor/"><b>HIF sensor</b></a> &nbsp;·&nbsp;
+  <a href="https://chau1912550.github.io/self-healing-feeder/?lang=vi">Tiếng Việt</a>
+</p>
 
-| 🌐 Tier 2 · Feeder FLISR Report | 🔌 Tier 1 · Edge HIF Sensor (ESP32) | 🕹️ Interactive Demos & Paper |
-|---|---|---|
-| **[Open Report (EN)](https://chau1912550.github.io/self-healing-feeder/?lang=en)** · **[Tiếng Việt](https://chau1912550.github.io/self-healing-feeder/?lang=vi)** | **[Open Sensor Report (EN / VI)](https://chau1912550.github.io/self-healing-feeder/hif-sensor/)** | **[Monitor Demo](https://chau1912550.github.io/self-healing-feeder/monitor/)** · **[Technical Paper](https://chau1912550.github.io/self-healing-feeder/study/)** ([VI](https://chau1912550.github.io/self-healing-feeder/study/?lang=vi)) · **[1-Page Summary](https://chau1912550.github.io/self-healing-feeder/summary/)** |
-| 3D feeder, quick-scan cards, 18 Q&A, SHA-256 ledger | LTspice CT/LPF, 50/60 Hz, VeHIF 22 kV, C99 DSP + MLP | 40 replay faults + 10s Wokwi ↔ Monitor demo · [16 Defense Q&A (VI)](docs/vi/defense-qa.md) · [GitHub Actions CI](.github/workflows/verify.yml) |
+# Self-Healing Feeder
+
+A student simulation study of FLISR (fault location, isolation and service restoration) on distribution feeders, by Chau Nguyen.
+When a fault trips the recloser at the head of a feeder, a model reads what the switches recorded and names the switching
+zone that holds the fault. A restoration routine then cuts that zone out and closes tie switches only when a power flow
+keeps every voltage and line loading within limits. A small edge sensor, an int8 network sized for an ESP32, adds a
+waveform check for high-impedance arcing faults, which 60 Hz readings barely see.
+
+> **Simulation only.** The feeders are IEEE and EPRI test cases solved in OpenDSS. The arc-current shapes come from real
+> 22 kV recordings (VeHIF) and the yearly load profile from real PJM data; everything else is simulated. Nothing here was
+> tested on a real feeder, and a result on unseen buses is not a result on a real grid.
+
+## At a glance
+
+| Question | Result (simulation) |
+|---|---|
+| Which zone holds the fault? IEEE 123-bus, buses never seen in training | 91.5% with the model, 52.5% with fault indicators |
+| The hard case: ground faults through 400 Ω | 31.3% with the model, 41.0% with zone power balance added, 1.6% with fault indicators |
+| Line a crew patrols per fault | 39.0 kft without a location, 7.3 kft with the model's zone |
+| Healthy load switched back on through tie switches | 3,425 of 7,175 kW; interrupted kW-minutes cut by 55.7% |
+| The same frozen model on new IEEE and EPRI test feeders | passes on 9 of 9 new feeders; the underground delta IEEE 37-bus fails on ground faults |
+| Edge sensor on real 22 kV arcing-fault recordings, no retraining | detects 56.0% of 250 recordings |
+| Edge sensor on the 11 other feeders, one zone model per feeder | a stable help on 1 of 10 feeders at 400 Ω; M0 alone moves by more than 5 points between bus splits on 9 of 11 |
+
+Every number in this README is read from [`results/`](results/) and checked by [`harness/check.py`](harness/check.py);
+[`NUMBERS.md`](NUMBERS.md) lists the key numbers with the file each one comes from.
+
+## See it
+
+<table>
+  <tr>
+    <td width="50%"><a href="https://chau1912550.github.io/self-healing-feeder/lab/?theme=dark"><img src="docs/images/readme-lab-night.jpg" alt="Feeder lab at night: the IEEE 123-bus feeder, lit buildings are load points"></a><br>
+      <sub><b>Feeder lab, night.</b> The IEEE 123-bus feeder: each lit building is a load point. Pick a simulated fault, guess the zone, then watch the rule, the model and the switching.</sub></td>
+    <td width="50%"><a href="https://chau1912550.github.io/self-healing-feeder/lab/?theme=light"><img src="docs/images/readme-lab-day.jpg" alt="Feeder lab by day: the same feeder in a small illustrative town"></a><br>
+      <sub><b>Feeder lab, day.</b> The same feeder. The town, trees and hills are illustration: a test feeder has no real location.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://chau1912550.github.io/self-healing-feeder/study/"><img src="results/figures/accuracy_vs_resistance.png" alt="Zone accuracy against fault resistance for the model, magnitudes only and fault indicators"></a><br>
+      <sub><b>Accuracy against fault resistance.</b> All methods lose ground as the fault current falls toward the load current; fault indicators lose it first.</sub></td>
+    <td width="50%"><a href="https://chau1912550.github.io/self-healing-feeder/"><img src="docs/images/feeder-oneline.png" alt="One-line drawing of the IEEE 123-bus feeder with its switching zones"></a><br>
+      <sub><b>One-line drawing.</b> Made in AutoCAD from the result files; the report has one for every test feeder.</sub></td>
+  </tr>
+</table>
 
 ---
 
-## Evaluated on Real-World Public Datasets & Industry Feeders
+## Data: what is measured and what is simulated
 
 > **Transparent boundary (Real Data vs. Simulation):** Every real-world dataset below is cited verbatim with its exact boundary. OpenDSS fault sweeps, power-flow restoration, LTspice circuits, and the analog sensor stage are **simulated in OpenDSS / LTspice** (no live utility SCADA connection, no utility deployment, and no energized field hardware test yet).
 
-| Real Dataset / Industry Benchmark | Scope & Source | What Is Real vs. Simulated | Verified Headline Result |
+| Data | Scope and source | What is real, what is simulated | Result |
 |---|---|---|---|
 | **Real 22 kV, 50 Hz Vegetation Faults ([VeHIF](https://www.kaggle.com/datasets/dougpsg/highimpedance-vegetation-fault-data-set))** | **983** staged real-feeder tests (**900** valid) + **53** real background recordings (Gomes & Ozansoy, *IEEE TPWRD* 2022, CC0) | **REAL:** 22 kV fault current & background waveforms.<br>**SIM:** LTspice-verified CT/LPF/ADC sensor & feeder load. | Phase 1 zero-shot: **56.0%** on 250 real faults (**0.0%** FA on 53 real background recordings; 51N **0.0%**). Phase 1.5 20% few-shot `joint_mlp_int8`: **53.30% → 60.22%** overall (**42.52% → 49.93%** / **+7.41 pp** at 0–2 A; bg FA **1.82%**, ctrl FA **0.67%**, sim **93.84%**; `P1.5-A: false` vs ≥ +15 pp, `P1.5-B/C/D: true`) in [`hif_sensor/`](hif_sensor/). |
 | **Real Utility Hourly Load ([PJM AEP 2017](https://www.kaggle.com/datasets/robikscube/hourly-energy-consumption))** | **8,760 real hourly MW measurements** across a full calendar year (CC0) | **REAL:** 8,760-hour regional load profile.<br>**SIM:** IEEE 123-bus OpenDSS tie-switch power flow. | Year-average healthy load restored rises from **47.7%** (peak-only assumption) to **50.6%** (**50.1%** held 6 h; summer 03:00 **51.7%** vs 16:00 **48.4%**). |
@@ -21,7 +70,7 @@
 
 ---
 
-## System Architecture & Headline Numbers
+## How the two tiers fit together
 
 ```mermaid
 flowchart LR
@@ -36,7 +85,7 @@ flowchart LR
   C -->|"p_hif, hif_alarm"| D
 ```
 
-| Layer & Question | Headline Verified Result (`results/`) | Primary Evidence |
+| Layer | Result (`results/`) | Source file |
 |---|---|---|
 | **Tier 1 · Edge HIF Sensor (Sim + LTspice + C)** | **94.7%** simulated HIF detected (FA **1.5%**) vs 51N **0.5%**; LTspice −3 dB **2,045.1 Hz**, −46.4 dB @ Nyquist; 50 Hz VN retuned `R×1.2`: **1,688.73 Hz**, **−46.70 dB** @ 6.4 kHz, sim **94.33%**; **504 B** int8 (`417` params); GCC C parity **≤ 1.04e-6** (**0.54–0.61 µs/inf**, 100% agreement) | [`hif_sensor/results/metrics.json`](hif_sensor/results/metrics.json), [`c_firmware_verify.json`](hif_sensor/results/c_firmware_verify.json) |
 | **Tier 1 · Real 22 kV VeHIF Recordings** | Phase 1: **56.0%** zero-shot on 250 real vegetation faults (**0.0%** on 53 bg; 51N **0.0%**). Phase 1.5: **53.30% → 60.22%** (0–2 A **42.52% → 49.93%** / **+7.41 pp**, bg FA **1.82%**, ctrl FA **0.67%**; `P1.5-A: false`, `P1.5-B/C/D: true`); temporal-only ablation **55.6%** | [`hif_sensor/results/real_vehif.json`](hif_sensor/results/real_vehif.json), [`phase15_vehif.json`](hif_sensor/results/phase15_vehif.json) |
@@ -93,7 +142,7 @@ python harness/check.py --tests   # recomputes every prose number from results/,
 
 ### Cryptographic Provenance Ledger & 7 Pre-Registered Plans
 
-- **SHA-256 Provenance (`results/provenance/` + `hif_sensor/results/provenance/`):** Tier 2 maintains **26** run manifests covering **60** recorded result files (**0 changed / 0 missing / 0 unrecorded** via [`shf/provenance.py`](shf/provenance.py)); Tier 1 maintains [`hif_sensor/results/provenance/manifest.json`](hif_sensor/results/provenance/manifest.json) covering **23** files (**0 changed / 0 missing** via [`hif_sensor/hif/provenance.py`](hif_sensor/hif/provenance.py)). Each manifest logs the exact producer command, UTC timestamp, git commit (when run locally), and 64-character SHA-256 digest of every generated file.
+- **SHA-256 Provenance (`results/provenance/` + `hif_sensor/results/provenance/`):** Tier 2 maintains **33** run manifests covering **73** recorded result files (**0 changed / 0 missing / 0 unrecorded** via [`shf/provenance.py`](shf/provenance.py)); Tier 1 maintains [`hif_sensor/results/provenance/manifest.json`](hif_sensor/results/provenance/manifest.json) covering **23** files (**0 changed / 0 missing** via [`hif_sensor/hif/provenance.py`](hif_sensor/hif/provenance.py)). Each manifest logs the exact producer command, UTC timestamp, git commit (when run locally), and 64-character SHA-256 digest of every generated file.
 - **Tier-1 Edge HIF-Sensor artifacts:** Frozen Phase-0 `model_int8.npz` (`417` parameters, `504` bytes, threshold `0.982635`, Kaggle kernel `christoopherchau/ch-y-n`), SHA-256 `3ba5bd23685d7964a6cea0c94064c1e65a8bf3129d83ac129215d110218397c1` (logged in [`results/hif_fusion/dataset_summary.json`](results/hif_fusion/dataset_summary.json)), plus Phase 1.5 few-shot adapted [`hif_sensor/results/model_phase15_int8.npz`](hif_sensor/results/model_phase15_int8.npz) / [`hif_sensor/firmware/hif_model_phase15.h`](hif_sensor/firmware/hif_model_phase15.h) (`417` parameters, `504` bytes, seed-0 20% `joint_mlp_int8` export threshold `0.924894`).
 - **All 7 pre-registered research plans (hypotheses, assumptions, and pass/fail criteria locked before running):**
   1. [`research/gnn-transfer/PLAN.md`](research/gnn-transfer/PLAN.md) — Passive cross-feeder zero-shot transfer (IEEE 123-bus → 34-bus) & Stage-2 bus ranking.

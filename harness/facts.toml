@@ -598,6 +598,12 @@ expr = "[f\"| {pct(f['M0_magnitudes']['slg_by_resistance']['400.0'])} | {pct(f['
 in = ["research/hif-fusion-feeders/PLAN.md"]
 
 [[fact]]
+id = "readme_glance"
+what = "README 'At a glance' table: the number cells, each read from its result file"
+expr = "[f\"{pct(m['fault_location']['ml_full']['accuracy'])} with the model, {pct(m['fault_location']['fpi_baseline']['accuracy'])} with fault indicators\", f\"{pct(s4['M0_main_features']['slg_by_resistance']['400.0'])} with the model, {pct(s4['M1_with_power_balance']['slg_by_resistance']['400.0'])} with zone power balance added, {pct(m['fault_location']['fpi_baseline']['slg_by_resistance']['400.0'])} with fault indicators\", f\"{f1(m['patrol_kft']['no_location'])} kft without a location, {f1(m['patrol_kft']['ml_full'])} kft with the model's zone\", f\"{comma(m['restoration']['kW_restored_by_tie_total'])} of {comma(m['restoration']['kW_downstream_healthy_total'])} kW; interrupted kW-minutes cut by {m['restoration']['kWmin_reduction_pct_weighted_by_line_length']:.1f}%\", f\"passes on {mfb['counts']['pass']} of {mfb['counts']['new_feeders_evaluated']} new feeders\", f\"detects {pct(t1real['real_faults']['detection_rate'])} of {t1real['real_faults']['recordings']} recordings\", f\"a stable help on {hffs['stable_help']} of {hffs['room_to_improve']} feeders at 400 Ω; M0 alone moves by more than {100 * hff_bar:.0f} points between bus splits on {hffs['S3_feeders_m0_range_over_5_points']} of {hffs['feeders_run']}\"]"
+in = ["README.md"]
+
+[[fact]]
 id = "hif_fusion_stability_table"
 what = "Stability check over ten bus splits: 400-ohm M0 mean (lowest to highest), E mean, gain in points, splits where E helps and S1 per feeder (PLAN section 9)"
 expr = "[f\"| {pct(f['m0_400']['mean'])} ({pct(f['m0_400']['min'])} to {pct(f['m0_400']['max'])}) | {pct(f['e_400']['mean'])} | {100 * f['gain_400']['mean']:+.1f} ({100 * f['gain_400']['min']:+.1f} to {100 * f['gain_400']['max']:+.1f}) | {f['helps_in_splits']} of {len(f['splits'])} | {f['S1']} |\" for f in hffs['feeders']]"
